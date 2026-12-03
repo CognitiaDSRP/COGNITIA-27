@@ -16,8 +16,13 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     phone_number: str = Field(min_length=10, max_length=10, pattern=r"^\d{10}$")
     school_name: str = Field(min_length=1, max_length=200)
+    # optional self-service fields for onboarding: the participant can correct their name and add
+    # their university ID (unique; a clash returns 409)
+    first_name: str | None = Field(default=None, min_length=1, max_length=100)
+    last_name: str | None = Field(default=None, max_length=100)
+    university_id: str | None = Field(default=None, min_length=3, max_length=100, pattern=r"^[A-Za-z0-9-]+$")
 
-    @field_validator("phone_number", "school_name", mode="before")
+    @field_validator("phone_number", "school_name", "first_name", "last_name", "university_id", mode="before")
     @classmethod
     def trim_profile_fields(cls, value):
         return value.strip() if isinstance(value, str) else value
@@ -58,6 +63,7 @@ class UserPrivate(BaseModel):
     last_name: str
     phone_number: str | None
     school_name: str | None
+    university_id: str | None = None
     role: str
     account_status: str
 
