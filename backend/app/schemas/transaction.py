@@ -18,11 +18,31 @@ class CheckoutResponse(BaseModel):
     form_url: str | None = None
 
 
+_DRIVE_HOSTS = {"drive.google.com", "docs.google.com"}
+
+
 class PaymentSubmission(BaseModel):
     order_id: str = Field(min_length=10, max_length=64)
     amount: Decimal = Field(gt=0)
-    utr: str = Field(min_length=6, max_length=100)
+    # a UPI transaction reference (UTR) is 12 digits
+    utr: str = Field(min_length=12, max_length=12, pattern=r"^\d{12}$")
     payment_image_url: HttpUrl
+
+    @field_validator("utr", mode="before")
+    @classmethod
+    def clean_utr(cls, value):
+        if isinstance(value, str):
+            value = value.replace(" ", "").strip()
+            if not value.isdigit() or len(value) != 12:
+                raise ValueError(f"A UPI UTR is 12 digits; this one has {len(value)} characters")
+        return value
+
+    @field_validator("payment_image_url")
+    @classmethod
+    def drive_link(cls, value: HttpUrl):
+        if value.scheme != "https" or (value.host or "").lower() not in _DRIVE_HOSTS:
+            raise ValueError("Use a Google Drive link to the payment screenshot (https://drive.google.com/...)")
+        return value
 
 
 class TransactionResponse(BaseModel):

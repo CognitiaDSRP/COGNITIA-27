@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from uuid import UUID
 from sqlalchemy import Integer, String, Numeric, DateTime, ForeignKey, CheckConstraint, text, Uuid, Text
@@ -21,7 +21,9 @@ class Transaction(Base):
     payment_image_url: Mapped[str | None] = mapped_column(String(1000))
     order_id: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
     order_status: Mapped[str] = mapped_column(String(32), nullable=False, default="awaiting_verification", server_default=text("'awaiting_verification'"))
-    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP"))
+    # set by the app as well as the database: the hosted database has no default on this column
+    timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False,
+                                                default=lambda: datetime.now(timezone.utc), server_default=text("CURRENT_TIMESTAMP"))
     reviewed_by: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     review_reason: Mapped[str | None] = mapped_column(Text)

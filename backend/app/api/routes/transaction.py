@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime, timezone
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -16,6 +17,7 @@ from app.schemas.transaction import (AppsScriptOrderUpdate, CheckoutCreate, Chec
     PaymentSubmission, TransactionResponse, TransactionStatusUpdate, VerifyPayment)
 from app.services.transaction import initiate_checkout, submit_payment, verify_payment
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
 
 
@@ -29,6 +31,10 @@ def create_checkout(data: CheckoutCreate, db: Session = Depends(get_db), user: U
 def submit_checkout(data: PaymentSubmission, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     try:
         return submit_payment(db, user, data.order_id, data.amount, data.utr.strip(), str(data.payment_image_url))
+    except IntegrityError as exc:
+        db.rollback()
+        logger.exception("Payment submission failed for order_id=%s", data.order_id)
+        raise HTTPException(409, "This payment could not be recorded (the UTR or order may already be in use)") from exc
     except Exception:
         db.rollback()
         raise
