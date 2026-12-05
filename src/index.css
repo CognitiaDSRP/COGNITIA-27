@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
+  --font-deco: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+
+  /* Poster palette: blood red, snow white, pure black (from the Coming Soon poster and the crimson tree) */
+  /* Wine-dark inks (the dashboard reference: warm near-black with a red-brown cast) */
+  --color-ink-950: #0b0606;
+  --color-ink-900: #140a09;
+  --color-ink-800: #1c0e0c;
+  --color-ink-700: #2a1512;
+  --color-ink-600: #3a1f1a;
+
+  --color-blood-900: #2b0307;
+  --color-blood-800: #55060f;
+  --color-blood-700: #820a16;
+  --color-blood-600: #b00d1d;
+  --color-blood-500: #d6121f;
+  --color-blood-400: #ff2b3b;
+  --color-blood-300: #ff6b76;
+
+  /* gold: the dashboard reference's accent for headings, borders, icons and the primary button */
+  --color-gold-600: #9a6b2a;
+  --color-gold-500: #c08a3e;
+  --color-gold-400: #e0b25c;
+  --color-gold-300: #f0c873;
+  --color-gold-200: #f6dca0;
+  --color-gold-100: #fff3d6;
+
+  --color-parchment-50: #f6ead2;
+  --color-parchment-100: #efe2c6;
+  --color-parchment-200: #e6d8bd;
+  --color-parchment-300: #d9c9a8;
+  --color-parchment-400: #b5a48a;
+  --color-parchment-500: #7d705e;
+
+  /* legacy teal names now map to smoky reds so older styles follow the poster look */
+  --color-teal-900: #1a0507;
+  --color-teal-800: #2e070b;
+  --color-teal-700: #4a0a10;
+  --color-teal-600: #6e0d16;
+  --color-teal-500: #93101c;
+  --color-teal-400: #c41a28;
+  --color-teal-300: #e8a3a8;
+  --color-teal-200: #f5d5d8;
+
+  --color-ember-400: #ff9a3c;
+  --color-ember-500: #f06a1d;
+
+  --animate-float: float 7s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ink-950 font-body text-parchment-100 antialiased;
+    font-size: 1.0625rem;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 20% 25%, rgb(120 40 20 / 0.3), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 85% 95%, rgb(110 10 20 / 0.32), transparent 70%),
+      radial-gradient(ellipse 80% 40% at 50% -10%, rgb(150 30 25 / 0.22), transparent 70%),
+      linear-gradient(180deg, #140908, #0b0606);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-wide text-parchment-50;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-300);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-blood-600);
+    color: var(--color-parchment-50);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Dark stone panel with a thin gold edge */
+  .panel {
+    @apply rounded-sm border border-parchment-500/25 bg-ink-800/80 backdrop-blur-sm;
+    box-shadow: inset 0 1px 0 rgb(230 224 212 / 0.06), 0 20px 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .eyebrow {
+    @apply font-display text-xs font-semibold tracking-[0.35em] text-gold-400 uppercase;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 font-display text-sm font-semibold tracking-wider uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border border-transparent text-[#2a1606];
+    background: linear-gradient(180deg, #f0c873, #c9963f);
+    box-shadow: inset 0 1px 0 rgb(255 240 200 / 0.5), 0 8px 24px -8px rgb(224 178 92 / 0.55);
+  }
+  .btn-primary:not(:disabled):hover {
+    filter: brightness(1.12);
+    box-shadow: inset 0 1px 0 rgb(255 225 225 / 0.3), 0 10px 30px -6px rgb(214 58 69 / 0.7);
+  }
+  .btn-gold {
+    @apply border border-gold-200/70 text-ink-950;
+    background: linear-gradient(180deg, var(--color-gold-200), var(--color-gold-400) 55%, var(--color-gold-600));
+  }
+  .btn-gold:not(:disabled):hover { filter: brightness(1.08); }
+  .btn-ghost {
+    @apply border border-gold-500/40 bg-ink-900/40 text-gold-200 hover:border-gold-300 hover:bg-ink-800 hover:text-gold-100;
+  }
+
+  .field {
+    @apply w-full rounded-md border border-gold-500/30 bg-ink-900/80 px-3.5 py-2.5 text-parchment-50 placeholder:text-parchment-500 transition focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-400/30 aria-[invalid=true]:border-blood-400 aria-[invalid=true]:ring-blood-400/30;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-parchment-200;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1;
+  }
+
+  /* Ornamental divider: ——◆—— */
+  .divider {
+    @apply flex items-center gap-3 text-gold-500;
+  }
+  .divider::before, .divider::after {
+    content: "";
+    @apply h-px flex-1;
+    background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
+  }
+
+  .skeleton {
+    @apply animate-pulse rounded-md bg-ink-600/60;
+  }
+}
+
+/* Subtle film grain over everything */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@layer components {
+  /* Ornate gold-edged button */
+  .btn-ornate {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1.9rem;
+    border-radius: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-gold-300);
+    border: 1px solid rgb(224 178 92 / 0.75);
+    background: rgb(20 10 9 / 0.6);
+    transition: background 0.25s, filter 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .btn-ornate:hover { background: rgb(224 178 92 / 0.1); box-shadow: 0 0 24px -6px rgb(224 178 92 / 0.45); }
+  .btn-ornate.is-solid {
+    color: #2a1606;
+    border-color: transparent;
+    background: linear-gradient(180deg, #f0c873, #c9963f);
+    box-shadow: 0 8px 20px -8px rgb(224 178 92 / 0.6), inset 0 1px 0 rgb(255 240 200 / 0.5);
+  }
+  .btn-ornate.is-solid:hover { filter: brightness(1.08); }
+  .btn-ornate:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* Ornate card frame: double gold rule */
+  .frame {
+    position: relative;
+    border: 1px solid rgb(224 178 92 / 0.45);
+    box-shadow: inset 0 0 0 4px rgb(10 6 6 / 0.85), inset 0 0 0 5px rgb(224 178 92 / 0.18), 0 18px 40px -18px rgb(0 0 0 / 0.9);
+  }
+}
+
+/* Drifting smoke layers */
+@keyframes smoke-drift {
+  from { transform: translate3d(-4%, 0, 0) scale(1.05); }
+  to { transform: translate3d(4%, -2%, 0) scale(1.12); }
+}
+.smoke {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 25% at 20% 80%, rgb(140 120 110 / 0.16), transparent 70%),
+    radial-gradient(ellipse 35% 20% at 70% 85%, rgb(150 130 120 / 0.14), transparent 70%),
+    radial-gradient(ellipse 30% 18% at 45% 60%, rgb(120 100 95 / 0.10), transparent 70%);
+  filter: blur(18px);
+  animation: smoke-drift 22s ease-in-out infinite alternate;
+}
+
+.chapter-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--color-gold-400);
+}
+
+/* ---------- Blood red smoke and stamped red type ---------- */
+
+/* Distressed, stamped red lettering */
+.stamp {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--color-blood-500);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 30px rgb(214 18 31 / 0.35);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* Drifting blood-red smoke */
+@keyframes red-smoke { from { transform: translate3d(-6%, 0, 0) scale(1.1); } to { transform: translate3d(6%, -3%, 0) scale(1.2); } }
+.red-smoke {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 35% at 25% 70%, rgb(176 13 29 / 0.35), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 75% 30%, rgb(130 10 22 / 0.35), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 55% 85%, rgb(255 255 255 / 0.06), transparent 70%);
+  filter: blur(30px);
+  animation: red-smoke 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Moving light along a border: used on highlighted cards */
+@keyframes border-spin { to { --spin: 360deg; } }
+@property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.glow-border {
+  position: relative;
+  isolation: isolate;
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 1px;
+  background: conic-gradient(from var(--spin), transparent 0 70%, var(--color-blood-500) 82%, var(--color-parchment-50) 86%, var(--color-blood-500) 90%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+/* spin only while it shows: an animated custom property repaints every frame */
+.glow-border:hover::before, .glow-border.is-on::before { opacity: 1; animation: border-spin 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .glow-border::before { animation: none; } }
+
+/* Panels across the site take the dashboard's look: rounded, gold hairline border, warm dark fill.
+   (Targets the bordered card classes the pages already use.) */
+[class~="border"][class~="bg-ink-900/70"],
+[class~="border"][class~="bg-ink-900/60"],
+[class~="border"][class~="bg-ink-900/90"],
+[class~="border"][class~="bg-ink-950/60"],
+[class~="border"][class~="bg-ink-950/70"],
+.frame,
+.panel {
+  border-radius: 0.8rem;
+  background-image: linear-gradient(180deg, rgb(28 14 12 / 0.55), rgb(14 8 8 / 0.25));
+  box-shadow: inset 0 1px 0 rgb(255 220 160 / 0.06), 0 20px 50px -25px rgb(0 0 0 / 0.9);
+}
+
+/* floating stopwatch: a slow bob and sway, its shadow breathing under it */
+@keyframes stopwatch-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+@keyframes stopwatch-shadow { 0%, 100% { transform: translateX(-50%) scale(1); opacity: .6; } 50% { transform: translateX(-50%) scale(.78); opacity: .35; } }
+.stopwatch-float { animation: stopwatch-float 4.2s ease-in-out infinite; }
+.stopwatch-shadow { animation: stopwatch-shadow 4.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .stopwatch-float, .stopwatch-shadow { animation: none; } }
+
+/* sponsors: plates drift gently, each on its own beat */
+@keyframes sponsor-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.sponsor-float { animation: sponsor-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sponsor-float { animation: none; } }

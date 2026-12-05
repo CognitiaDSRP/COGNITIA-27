@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cognitia.example/</loc></url>
+  <url><loc>https://cognitia.example/events</loc></url>
+  <url><loc>https://cognitia.example/schedule</loc></url>
+  <url><loc>https://cognitia.example/gallery</loc></url>
+  <url><loc>https://cognitia.example/sponsors</loc></url>
+  <url><loc>https://cognitia.example/about</loc></url>
+  <url><loc>https://cognitia.example/announcements</loc></url>
+  <url><loc>https://cognitia.example/contact</loc></url>
+  <url><loc>https://cognitia.example/results</loc></url>
+  <url><loc>https://cognitia.example/events/iron-throne-hackathon</loc></url>
+  <url><loc>https://cognitia.example/events/dragon-pit-robowars</loc></url>
+  <url><loc>https://cognitia.example/events/maesters-ml-challenge</loc></url>
+  <url><loc>https://cognitia.example/events/code-of-the-seven</loc></url>
+  <url><loc>https://cognitia.example/events/sigil-design-duel</loc></url>
+  <url><loc>https://cognitia.example/events/small-council-quiz</loc></url>
+  <url><loc>https://cognitia.example/events/realm-esports-cup</loc></url>
+  <url><loc>https://cognitia.example/events/forge-iot-workshop</loc></url>
+  <url><loc>https://cognitia.example/events/shark-of-the-narrow-sea</loc></url>
+  <url><loc>https://cognitia.example/events/citadel-project-expo</loc></url>
+</urlset>

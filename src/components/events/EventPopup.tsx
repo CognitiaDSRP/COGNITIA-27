@@ -1,0 +1,148 @@
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CalendarDays, ExternalLink, FileText, IndianRupee, MapPin, Users, X } from 'lucide-react'
+import { categoryMeta } from '../../config/categories'
+import { fee, isTeamEvent, teamRange } from '../../services/account'
+import type { CEvent } from '../../services/catalyst'
+import { fmtDateTime, fmtDay, fmtTime, rupees } from '../../utils/format'
+import { eventImage } from './EventCard'
+import { RegisterPanel } from './RegisterPanel'
+
+/**
+ * The event, popped up over the list: the poster grows out of its card (shared layout), then the
+ * facts, the description, rulebook links and the registration box. `toRegister` scrolls straight
+ * to the registration box (the card's Register button).
+ */
+export function EventPopup({ event, toRegister, onClose }: { event: CEvent | null; toRegister?: boolean; onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null)
+  const reg = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
+
+  const id = event?.event_id
+  useEffect(() => {
+    if (id === undefined) return
+    const prev = document.activeElement as HTMLElement | null
+    const onKey = (e: KeyboardEvent) => {
+      // a dialog opened from inside this one (the registration steps) handles its own Escape
+      if (e.key === 'Escape' && document.querySelectorAll('[role="dialog"]').length === 1) closeRef.current()
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    const t = setTimeout(() => {
+      panel.current?.focus()
+      const p = panel.current
+      const r = reg.current
+      if (toRegister && p && r) p.scrollTo({ top: p.scrollTop + r.getBoundingClientRect().top - p.getBoundingClientRect().top - 24, behavior: 'smooth' })
+    }, 380)
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      prev?.focus()
+    }
+  }, [id, toRegister])
+
+  return createPortal(
+    <AnimatePresence>
+      {event && (
+        <motion.div key={event.event_id} className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <div className="absolute inset-0 bg-black/80" onClick={onClose} aria-hidden />
+          <motion.div
+            ref={panel}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={event.name}
+            initial={{ y: 40, opacity: 0, scale: 0.97 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 30, opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-gold-400/20 bg-ink-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl"
+          >
+            <PopupBody event={event} regRef={reg} />
+            <button onClick={onClose} className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-ink-950/80 text-parchment-200 hover:text-parchment-50" aria-label="Close">
+              <X className="size-4" />
+            </button>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  )
+}
+
+function PopupBody({ event: e, regRef }: { event: CEvent; regRef: React.RefObject<HTMLDivElement | null> }) {
+  const meta = categoryMeta(e.category)
+  const when =
+    e.start_time && e.end_time
+      ? `${fmtDateTime(e.start_time)} – ${fmtDay(e.start_time) === fmtDay(e.end_time) ? fmtTime(e.end_time) : fmtDateTime(e.end_time)}`
+      : e.start_time
+        ? fmtDateTime(e.start_time)
+        : 'To be announced'
+  const facts = [
+    [CalendarDays, 'When', when],
+    [MapPin, 'Where', e.venue],
+    [Users, 'Team size', isTeamEvent(e) ? `Team (${teamRange(e)})` : 'Solo'],
+    [IndianRupee, 'Entry fee', rupees(fee(e))],
+  ] as const
+  const links = [
+    e.rulebook_url && { href: e.rulebook_url, label: 'Rulebook', icon: FileText },
+    e.whatsapp_group_link && { href: e.whatsapp_group_link, label: 'WhatsApp group', icon: ExternalLink },
+  ].filter(Boolean) as { href: string; label: string; icon: typeof FileText }[]
+
+  return (
+    <>
+      <div className="relative aspect-[16/8] overflow-hidden bg-ink-950">
+        <motion.img layoutId={`event-img-${e.event_id}`} src={eventImage(e)} alt="" className="h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/10 to-transparent" aria-hidden />
+      </div>
+      <div className="relative -mt-14 px-5 pb-6 sm:px-8 sm:pb-8">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-400/30 bg-ink-950/80 px-3 py-1 text-[0.62rem] font-semibold tracking-[0.2em] text-gold-200 uppercase">
+          <meta.icon className="size-3" aria-hidden /> {meta.label}
+        </span>
+        <h2 className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] leading-tight tracking-[0.04em] text-parchment-50 uppercase">{e.name}</h2>
+
+        <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {facts.map(([Icon, label, value]) => (
+            <div key={label} className="rounded-lg border border-gold-400/15 bg-ink-950/50 p-3">
+              <dt className="flex items-center gap-1.5 text-[0.6rem] font-semibold tracking-[0.2em] text-gold-400 uppercase">
+                <Icon className="size-3" aria-hidden /> {label}
+              </dt>
+              <dd className="mt-1 text-sm text-parchment-100">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-6 grid gap-6 md:grid-cols-[1fr_280px]">
+          <div className="min-w-0">
+            {e.description ? (
+              <div className="space-y-3 text-parchment-200">
+                {e.description.split(/\n{2,}/).map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-parchment-400 italic">Full details are coming soon.</p>
+            )}
+            {links.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {links.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 px-4 py-2 text-xs font-semibold tracking-[0.14em] text-parchment-100 uppercase hover:border-gold-300">
+                    <l.icon className="size-3.5" aria-hidden /> {l.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+          <div ref={regRef}>
+            <RegisterPanel event={e} inline />
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
