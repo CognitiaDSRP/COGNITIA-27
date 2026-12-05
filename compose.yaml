@@ -11,6 +11,9 @@ x-backend-common: &backend-common
   volumes:
     - ./backend:/app
 
+  # reload on code changes while developing (the image itself runs without --reload)
+  command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
   # On Docker Desktop for Windows, host.docker.internal resolves to the host machine.
   # This lets the container reach the Supabase local stack (ports 54321, 54322, etc.)
   # that is running on the host (managed by the Supabase CLI, not by this Compose file).
