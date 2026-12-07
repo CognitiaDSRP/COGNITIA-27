@@ -3,15 +3,16 @@
  * backend's app/schemas/*.py.
  *
  * Calls go to `${API_URL}/...`. In development API_URL is "/api", which Vite forwards to the
- * local backend (vite.config.ts). Production calls the Railway backend directly; keep this
- * site's origin in the backend's CORS_ORIGINS.
+ * local backend (vite.config.ts). Production uses VITE_API_URL when configured, falling back
+ * to the Railway backend; keep this site's origin in the backend's CORS_ORIGINS.
  *
  * Auth: Google ID token -> POST /auth/google -> Catalyst JWT, sent as `Authorization: Bearer`.
  */
 
-export const API_URL = import.meta.env.DEV
+export const API_URL = (import.meta.env.DEV
   ? '/api'
-  : 'https://reasonable-rejoicing-production-1e5f403a.up.railway.app'
+  : (import.meta.env.VITE_API_URL as string | undefined) || 'https://reasonable-rejoicing-production-1e5f403a.up.railway.app'
+).replace(/\/$/, '')
 
 export class ApiError extends Error {
   status: number
