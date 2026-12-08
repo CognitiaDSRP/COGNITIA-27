@@ -11,6 +11,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     university_id: str | None = Field(default=None, max_length=100)
     school_name: str | None = Field(default=None, max_length=200)
+    year_of_study: int | None = Field(default=None, ge=1, le=5)
 
 
 class UserUpdate(BaseModel):
@@ -21,6 +22,7 @@ class UserUpdate(BaseModel):
     first_name: str | None = Field(default=None, min_length=1, max_length=100)
     last_name: str | None = Field(default=None, max_length=100)
     university_id: str | None = Field(default=None, min_length=3, max_length=100, pattern=r"^[A-Za-z0-9-]+$")
+    year_of_study: int | None = Field(default=None, ge=1, le=5)
 
     @field_validator("phone_number", "school_name", "first_name", "last_name", "university_id", mode="before")
     @classmethod
@@ -34,6 +36,7 @@ class AdminUserUpdate(BaseModel):
     phone_number: str | None = Field(default=None, max_length=30)
     university_id: str | None = Field(default=None, max_length=100)
     school_name: str | None = Field(default=None, max_length=200)
+    year_of_study: int | None = Field(default=None, ge=1, le=5)
 
     @field_validator("first_name", "last_name", "phone_number", "university_id", "school_name", mode="before")
     @classmethod
@@ -64,6 +67,7 @@ class UserPrivate(BaseModel):
     phone_number: str | None
     school_name: str | None
     university_id: str | None = None
+    year_of_study: int | None = None
     role: str
     account_status: str
 
