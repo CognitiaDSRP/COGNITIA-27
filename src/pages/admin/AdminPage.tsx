@@ -7,7 +7,7 @@ import { useToast } from '../../context/ToastContext'
 import { useEvents } from '../../hooks/queries'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { displayName, isAdmin } from '../../services/account'
-import { ApiError, catalyst, type COrderStatus, type CTransaction, type CUser } from '../../services/catalyst'
+import { API_URL, ApiError, catalyst, type COrderStatus, type CTransaction, type CUser } from '../../services/catalyst'
 import { cn, fmtDateTime, rupees } from '../../utils/format'
 import { CountUp } from '../../components/common/Motion'
 import { ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../components/common/UI'
@@ -15,7 +15,7 @@ import { ConfirmDialog, EmptyState, ErrorState, PageHeader } from '../../compone
 type Tab = 'payments' | 'registrations' | 'people'
 
 /** The backend ships a full organiser dashboard at /dashboard on the API host (attendance, on-spot registration, audit). */
-const BACKEND_DASHBOARD = `${((import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:8000').replace(/\/$/, '')}/dashboard`
+const BACKEND_DASHBOARD = `${API_URL}/dashboard`
 
 const STATUS_TONE: Record<string, string> = {
   pending: 'text-amber-300',

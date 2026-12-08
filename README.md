@@ -22,7 +22,7 @@ Copy `.env.example` to `.env.local` and fill it in:
 
 | Variable | Purpose |
 |---|---|
-| `VITE_API_URL` | Backend base URL in production. Leave empty in development. |
+| `VITE_API_URL` | Optional production backend URL. Leave empty to use Railway; local development uses the Vite `/api` proxy. |
 | `VITE_GOOGLE_CLIENT_ID` | Optional override; normally read from the backend's `/auth/config`. |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_PROOF_BUCKET` | Public storage bucket for payment screenshots (required in production). |
 | `VITE_MAINTENANCE` | `true` shows the maintenance page on every route. |
