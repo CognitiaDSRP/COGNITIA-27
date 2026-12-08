@@ -28,7 +28,7 @@ export default function AnnouncementsPage() {
       <div className="container-x max-w-4xl py-10">
         <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
           {(['all', 'urgent', 'deadline', 'venue', 'info'] as const).map((k) => (
-            <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cn('rounded-full border px-4 py-1.5 text-sm font-semibold capitalize', kind === k ? 'border-gold-300 bg-blood-700 text-parchment-50' : 'border-gold-500/30 text-parchment-300 hover:border-gold-400')}>
+            <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cn('rounded-full border px-4 py-1.5 text-sm font-semibold capitalize', kind === k ? 'border-gold-300 bg-blood-700 text-parchment-50' : 'border-blood-700/50 text-parchment-300 hover:border-gold-400')}>
               {k === 'all' ? 'All' : META[k].label}
             </button>
           ))}

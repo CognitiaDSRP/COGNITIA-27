@@ -4,9 +4,9 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarDays, ExternalLink, FileText, IndianRupee, MapPin, Users, X } from 'lucide-react'
 import { categoryMeta } from '../../config/categories'
 import { fee, isTeamEvent, teamRange } from '../../services/account'
-import type { CEvent } from '../../services/catalyst'
 import { fmtDateTime, fmtDay, fmtTime, rupees } from '../../utils/format'
 import { eventImage } from './EventCard'
+import { eventDownload, type FestEvent } from '../../data/events'
 import { RegisterPanel } from './RegisterPanel'
 
 /**
@@ -14,7 +14,7 @@ import { RegisterPanel } from './RegisterPanel'
  * facts, the description, rulebook links and the registration box. `toRegister` scrolls straight
  * to the registration box (the card's Register button).
  */
-export function EventPopup({ event, toRegister, onClose }: { event: CEvent | null; toRegister?: boolean; onClose: () => void }) {
+export function EventPopup({ event, toRegister, onClose }: { event: FestEvent | null; toRegister?: boolean; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null)
   const reg = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
@@ -61,7 +61,7 @@ export function EventPopup({ event, toRegister, onClose }: { event: CEvent | nul
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-gold-400/20 bg-ink-900 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl"
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-blood-700/40 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl"
           >
             <PopupBody event={event} regRef={reg} />
             <button onClick={onClose} className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-ink-950/80 text-parchment-200 hover:text-parchment-50" aria-label="Close">
@@ -75,7 +75,7 @@ export function EventPopup({ event, toRegister, onClose }: { event: CEvent | nul
   )
 }
 
-function PopupBody({ event: e, regRef }: { event: CEvent; regRef: React.RefObject<HTMLDivElement | null> }) {
+function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefObject<HTMLDivElement | null> }) {
   const meta = categoryMeta(e.category)
   const when =
     e.start_time && e.end_time
@@ -84,32 +84,35 @@ function PopupBody({ event: e, regRef }: { event: CEvent; regRef: React.RefObjec
         ? fmtDateTime(e.start_time)
         : 'To be announced'
   const facts = [
-    [CalendarDays, 'When', when],
+    [CalendarDays, 'When', e.time_is_tentative ? `${when} (time to be confirmed)` : when],
     [MapPin, 'Where', e.venue],
     [Users, 'Team size', isTeamEvent(e) ? `Team (${teamRange(e)})` : 'Solo'],
     [IndianRupee, 'Entry fee', rupees(fee(e))],
   ] as const
+  const download = eventDownload(e)
   const links = [
-    e.rulebook_url && { href: e.rulebook_url, label: 'Rulebook', icon: FileText },
+    download && { href: download.href, label: `Download ${download.label.toLowerCase()}`, icon: FileText },
+    e.unstop_url && { href: e.unstop_url, label: 'Unstop', icon: ExternalLink },
     e.whatsapp_group_link && { href: e.whatsapp_group_link, label: 'WhatsApp group', icon: ExternalLink },
   ].filter(Boolean) as { href: string; label: string; icon: typeof FileText }[]
 
   return (
     <>
       <div className="relative aspect-[16/8] overflow-hidden bg-ink-950">
-        <motion.img layoutId={`event-img-${e.event_id}`} src={eventImage(e)} alt="" className="h-full w-full object-cover" />
+        <motion.img layoutId={`event-img-${e.event_id}`} src={eventImage(e, 'full')} alt="" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/10 to-transparent" aria-hidden />
       </div>
       <div className="relative -mt-14 px-5 pb-6 sm:px-8 sm:pb-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-gold-400/30 bg-ink-950/80 px-3 py-1 text-[0.62rem] font-semibold tracking-[0.2em] text-gold-200 uppercase">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blood-500/40 bg-ink-950/85 px-3 py-1 text-[0.62rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase">
           <meta.icon className="size-3" aria-hidden /> {meta.label}
         </span>
         <h2 className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] leading-tight tracking-[0.04em] text-parchment-50 uppercase">{e.name}</h2>
+        {e.short_description && <p className="mt-1 text-parchment-300 italic">{e.short_description}</p>}
 
         <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {facts.map(([Icon, label, value]) => (
-            <div key={label} className="rounded-lg border border-gold-400/15 bg-ink-950/50 p-3">
-              <dt className="flex items-center gap-1.5 text-[0.6rem] font-semibold tracking-[0.2em] text-gold-400 uppercase">
+            <div key={label} className="rounded-lg border border-blood-700/35 bg-ink-950/50 p-3">
+              <dt className="flex items-center gap-1.5 text-[0.6rem] font-semibold tracking-[0.2em] text-parchment-400 uppercase [&>svg]:text-blood-400/85">
                 <Icon className="size-3" aria-hidden /> {label}
               </dt>
               <dd className="mt-1 text-sm text-parchment-100">{value}</dd>
@@ -131,7 +134,7 @@ function PopupBody({ event: e, regRef }: { event: CEvent; regRef: React.RefObjec
             {links.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-gold-400/30 px-4 py-2 text-xs font-semibold tracking-[0.14em] text-parchment-100 uppercase hover:border-gold-300">
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-blood-500/45 px-4 py-2 text-[0.66rem] font-semibold tracking-[0.16em] text-parchment-100 uppercase transition hover:border-blood-300 hover:bg-blood-900/50">
                     <l.icon className="size-3.5" aria-hidden /> {l.label}
                   </a>
                 ))}

@@ -1,278 +1,492 @@
-import { useState, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { useId, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, BedDouble, Check, Crown, Flag, Hourglass, IndianRupee, LayoutDashboard, Link2, LogOut, Pencil, Shield, Swords, UserRound, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BedDouble, University, CalendarDays, Check, ChevronRight, Copy, Crown, GraduationCap, Hourglass, IdCard, Link2, Pencil, Plus, ReceiptText, Ticket, Users, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { useMyEntries, useMyPayments } from '../../hooks/queries'
-import { CEREMONIES } from '../../data/content'
-import { displayName, isAdmin, isDefaultTeamName, schoolShort, yearLabel, type MyEntry } from '../../services/account'
-import { ParticipantSteps, participantSteps } from './ParticipantSteps'
+import { useFacilities, useMyPayments, useMyStays } from '../../hooks/queries'
+import { usePhone } from '../../hooks/usePhone'
+import { displayName, fee, isAdmin, isDefaultTeamName, schoolShort, teamEditable, yearLabel, type MyEntry } from '../../services/account'
 import { ApiError, catalyst } from '../../services/catalyst'
 import { categoryMeta } from '../../config/categories'
+import { IMG } from '../../config/images'
 import { cn, fmtDate, fmtTime, rupees } from '../../utils/format'
-import { CompleteProfile } from '../common/CompleteProfile'
 import { Modal, Spinner } from '../common/UI'
 
-/* The signed-in area: a side rail (who you are, where to go) and the chosen section beside it,
-   each part in a carved panel: dark wine glass, a gold hairline along the top and gold corners. */
+/*
+ * The participant's area, in the form of Pratik's reference:
+ *   left:  "Your Cognitia Journey", a glowing road with a banner for each event, in date order
+ *   right: the pass header (moonlit art), three info tiles, then Teams and Payments done
+ * Crimson hairline cards and Cinzel headings as on the event cards; gold for the pass and its buttons.
+ */
 
 export type ProfileTab = 'dashboard' | 'events' | 'stays' | 'payments' | 'account'
 
-const NAV: { id: ProfileTab; label: string; icon: LucideIcon }[] = [
-  { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-  { id: 'events', label: 'My events', icon: Swords },
-  { id: 'payments', label: 'Payments', icon: IndianRupee },
-  { id: 'stays', label: 'Stays & passes', icon: BedDouble },
-  { id: 'account', label: 'Account', icon: UserRound },
-]
-
-/** A carved panel: dark wine glass, a gold edge-light on top, small gold corners. */
-export function Panel({ children, className, glow }: { children: ReactNode; className?: string; glow?: boolean }) {
+/** A compact card: the event card's crimson hairline and fill. */
+export function Panel({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <div
-      className={cn(
-        'relative rounded-xl border border-[#e0b25c]/25 bg-[linear-gradient(160deg,rgba(46,20,15,.88),rgba(16,9,8,.94)_50%,rgba(12,7,7,.96))] shadow-[inset_0_1px_0_rgba(255,220,160,.07),0_28px_60px_-34px_rgba(0,0,0,.95)]',
-        glow && 'shadow-[inset_0_1px_0_rgba(255,220,160,.07),0_0_50px_-22px_rgba(224,178,92,.45),0_28px_60px_-34px_rgba(0,0,0,.95)]',
-        className,
-      )}
-    >
-      <span className="pointer-events-none absolute inset-x-8 -top-px h-px bg-gradient-to-r from-transparent via-[#f0c873]/70 to-transparent" aria-hidden />
-      {(['top-1.5 left-1.5 border-t border-l', 'top-1.5 right-1.5 border-t border-r', 'bottom-1.5 left-1.5 border-b border-l', 'bottom-1.5 right-1.5 border-b border-r'] as const).map((c) => (
-        <span key={c} className={cn('pointer-events-none absolute size-2.5 border-[#e0b25c]/60', c)} aria-hidden />
-      ))}
+    <section id={id} className={cn('relative scroll-mt-28 overflow-hidden rounded-xl border border-blood-700/45 bg-gradient-to-b from-blood-900/30 via-ink-900/90 to-ink-950/95 shadow-[inset_0_1px_0_rgb(255_107_118/.08)]', className)}>
       {children}
+    </section>
+  )
+}
+
+/** Card heading with a gold line icon, a Cinzel title and a one-line note, as in the reference. */
+export function CardHead({ icon: Icon, title, note, action }: { icon: typeof Users; title: string; note?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 px-4 pt-4 sm:px-5">
+      <Icon className="mt-0.5 size-7 shrink-0 text-gold-300/90" strokeWidth={1.25} aria-hidden />
+      <div className="min-w-0 flex-1">
+        <h2 className="font-display text-[1.02rem] tracking-[0.06em] text-parchment-50 uppercase">{title}</h2>
+        {note && <p className="mt-0.5 text-[0.82rem] leading-snug text-parchment-400">{note}</p>}
+      </div>
+      {action}
     </div>
   )
 }
 
-const Eyebrow = ({ children, className }: { children: ReactNode; className?: string }) => (
-  <p className={cn('font-display text-[0.6rem] tracking-[0.3em] text-[#e0b25c] uppercase', className)}>{children}</p>
-)
+const tinyLabel = 'font-display text-[0.58rem] font-semibold tracking-[0.2em] text-parchment-400 uppercase'
+export const textLink = 'inline-flex items-center gap-1 font-display text-[0.62rem] font-semibold tracking-[0.16em] text-gold-300 uppercase transition hover:text-parchment-50'
+/** The reference's gold buttons: solid for the main action, outline for the second. */
+const btnGold = 'btn border border-gold-300/70 bg-gradient-to-b from-gold-300 to-gold-500 !text-ink-950 shadow-[0_8px_22px_-10px_rgb(240_200_115/.8)] hover:from-gold-200 hover:to-gold-400'
+const btnGoldLine = 'btn border border-gold-400/60 bg-ink-950/40 text-gold-200 hover:border-gold-300 hover:bg-gold-400/10 hover:text-gold-100'
 
-function SideRail({ tab, onTab }: { tab: ProfileTab; onTab: (t: ProfileTab) => void }) {
-  const { user, signOut } = useAuth()
-  const { data: entries } = useMyEntries()
-  const nav = useNavigate()
-  const [editing, setEditing] = useState(false)
-  const list = entries ?? []
-  const initials = displayName(user!)
+export function CopyCode({ code, big }: { code: string; big?: boolean }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        navigator.clipboard?.writeText(code)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 1500)
+      }}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-md border border-gold-400/50 bg-ink-950/80 font-mono tracking-[0.14em] text-gold-100 transition hover:border-gold-300',
+        big ? 'px-3 py-1.5 text-base' : 'px-2 py-0.5 text-[0.72rem]',
+      )}
+      aria-label={`Copy team code ${code}`}
+    >
+      {copied ? <Check className="size-3 text-emerald-300" aria-hidden /> : null}
+      {big ? code : (
+        <>
+          <span className="font-body text-[0.7rem] tracking-normal text-parchment-300">Team:</span> {code}
+        </>
+      )}
+      {big && !copied && <Copy className="size-3 text-parchment-400" aria-hidden />}
+    </button>
+  )
+}
+
+/** The one thing an entry needs next, if anything. */
+type Action = { label: string; urgent?: boolean }
+export function nextAction(entry: MyEntry): Action | null {
+  const t = entry.team
+  const status = entry.registration.registration_status
+  const editable = teamEditable(entry.event) && !entry.teamLocked
+  if (status === 'rejected') return { label: 'Payment rejected · fix it', urgent: true }
+  if (t && entry.isLeader && editable && !t.is_valid && t.join_code) return { label: `Needs ${Math.max(t.min_team_size - t.members_count, 1)} more · share code`, urgent: true }
+  if (t && entry.isLeader && editable && isDefaultTeamName(t.name)) return { label: 'Name your team', urgent: true }
+  return null
+}
+
+/* ---------- the journey ---------- */
+
+const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString()
+const dayMonth = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short' })
+export function when(e: MyEntry['event']) {
+  if (!e.start_time) return 'Date to be announced'
+  const start = `${dayMonth(e.start_time)} · ${fmtTime(e.start_time)}`
+  if (!e.end_time) return start
+  return sameDay(e.start_time, e.end_time) ? `${start} – ${fmtTime(e.end_time)}` : `${start} – ${dayMonth(e.end_time)}, ${fmtTime(e.end_time)}`
+}
+
+type Kind = 'live' | 'pending' | 'past' | 'finale'
+
+/** A hanging banner on a crossbar, with the event's icon and a glowing waypoint under its tip. */
+export function Pennant({ icon: Icon, kind, small, className }: { icon: typeof Users; kind: Kind; small?: boolean; className?: string }) {
+  const id = useId().replace(/:/g, '')
+  const w = small ? 46 : 60
+  const h = small ? 64 : 84
+  const finale = kind === 'finale'
+  return (
+    <div className={cn('relative shrink-0', kind === 'past' && 'opacity-55 saturate-50', className)} style={{ width: w, height: h + 18 }} aria-hidden>
+      <svg viewBox="0 0 60 84" width={w} height={h} className="drop-shadow-[0_10px_18px_rgb(0_0_0/.7)]">
+        <defs>
+          <linearGradient id={`b${id}`} x1="0" y1="0" x2="0" y2="1">
+            {finale ? (
+              <>
+                <stop offset="0" stopColor="#2a1512" />
+                <stop offset="1" stopColor="#0b0606" />
+              </>
+            ) : (
+              <>
+                <stop offset="0" stopColor="#b00d1d" />
+                <stop offset=".55" stopColor="#6b0812" />
+                <stop offset="1" stopColor="#2b0307" />
+              </>
+            )}
+          </linearGradient>
+          <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#9a6b2a" />
+            <stop offset=".5" stopColor="#f6dca0" />
+            <stop offset="1" stopColor="#9a6b2a" />
+          </linearGradient>
+        </defs>
+        {/* finial and crossbar */}
+        <path d="M30 0 L32.4 4 L30 6 L27.6 4 Z" fill={`url(#g${id})`} />
+        <rect x="3" y="5.5" width="54" height="3" rx="1.5" fill={`url(#g${id})`} />
+        <circle cx="3.5" cy="7" r="2.6" fill="#c08a3e" />
+        <circle cx="56.5" cy="7" r="2.6" fill="#c08a3e" />
+        {/* banner with a swallow tip */}
+        <path d="M8 8.5 H52 V60 L30 79 L8 60 Z" fill={`url(#b${id})`} stroke={`url(#g${id})`} strokeWidth="1.3" strokeDasharray={finale ? '3 3' : undefined} />
+        <path d="M12 12 H48 V58.2 L30 73.6 L12 58.2 Z" fill="none" stroke="#f0c873" strokeOpacity=".28" strokeWidth=".8" />
+      </svg>
+      <Icon className={cn('absolute left-1/2 -translate-x-1/2 text-gold-200 drop-shadow-[0_1px_2px_rgb(0_0_0/.8)]', small ? 'top-[18px] size-[18px]' : 'top-[24px] size-6')} strokeWidth={1.5} />
+      {/* the waypoint on the road */}
+      <span
+        className={cn(
+          'absolute bottom-0 left-1/2 size-3 -translate-x-1/2 rounded-full',
+          kind === 'pending' ? 'animate-pulse bg-amber-300 shadow-[0_0_14px_4px_rgb(252_211_77/.55)]' : finale ? 'border border-gold-300/70 bg-ink-950' : 'bg-gold-100 shadow-[0_0_14px_5px_rgb(240_200_115/.6)]',
+        )}
+      />
+    </div>
+  )
+}
+
+/** The winding road behind the banners: a smooth S through each waypoint, fading at both ends. */
+function Road({ points, width, height }: { points: [number, number][]; width: number; height: number }) {
+  const id = useId().replace(/:/g, '')
+  if (!points.length) return null
+  const k = 44
+  const tan = (i: number) => (i % 2 ? -1 : 1) * 120
+  const [x0, y0] = points[0]
+  let d = `M ${x0 + 70} ${Math.max(y0 - 90, -10)} C ${x0 + 90} ${y0 - 40}, ${x0 - tan(0)} ${y0 - k}, ${x0} ${y0}`
+  for (let i = 0; i < points.length - 1; i++) {
+    const [ax, ay] = points[i]
+    const [bx, by] = points[i + 1]
+    d += ` C ${ax + tan(i)} ${ay + k}, ${bx - tan(i + 1)} ${by - k}, ${bx} ${by}`
+  }
+  const [xl, yl] = points[points.length - 1]
+  const tl = tan(points.length - 1)
+  d += ` C ${xl + tl} ${yl + k}, ${xl + tl * 0.4} ${yl + 70}, ${xl - tl * 0.3} ${yl + 110}`
+  return (
+    <svg className="pointer-events-none absolute top-0 left-0 overflow-visible" width={width} height={height} aria-hidden>
+      <defs>
+        <linearGradient id={`f${id}`} x1="0" y1="0" x2="0" y2={height} gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset={Math.min(60 / height, 0.3)} stopColor="#fff" stopOpacity="1" />
+          <stop offset={Math.max(1 - 40 / height, 0.7)} stopColor="#fff" stopOpacity="1" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="-200" y="-50" width={width + 400} height={height + 200}>
+          <rect x="-200" y="-50" width={width + 400} height={height + 200} fill={`url(#f${id})`} />
+        </mask>
+        <filter id={`glow${id}`} x="-50%" y="-10%" width="200%" height="120%">
+          <feGaussianBlur stdDeviation="9" />
+        </filter>
+      </defs>
+      <g mask={`url(#m${id})`} fill="none" strokeLinecap="round">
+        <path d={d} stroke="#f0a64a" strokeOpacity=".32" strokeWidth="44" filter={`url(#glow${id})`} />
+        <path d={d} stroke="#2a1512" strokeWidth="28" />
+        <path d={d} stroke="#a8743f" strokeOpacity=".7" strokeWidth="22" />
+        <path d={d} stroke="#f0c873" strokeOpacity=".35" strokeWidth="10" filter={`url(#glow${id})`} />
+        <path d={d} stroke="#fff3d6" strokeOpacity=".45" strokeWidth="1.2" strokeDasharray="2 10" />
+      </g>
+    </svg>
+  )
+}
+
+/** "Your Cognitia Journey": every event you registered for, in date order, as a stop on the road. */
+export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[]; loading?: boolean; hot?: number | null; onOpen: (id: number) => void }) {
+  const phone = usePhone()
+  const ROW = 140
+  const PW = phone ? 46 : 60
+  const PH = (phone ? 64 : 84) + 18
+  const offsets = phone ? [30, 4, 38, 12] : [120, 36, 140, 60]
+  const now = Date.now()
+  const sorted = [...entries].sort((a, b) => (a.event.start_time ? Date.parse(a.event.start_time) : Infinity) - (b.event.start_time ? Date.parse(b.event.start_time) : Infinity))
+  const rows = sorted.length + 1 // the last stop is "add another event"
+  const pennantTop = (ROW - PH) / 2
+  const points: [number, number][] = Array.from({ length: rows }, (_, i) => [offsets[i % 4] + PW / 2, i * ROW + pennantTop + PH - 6])
+
+  return (
+    <div>
+      <header className="text-center lg:pr-8">
+        <h1 className="font-display text-[1.2rem] tracking-[0.12em] text-parchment-50 uppercase sm:text-[1.9rem] sm:tracking-[0.14em]">Your Cognitia journey</h1>
+        <p className="mt-2 flex items-center justify-center gap-3 font-display text-[0.62rem] tracking-[0.4em] text-gold-300 uppercase">
+          <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold-400/70" aria-hidden />
+          The road ahead
+          <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold-400/70" aria-hidden />
+        </p>
+      </header>
+
+      {loading ? (
+        <div className="mt-8 grid gap-6">
+          <div className="skeleton h-24 rounded-xl" />
+          <div className="skeleton h-24 rounded-xl" />
+        </div>
+      ) : (
+        <ol className="relative mt-6" style={{ height: rows * ROW }}>
+          <Road points={points} width={offsets.reduce((a, b) => Math.max(a, b)) + PW + 80} height={rows * ROW} />
+          {sorted.map((entry, i) => {
+            const e = entry.event
+            const status = entry.registration.registration_status
+            const past = !!e.start_time && Date.parse(e.end_time || e.start_time) < now
+            const act = nextAction(entry)
+            const kind: Kind = past ? 'past' : status === 'verified' && !act ? 'live' : 'pending'
+            const meta = categoryMeta(e.category)
+            const code = entry.team?.join_code
+            return (
+              <li key={e.event_id} id={`event-card-${e.event_id}`} className="relative flex scroll-mt-32 items-center" style={{ height: ROW }}>
+                <span className="shrink-0" style={{ width: offsets[i % 4] }} aria-hidden />
+                <Pennant icon={meta.icon} kind={kind} small={phone} className="relative z-20" />
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onOpen(e.event_id)}
+                  onKeyDown={(k) => k.target === k.currentTarget && (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), onOpen(e.event_id))}
+                  className={cn(
+                    'cursor-pointer',
+                    'group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-lg border bg-gradient-to-r from-ink-900/95 via-ink-950/90 to-ink-950/70 px-3.5 py-2.5 text-left shadow-[0_14px_30px_-18px_rgb(0_0_0/.9)] backdrop-blur-[2px] transition sm:max-w-[25rem] sm:px-4 sm:py-3',
+                    hot === e.event_id ? 'border-gold-300/70 shadow-[0_0_0_3px_rgb(240_200_115/.15)]' : 'border-blood-700/50 hover:border-gold-400/50',
+                  )}
+                  aria-label={`${e.name}: open team and details`}
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 font-display text-[0.92rem] leading-tight tracking-[0.04em] text-parchment-50 uppercase sm:text-[1.02rem]">{e.name}</span>
+                      <span className="mt-0.5 block truncate text-[0.78rem] text-parchment-400">
+                        {meta.label}
+                        {entry.team ? ` · ${isDefaultTeamName(entry.team.name) ? 'unnamed team' : entry.team.name} ${entry.team.members_count}/${entry.team.max_team_size}` : ' · solo'}
+                      </span>
+                    </span>
+                    {code && (
+                      <span className="hidden shrink-0 sm:block">
+                        <CopyCode code={code} />
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1.5 flex items-center gap-2 border-t border-blood-700/30 pt-1.5 text-[0.78rem] text-parchment-200">
+                    <CalendarDays className="size-3.5 shrink-0 text-gold-400/80" aria-hidden />
+                    <span className="truncate">{when(e)}</span>
+                  </span>
+                  <span className={cn('mt-1 flex items-center gap-1.5 text-[0.72rem]', act ? 'text-amber-300' : past ? 'text-parchment-500' : status === 'verified' ? 'text-emerald-300' : 'text-amber-300')}>
+                    <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />
+                    <span className="truncate">{act ? act.label : past ? 'Done' : status === 'verified' ? 'Confirmed' : 'Payment being verified'}</span>
+                    <ChevronRight className="ml-auto size-3.5 shrink-0 text-parchment-500 transition group-hover:translate-x-0.5 group-hover:text-gold-300" aria-hidden />
+                  </span>
+                </div>
+              </li>
+            )
+          })}
+          {/* the road goes on: add another event */}
+          <li className="relative flex items-center" style={{ height: ROW }}>
+            <span className="shrink-0" style={{ width: offsets[sorted.length % 4] }} aria-hidden />
+            <Pennant icon={sorted.length ? Plus : Crown} kind="finale" small={phone} className="relative z-20" />
+            <Link to="/events" className="group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-lg border border-dashed border-gold-400/40 bg-ink-950/70 px-3.5 py-2.5 transition hover:border-gold-300 sm:max-w-[25rem] sm:px-4 sm:py-3">
+              <span className="block font-display text-[0.92rem] tracking-[0.04em] text-gold-200 uppercase sm:text-[1.02rem]">{sorted.length ? 'Add another event' : 'Start your journey'}</span>
+              <span className="mt-0.5 flex items-center gap-1 text-[0.78rem] text-parchment-400">
+                {sorted.length ? 'Twenty events across four fests' : 'Pick your first event and press Register'}
+                <ArrowRight className="size-3 transition group-hover:translate-x-0.5" aria-hidden />
+              </span>
+            </Link>
+          </li>
+        </ol>
+      )}
+    </div>
+  )
+}
+
+/* ---------- pass, tiles ---------- */
+
+/** The pass header: initials, name and email over the moonlit art, with Edit profile. */
+export function PassHeader({ onEdit, onSignOut }: { onEdit: () => void; onSignOut: () => void }) {
+  const { user } = useAuth()
+  const u = user!
+  const initials = displayName(u)
     .split(' ')
     .map((w) => w[0])
     .join('')
     .slice(0, 2)
     .toUpperCase()
-  const facts: [string, string][] = [
-    ['University ID', user!.university_id ?? '—'],
-    ['School', user!.school_name ? `CSE · ${schoolShort(user!.school_name)}` : '—'],
-    ['Year', user!.year_of_study ? yearLabel(user!.year_of_study) : '—'],
-    ['Phone', user!.phone_number ?? '—'],
-  ]
-  const stats: [string, number | string][] = [
-    ['Events', list.length],
-    ['Teams', list.filter((e) => e.team).length],
-    ['Confirmed', `${list.filter((e) => e.registration.registration_status === 'verified').length}/${list.length}`],
-  ]
-
   return (
-    <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start" aria-label="Your profile">
-      <Panel className="p-4 lg:p-5">
-      {/* identity */}
-      <div className="flex items-center gap-4 lg:block">
-        <div className="relative grid size-14 shrink-0 place-items-center rounded-full border border-[#e0b25c]/60 bg-[radial-gradient(circle_at_30%_25%,#3a1712,#0d0605)] font-serif text-xl text-[#f6ead2] shadow-[0_0_30px_-8px_rgba(224,178,92,.45)] lg:size-16 lg:text-2xl">
+    <article className="relative isolate overflow-hidden rounded-xl border border-gold-500/40 bg-ink-950 shadow-[inset_0_1px_0_rgb(240_200_115/.15),0_30px_60px_-30px_rgb(0_0_0/.9)]">
+      <img src={IMG.sponsors.backdrop} alt="" className="absolute inset-y-0 right-0 -z-10 h-full w-[78%] object-cover object-[62%_38%] opacity-60 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+      <span className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b0606_30%,rgb(43_3_7/.55)_65%,rgb(11_6_6/.35))]" aria-hidden />
+      <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold-300/70 to-transparent" aria-hidden />
+      <div className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:gap-5 sm:p-6">
+        <span className="relative grid size-16 shrink-0 place-items-center rounded-xl border border-gold-400/60 bg-ink-950/90 font-display text-2xl text-parchment-50 shadow-[0_0_0_4px_rgb(130_10_22/.25)] sm:size-[4.5rem] sm:text-[1.7rem]">
           {initials}
-          <span className="absolute right-0 bottom-0 size-3 rounded-full border-2 border-[#120807] bg-emerald-400" aria-label="Signed in" />
+          <span className="absolute -right-1 -bottom-1 size-3.5 rounded-full border-2 border-ink-950 bg-emerald-400" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 font-display text-[0.62rem] font-semibold tracking-[0.26em] text-gold-300 uppercase">
+            <Ticket className="size-3" aria-hidden /> Cognitia ’27 {isAdmin(u) ? 'organiser' : ''} pass
+          </p>
+          <h2 className="mt-1 truncate font-display text-[1.45rem] leading-tight tracking-[0.04em] text-parchment-50 uppercase sm:text-[1.85rem]">{displayName(u)}</h2>
+          <p className="truncate text-sm text-parchment-300">{u.email}</p>
         </div>
-        <div className="min-w-0 lg:mt-3">
-          <Eyebrow>Cognitia ’27 pass · {isAdmin(user!) ? 'Organiser' : 'Participant'}</Eyebrow>
-          <p className="mt-1 truncate font-serif text-2xl leading-tight text-[#f6ead2]">{displayName(user!)}</p>
-          <p className="truncate text-sm text-[#cbb994]">{user!.email}</p>
+        <div className="flex w-full items-center gap-3 sm:w-auto sm:flex-col sm:items-end">
+          <button onClick={onEdit} className={cn(btnGold, '!min-h-10 max-sm:flex-1')}>
+            <Pencil className="size-3.5" aria-hidden /> Edit profile
+          </button>
+          <span className="flex items-center gap-3 text-xs">
+            {isAdmin(u) && (
+              <Link to="/admin" className={textLink}>
+                Admin desk
+              </Link>
+            )}
+            <button onClick={onSignOut} className="text-parchment-400 transition hover:text-blood-300">
+              Sign out
+            </button>
+          </span>
         </div>
       </div>
+    </article>
+  )
+}
 
-      <dl className="mt-4 hidden grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[0.82rem] lg:grid">
-        {facts.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-[#a8977a]">{k}</dt>
-            <dd className="truncate text-right text-[#f3e4c4]">{v}</dd>
+/** Institution, branch and roll number, as three small tiles. */
+export function InfoTiles() {
+  const { user } = useAuth()
+  const u = user!
+  const tiles: [typeof Users, string, string, string | null][] = [
+    [University, 'Institution', 'LPU', u.year_of_study ? yearLabel(u.year_of_study) : null],
+    [GraduationCap, 'Branch', u.school_name ? 'CSE' : '—', u.school_name ? schoolShort(u.school_name) : null],
+    [IdCard, 'Roll no', u.university_id || '—', u.phone_number || null],
+  ]
+  return (
+    <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+      {tiles.map(([Icon, label, value, sub]) => (
+        <div key={label} className="flex min-w-0 items-center gap-3 rounded-xl border border-blood-700/45 bg-gradient-to-b from-blood-900/25 to-ink-950/90 px-3 py-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 sm:px-4">
+          <Icon className="size-7 shrink-0 text-gold-300/85 max-sm:size-5" strokeWidth={1.25} aria-hidden />
+          <div className="min-w-0">
+            <p className={cn(tinyLabel, 'max-sm:text-[0.5rem] max-sm:tracking-[0.14em]')}>{label}</p>
+            <p className="truncate font-display text-[1.05rem] tracking-[0.03em] text-parchment-50 max-sm:text-[0.9rem]">{value}</p>
+            {sub && <p className="truncate text-[0.7rem] text-parchment-400">{sub}</p>}
           </div>
-        ))}
-      </dl>
-      <button onClick={() => setEditing(true)} className="mt-3 hidden items-center gap-1.5 font-display text-[0.62rem] tracking-[0.2em] text-[#e0b25c] uppercase hover:text-[#f6d79a] lg:inline-flex">
-        <Pencil className="size-3.5" aria-hidden /> Edit details
-      </button>
+        </div>
+      ))}
+    </div>
+  )
+}
 
-      {/* counters */}
-      <div className="mt-5 hidden grid-cols-3 border-y border-[#e0b25c]/20 py-3 text-center lg:grid">
-        {stats.map(([k, v], i) => (
-          <div key={k} className={cn(i > 0 && 'border-l border-[#e0b25c]/15')}>
-            <p className="font-serif text-2xl leading-none text-[#f6ead2]">{v}</p>
-            <p className="mt-1 font-display text-[0.55rem] tracking-[0.2em] text-[#a8977a] uppercase">{k}</p>
-          </div>
-        ))}
+/* ---------- teams ---------- */
+
+/** Teams: manage yours (one tap if you have one team, a short list if more), or join with a code. */
+export function TeamsCard({ entries, onManage }: { entries: MyEntry[]; onManage: (id: number) => void }) {
+  const teams = entries.filter((e) => e.team)
+  const [picking, setPicking] = useState(false)
+  const [joining, setJoining] = useState(false)
+  const needs = teams.filter((e) => nextAction(e)).length
+  return (
+    <Panel id="teams" className="flex flex-col">
+      {/* a faded banner in the corner, like the reference */}
+      <div className="pointer-events-none absolute top-16 right-1 opacity-15" aria-hidden>
+        <Pennant icon={Crown} kind="live" />
       </div>
-
-      {/* navigation: a column on wide screens, a scrolling strip on phones */}
-      <nav aria-label="Profile sections" className="mt-4 overflow-x-auto lg:overflow-visible">
-        <ul className="flex gap-1 border-b border-[#e0b25c]/20 lg:flex-col lg:gap-0.5 lg:border-0">
-          {NAV.map((n) => {
-            const on = tab === n.id
+      <CardHead
+        icon={Users}
+        title="Teams"
+        note={
+          teams.length ? (
+            <>
+              {teams.length} team{teams.length === 1 ? '' : 's'}
+              {needs ? <span className="text-amber-300"> · {needs} need{needs === 1 ? 's' : ''} you</span> : ' · all set'}
+            </>
+          ) : (
+            'Manage your team or join an existing team.'
+          )
+        }
+      />
+      {teams.length > 0 && (
+        <ul className="relative mx-4 mt-3 grid gap-1.5 sm:mx-5">
+          {teams.slice(0, 3).map((e) => {
+            const act = nextAction(e)
             return (
-              <li key={n.id} className="shrink-0">
-                <button
-                  onClick={() => onTab(n.id)}
-                  aria-current={on ? 'page' : undefined}
-                  className={cn(
-                    'relative flex w-full items-center gap-3 px-3 py-2.5 font-display text-[0.7rem] tracking-[0.18em] uppercase transition lg:rounded-md lg:py-2',
-                    on ? 'text-[#f6ead2] lg:bg-[linear-gradient(90deg,rgba(224,178,92,.16),transparent)]' : 'text-[#a8977a] hover:text-[#f3e4c4]',
-                  )}
-                >
-                  {on && <motion.span layoutId="rail-mark" className="absolute inset-x-2 -bottom-px h-0.5 bg-[#e0b25c] lg:inset-x-auto lg:inset-y-1.5 lg:bottom-auto lg:left-0 lg:h-auto lg:w-0.5" aria-hidden />}
-                  <n.icon className={cn('size-4', on ? 'text-[#e0b25c]' : '')} aria-hidden /> {n.label}
+              <li key={e.event.event_id}>
+                <button type="button" onClick={() => onManage(e.event.event_id)} className="flex w-full items-center gap-2 rounded-md border border-blood-700/35 bg-ink-950/60 px-2.5 py-1.5 text-left text-[0.8rem] transition hover:border-gold-400/50">
+                  {e.isLeader ? <Crown className="size-3 shrink-0 text-gold-400" aria-label="You lead" /> : <Users className="size-3 shrink-0 text-parchment-400" aria-hidden />}
+                  <span className="min-w-0 flex-1 truncate text-parchment-100">
+                    {isDefaultTeamName(e.team!.name) ? 'Unnamed team' : e.team!.name}
+                    <span className="text-parchment-500"> · {e.event.name}</span>
+                  </span>
+                  <span className={cn('shrink-0 text-[0.72rem]', act ? 'text-amber-300' : 'text-parchment-400')}>
+                    {e.team!.members_count}/{e.team!.max_team_size}
+                  </span>
                 </button>
               </li>
             )
           })}
         </ul>
-      </nav>
-
-      <div className="mt-4 hidden flex-col gap-2 border-t border-[#e0b25c]/15 pt-4 text-sm lg:flex">
-        {isAdmin(user!) && (
-          <Link to="/admin" className="inline-flex items-center gap-2 text-[#f3e4c4] hover:text-[#f6d79a]">
-            <Shield className="size-4 text-[#e0b25c]" aria-hidden /> Open the admin desk
-          </Link>
-        )}
-        <button
-          onClick={() => {
-            signOut()
-            nav('/')
-          }}
-          className="inline-flex items-center gap-2 text-[#a8977a] hover:text-blood-300"
-        >
-          <LogOut className="size-4" aria-hidden /> Sign out
-        </button>
-      </div>
-
-      </Panel>
-      <Modal open={editing} onClose={() => setEditing(false)} title="Edit your details">
-        <CompleteProfile submitLabel="Save" onDone={() => setEditing(false)} />
-      </Modal>
-    </aside>
-  )
-}
-
-/** The whole signed-in area: backdrop, side rail and the page for the chosen section. */
-export function ProfileShell({ tab, onTab, title, children }: { tab: ProfileTab; onTab: (t: ProfileTab) => void; title: string; children: ReactNode }) {
-  return (
-    <div className="relative isolate min-h-[100svh] overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_55%_45%_at_80%_10%,rgba(120,40,20,.28),transparent_70%),radial-gradient(ellipse_45%_40%_at_10%_95%,rgba(110,10,20,.3),transparent_70%),linear-gradient(180deg,#140908,#0b0606)]" aria-hidden />
-      <div className="mx-auto grid w-full max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-20 pb-10 sm:px-8 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-6 lg:px-12">
-        <SideRail tab={tab} onTab={onTab} />
-        <section aria-label="Profile section" className="min-w-0">
-          <h1 className="sr-only">{title}</h1>
-          {children}
-        </section>
-      </div>
-    </div>
-  )
-}
-
-/* ---------- overview ---------- */
-
-interface Milestone {
-  key: string
-  title: string
-  subtitle?: string
-  when: string
-  icon: LucideIcon
-  badge?: string
-  to?: string
-  ceremony?: boolean
-}
-
-function Journey({ entries }: { entries: MyEntry[] }) {
-  const open = CEREMONIES.find((c) => /opening/i.test(c.title))
-  const close = CEREMONIES.find((c) => /closing/i.test(c.title))
-  const day = (d: string) => fmtDate(d, { day: 'numeric', month: 'short' })
-  const items: Milestone[] = []
-  if (open) items.push({ key: 'open', title: 'Inauguration Ceremony', when: `${day(open.start)} · ${fmtTime(open.start)}`, icon: Flag, ceremony: true })
-  for (const e of entries) {
-    const ev = e.event
-    items.push({
-      key: `e${ev.event_id}`,
-      title: ev.name,
-      subtitle: categoryMeta(ev.category).label,
-      when: ev.start_time ? `${day(ev.start_time)}, ${fmtTime(ev.start_time)}${ev.end_time ? ` – ${day(ev.end_time)}, ${fmtTime(ev.end_time)}` : ''}` : 'Date to be announced',
-      icon: categoryMeta(ev.category).icon,
-      badge: e.team ? (e.isLeader && e.team.join_code ? `Code ${e.team.join_code}` : isDefaultTeamName(e.team.name) ? 'In a team' : (e.team.name ?? undefined)) : undefined,
-      to: `/profile?tab=events&event=${ev.event_id}`,
-    })
-  }
-  if (close) items.push({ key: 'close', title: 'Closing Ceremony', when: `${day(close.start)} · ${fmtTime(close.start)}`, icon: Crown, ceremony: true })
-
-  return (
-    <section aria-labelledby="journey-h">
-      <Eyebrow>The road ahead</Eyebrow>
-      <h2 id="journey-h" className="mt-1 font-serif text-2xl text-[#f6ead2]">
-        Your Cognitia journey
-      </h2>
-      <ol className="relative mt-4 max-h-[300px] overflow-y-auto pr-2">
-        <span className="absolute top-3 bottom-3 left-[15px] w-px bg-gradient-to-b from-[#e0b25c]/70 via-[#e0b25c]/30 to-[#e0b25c]/5" aria-hidden />
-        {items.map((m, i) => {
-          const body = (
-            <>
-              <span className={cn('relative z-10 grid size-8 shrink-0 place-items-center rounded-full border bg-[#120807]', m.ceremony ? 'border-[#e0b25c]/40 text-[#cbb994]' : 'border-[#e0b25c] text-[#f1d39a] shadow-[0_0_16px_-4px_rgba(224,178,92,.7)]')}>
-                <m.icon className="size-4" strokeWidth={1.6} aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1 border-b border-white/[.06] pb-2.5">
-                <span className="flex items-baseline justify-between gap-3">
-                  <span className={cn('truncate font-serif text-[1.05rem]', m.ceremony ? 'text-[#d9c9a8]' : 'text-[#f6ead2] group-hover:text-[#f6d79a]')}>{m.title}</span>
-                  {m.badge && <span className="shrink-0 font-mono text-[0.7rem] tracking-wider text-[#e0b25c]">{m.badge}</span>}
-                </span>
-                <span className="block text-xs text-[#a8977a]">
-                  {m.when}
-                  {m.subtitle && ` · ${m.subtitle}`}
-                </span>
-              </span>
-            </>
-          )
-          return (
-            <motion.li key={m.key} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 + i * 0.06, duration: 0.35 }} className="mb-2.5 last:mb-0">
-              {m.to ? (
-                <Link to={m.to} className="group flex items-start gap-3">
-                  {body}
-                </Link>
-              ) : (
-                <div className="flex items-start gap-3">{body}</div>
-              )}
-            </motion.li>
-          )
-        })}
-      </ol>
-      {entries.length === 0 && (
-        <p className="mt-3 pl-11 text-sm text-[#cbb994]">
-          Your events will appear on this road.{' '}
-          <Link to="/events" className="text-[#f1d39a] underline underline-offset-4">
-            Pick your first battle
-          </Link>
-        </p>
       )}
-    </section>
+      <div className="relative mt-auto grid gap-2.5 px-4 pt-4 pb-4 sm:px-5 sm:pb-5">
+        <button
+          type="button"
+          disabled={!teams.length}
+          onClick={() => (teams.length === 1 ? onManage(teams[0].event.event_id) : setPicking(true))}
+          className={cn(btnGold, 'w-full justify-between !px-4')}
+        >
+          <span className="inline-flex items-center gap-2.5">
+            <Users className="size-4" aria-hidden /> Manage team
+          </span>
+          <ChevronRight className="size-4" aria-hidden />
+        </button>
+        <button type="button" onClick={() => setJoining((v) => !v)} aria-expanded={joining} className={cn(btnGoldLine, 'w-full justify-between !px-4')}>
+          <span className="inline-flex items-center gap-2.5">
+            <Link2 className="size-4" aria-hidden /> Join team
+          </span>
+          <ChevronRight className={cn('size-4 transition', joining && 'rotate-90')} aria-hidden />
+        </button>
+        {joining && <JoinForm />}
+      </div>
+
+      <Modal open={picking} onClose={() => setPicking(false)} title="Your teams">
+        <ul className="grid gap-2">
+          {teams.map((e) => {
+            const act = nextAction(e)
+            return (
+              <li key={e.event.event_id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPicking(false)
+                    onManage(e.event.event_id)
+                  }}
+                  className="flex w-full items-center gap-3 rounded-lg border border-blood-700/45 bg-ink-950/60 px-3.5 py-3 text-left transition hover:border-gold-400/50"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-[0.9rem] tracking-[0.04em] text-parchment-50 uppercase">{e.event.name}</span>
+                    <span className="block truncate text-xs text-parchment-400">
+                      {e.isLeader && <Crown className="mr-1 inline size-3 text-gold-400" aria-label="You lead this team" />}
+                      {isDefaultTeamName(e.team!.name) ? 'Unnamed team' : e.team!.name} · {e.team!.members_count}/{e.team!.max_team_size}
+                      {act && <span className="text-amber-300"> · {act.label}</span>}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 text-parchment-400" aria-hidden />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </Modal>
+    </Panel>
   )
 }
 
-function Teams({ entries }: { entries: MyEntry[] }) {
-  const [joining, setJoining] = useState(false)
+/** Join a teammate's team with their code. */
+function JoinForm() {
   const [code, setCode] = useState('')
   const [err, setErr] = useState<string | null>(null)
+  const [ok, setOk] = useState(false)
   const qc = useQueryClient()
-  const teams = entries.filter((e) => e.team)
   const join = useMutation({
     mutationFn: () => catalyst.teams.join(code.trim().toUpperCase()),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['mine'] })
-      setJoining(false)
       setCode('')
+      setOk(true)
     },
     onError: (e) => {
       const m = e instanceof ApiError ? e.message : 'Could not join.'
@@ -280,134 +494,191 @@ function Teams({ entries }: { entries: MyEntry[] }) {
         /register/i.test(m)
           ? 'Register for that event first (on its event page), then join with the code.'
           : /another team|already/i.test(m)
-            ? 'You already have your own team for that event. Withdraw it under My Events, or join from the event page, then try again.'
+            ? 'You already have your own team for that event. Withdraw it from that event, then try again.'
             : m,
       )
     },
   })
   return (
-    <section aria-labelledby="teams-h">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="teams-h" className="font-serif text-xl text-[#f6ead2]">
-          Teams
-        </h2>
-        <span className="flex gap-4 font-display text-[0.62rem] tracking-[0.18em] uppercase">
-          <Link to="/profile?tab=events" className="text-[#e0b25c] hover:text-[#f6d79a]">
-            Manage
-          </Link>
-          <button
-            onClick={() => {
-              setErr(null)
-              setJoining(true)
-            }}
-            className="inline-flex items-center gap-1 text-[#e0b25c] hover:text-[#f6d79a]"
-          >
-            <Link2 className="size-3.5" aria-hidden /> Join with code
-          </button>
-        </span>
+    <form
+      className="rounded-lg border border-blood-700/40 bg-ink-950/60 p-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        setErr(null)
+        setOk(false)
+        if (!/^[A-HJ-NP-Z2-9]{7}$/.test(code.trim().toUpperCase())) return setErr('Join codes are 7 letters and digits, like A7K9M2P.')
+        join.mutate()
+      }}
+    >
+      <label htmlFor="join-code" className="text-[0.78rem] text-parchment-300">
+        Enter the code your team leader shared.
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id="join-code"
+          autoFocus
+          className="field !py-2 font-mono tracking-[0.25em] uppercase"
+          maxLength={7}
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="A7K9M2P"
+          autoComplete="off"
+          aria-invalid={!!err}
+        />
+        <button type="submit" disabled={join.isPending || !code.trim()} className={cn(btnGold, 'shrink-0 !px-4')}>
+          {join.isPending ? <Spinner /> : 'Join'}
+        </button>
       </div>
-      {teams.length ? (
-        <ul className="mt-2">
-          {teams.slice(0, 3).map((e) => (
-            <li key={e.event.event_id} className="flex items-baseline justify-between gap-3 border-b border-white/[.06] py-2 text-sm">
-              <span className="truncate text-[#f3e4c4]">{isDefaultTeamName(e.team!.name) ? 'Unnamed team' : e.team!.name}</span>
-              <span className="shrink-0 text-xs text-[#a8977a]">
-                {e.team!.members_count}/{e.team!.max_team_size} · {e.event.name}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-2 text-sm text-[#a8977a]">No team yet. You create or join one while registering for a team event.</p>
+      {err && (
+        <p role="alert" className="mt-2 text-xs text-blood-300">
+          {err}
+        </p>
       )}
-      <Modal open={joining} onClose={() => setJoining(false)} title="Join a team">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            setErr(null)
-            if (!/^[A-HJ-NP-Z2-9]{7}$/.test(code.trim().toUpperCase())) return setErr('Join codes are 7 letters and digits, like A7K9M2P.')
-            join.mutate()
-          }}
-        >
-          <label htmlFor="dash-code" className="label">
-            Team code from your leader
-          </label>
-          <input id="dash-code" className="field font-mono text-lg tracking-[0.3em] uppercase" maxLength={7} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="A7K9M2P" autoComplete="off" />
-          {err && (
-            <p role="alert" className="mt-3 text-sm text-blood-300">
-              {err}
-            </p>
-          )}
-          <button type="submit" disabled={join.isPending} className="btn-ornate is-solid mt-5 w-full">
-            {join.isPending && <Spinner />} Join team
-          </button>
-        </form>
-      </Modal>
-    </section>
+      {ok && <p className="mt-2 text-xs text-emerald-300">You joined the team. It now shows on your journey.</p>}
+    </form>
   )
 }
 
-function Payments() {
+/* ---------- payments ---------- */
+
+const PAY_STATE: Record<string, { label: string; tone: string; icon: typeof Check }> = {
+  verified: { label: 'Verified', tone: 'text-emerald-300', icon: Check },
+  rejected: { label: 'Rejected', tone: 'text-blood-300', icon: X },
+  pending: { label: 'Pending', tone: 'text-amber-300', icon: Hourglass },
+  awaiting_verification: { label: 'Being verified', tone: 'text-amber-300', icon: Hourglass },
+}
+
+/** Payments done: each paid event and its amount with a tick, and the full ledger (UTRs, proofs) a click away. */
+export function PaymentsCard({ entries }: { entries: MyEntry[] }) {
   const { data } = useMyPayments()
-  const rows = (data ?? []).slice(0, 3)
+  const [ledger, setLedger] = useState(false)
+  const pays = data ?? []
+  const paid = entries.filter((e) => fee(e.event) > 0)
   return (
-    <section aria-labelledby="pay-h">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="pay-h" className="font-serif text-xl text-[#f6ead2]">
-          Payments
-        </h2>
-        <Link to="/profile?tab=payments" className="inline-flex items-center gap-1 font-display text-[0.62rem] tracking-[0.18em] text-[#e0b25c] uppercase hover:text-[#f6d79a]">
-          Full ledger <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
+    <Panel id="payments" className="flex flex-col">
+      <CardHead icon={ReceiptText} title="Payments done" note="Your transaction history for registered events." />
+      <div className="mx-4 mt-4 overflow-hidden rounded-lg border border-blood-700/40 bg-ink-950/50 sm:mx-5">
+        <div className="grid grid-cols-[1fr_auto_1.75rem] gap-3 border-b border-blood-700/35 bg-blood-900/20 px-3.5 py-2">
+          <span className={tinyLabel}>Event</span>
+          <span className={cn(tinyLabel, 'text-right')}>Amount</span>
+          <span />
+        </div>
+        {paid.length ? (
+          <ul className="divide-y divide-blood-700/25">
+            {paid.map((e) => {
+              const s = PAY_STATE[e.registration.registration_status] ?? PAY_STATE.pending
+              return (
+                <li key={e.event.event_id} className="grid grid-cols-[1fr_auto_1.75rem] items-center gap-3 px-3.5 py-2.5 text-sm">
+                  <span className="truncate text-parchment-100">{e.event.name}</span>
+                  <span className="text-right font-display text-parchment-50">{rupees(fee(e.event))}</span>
+                  <s.icon className={cn('size-4 justify-self-center', s.tone)} aria-label={s.label} />
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="px-3.5 py-3 text-sm text-parchment-400">No paid events yet.</p>
+        )}
       </div>
-      {rows.length ? (
-        <ul className="mt-2">
-          {rows.map((t) => {
-            const ok = t.order_status === 'verified'
-            const bad = t.order_status === 'rejected'
-            return (
-              <li key={t.transaction_id} className="flex items-center justify-between gap-3 border-b border-white/[.06] py-2 text-sm">
-                <span className="min-w-0">
-                  <span className="block truncate font-mono text-[0.8rem] text-[#f3e4c4]">UTR {t.utr ?? '—'}</span>
-                  <span className="text-xs text-[#a8977a]">
-                    {fmtDate(t.timestamp, { day: 'numeric', month: 'short' })} · {ok ? 'Verified' : bad ? 'Rejected' : 'Being verified'}
+      <div className="mt-auto flex justify-end px-4 py-3.5 sm:px-5">
+        <button type="button" onClick={() => setLedger(true)} className={textLink}>
+          View full ledger <ArrowRight className="size-3" aria-hidden />
+        </button>
+      </div>
+
+      <Modal open={ledger} onClose={() => setLedger(false)} title="Payment ledger">
+        {pays.length ? (
+          <ul className="divide-y divide-blood-700/30">
+            {pays.map((t) => {
+              const s = PAY_STATE[t.order_status] ?? { label: t.order_status, tone: 'text-parchment-300', icon: Hourglass }
+              return (
+                <li key={t.transaction_id} className="flex items-center justify-between gap-3 py-3">
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className={cn('grid size-8 shrink-0 place-items-center rounded-full border border-current/30 bg-ink-950', s.tone)}>
+                      <s.icon className="size-3.5" aria-hidden />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-mono text-[0.8rem] text-parchment-100">UTR {t.utr ?? '—'}</span>
+                      <span className="text-xs text-parchment-400">
+                        {fmtDate(t.timestamp, { day: 'numeric', month: 'short', year: 'numeric' })} · <span className={s.tone}>{s.label}</span>
+                        {t.payment_image_url && (
+                          <>
+                            {' · '}
+                            <a href={t.payment_image_url} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-parchment-50">
+                              proof
+                            </a>
+                          </>
+                        )}
+                      </span>
+                    </span>
                   </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-2 font-serif text-lg text-[#f6ead2]">
-                  {rupees(t.amount)}
-                  {ok ? <Check className="size-4 text-emerald-400" aria-hidden /> : bad ? <X className="size-4 text-blood-400" aria-hidden /> : <Hourglass className="size-4 text-amber-300" aria-hidden />}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <p className="mt-2 text-sm text-[#a8977a]">No payments yet. Paid events ask for your UPI proof while you register.</p>
-      )}
-    </section>
+                  <span className="shrink-0 font-display text-parchment-50">{rupees(t.amount)}</span>
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="text-sm text-parchment-400">No payments yet. They appear here once you pay for an event.</p>
+        )}
+      </Modal>
+    </Panel>
   )
 }
 
-/** Overview: where you are on the path, then your journey beside your teams and payments. */
-export function Dashboard() {
-  const { user } = useAuth()
-  const { data: entries, isLoading } = useMyEntries()
-  const { data: pays } = useMyPayments()
-  const list = entries ?? []
+/* ---------- stays ---------- */
+
+/** Hostel stays and meal passes, as one slim strip. */
+export function StaysStrip() {
+  const { data } = useMyStays()
+  const facilities = useFacilities()
+  const mine = (data ?? []).map((r) => facilities.data?.find((f) => f.id === r.facility_id)).filter((f) => !!f)
   return (
-    <div className="space-y-5">
-      <Panel glow className="px-5 py-4 sm:px-6">{isLoading ? <div className="skeleton h-32" /> : <ParticipantSteps steps={participantSteps(user!, list, pays ?? [])} />}</Panel>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <Panel className="px-5 py-4 sm:px-6">{isLoading ? <div className="skeleton h-64" /> : <Journey entries={list} />}</Panel>
-        <div className="flex flex-col gap-5">
-          <Panel className="px-5 py-4 sm:px-6">
-            <Teams entries={list} />
-          </Panel>
-          <Panel className="flex-1 px-5 py-4 sm:px-6">
-            <Payments />
-          </Panel>
-        </div>
+    <Panel id="stays" className="flex items-center gap-3 px-4 py-3 sm:px-5">
+      <BedDouble className="size-6 shrink-0 text-gold-300/85" strokeWidth={1.25} aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-[0.8rem] tracking-[0.08em] text-parchment-50 uppercase">Stay & meals</p>
+        <p className="truncate text-[0.8rem] text-parchment-400">{mine.length ? mine.map((f) => `${f!.name} · ${f!.duration_days} day${f!.duration_days === 1 ? '' : 's'}`).join(', ') : 'Coming from outside campus? Book a hostel stay or a meal pass.'}</p>
       </div>
-    </div>
+      <Link to="/stay" className={cn(textLink, 'shrink-0')}>
+        {mine.length ? 'Manage' : 'Book'} <ArrowRight className="size-3" aria-hidden />
+      </Link>
+    </Panel>
+  )
+}
+
+/* ---------- background ---------- */
+
+const LEAF = 'M12 1.5 13.6 6.4 16.4 4.9 15.8 9.3 19.6 7.6 18.5 11.4 22.3 12 19 14.6 20.1 17 14.6 16.3 13 18.5 12.5 23 11.5 23 11 18.5 9.4 16.3 3.9 17 5 14.6 1.7 12 5.5 11.4 4.4 7.6 8.2 9.3 7.6 4.9 10.4 6.4Z'
+
+/** A sprig of red maple leaves for the page corners. */
+export function Maple({ className, flip }: { className?: string; flip?: boolean }) {
+  const id = useId().replace(/:/g, '')
+  const leaves: [number, number, number, number, number][] = [
+    // x, y, size, rotation, opacity
+    [10, 8, 46, -20, 1],
+    [62, 4, 34, 25, 0.95],
+    [36, 46, 40, 10, 0.9],
+    [96, 30, 30, -35, 0.85],
+    [4, 72, 32, 40, 0.8],
+    [76, 66, 26, 5, 0.7],
+    [128, 12, 22, 30, 0.6],
+    [44, 98, 22, -15, 0.55],
+    [150, 46, 16, 15, 0.4],
+    [16, 128, 16, 60, 0.35],
+  ]
+  return (
+    <svg viewBox="0 0 190 170" className={cn('pointer-events-none', flip && '-scale-x-100 -scale-y-100', className)} aria-hidden>
+      <defs>
+        <linearGradient id={`l${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff2b3b" />
+          <stop offset=".55" stopColor="#b00d1d" />
+          <stop offset="1" stopColor="#55060f" />
+        </linearGradient>
+      </defs>
+      <path d="M0 0 C40 30 80 40 150 40 M40 30 C50 60 50 80 40 110 M90 38 C100 50 110 60 120 62" stroke="#2a1512" strokeWidth="2.5" fill="none" />
+      {leaves.map(([x, y, s, r, o], i) => (
+        <path key={i} d={LEAF} fill={`url(#l${id})`} opacity={o} transform={`translate(${x} ${y}) rotate(${r} ${s / 2} ${s / 2}) scale(${s / 24})`} />
+      ))}
+    </svg>
   )
 }

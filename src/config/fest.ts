@@ -12,7 +12,7 @@ export const FEST = {
   institution: 'Lovely Professional University',
   shortInstitution: 'LPU',
   description:
-    'Cognitia is the inter-school techfest of Lovely Professional University, organised by DSRP. Seven houses, one realm, and three days of building, breaking and battling with technology.',
+    'Cognitia is the inter-school techfest of Lovely Professional University, organised by DSRP. Four houses, twenty events and three days of building, breaking and reimagining with technology.',
   // TO CONFIRM: fest dates
   startDate: '2027-02-18T09:00:00+05:30',
   endDate: '2027-02-20T21:00:00+05:30',

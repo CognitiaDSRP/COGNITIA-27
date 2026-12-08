@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Home, X, type LucideIcon } from 'lucide-reac
 import { cn } from '../../utils/format'
 import { WINDOW_META, type Window } from '../../services/account'
 import { Divider } from './Ornaments'
+import { PhoneHero } from './Phone'
 
 export function SectionHeading({
   eyebrow,
@@ -39,7 +40,9 @@ export function SectionHeading({
  */
 export function PageHeader({ eyebrow, title, intro, children }: { eyebrow?: string; title: string; intro?: ReactNode; crumbs?: { label: string; to?: string }[]; children?: ReactNode }) {
   return (
-    <header className="relative isolate pt-28 pb-8 sm:pt-32 sm:pb-10">
+    <>
+    <PhoneHero eyebrow={eyebrow} title={title} intro={intro}>{children}</PhoneHero>
+    <header className="relative isolate hidden pt-28 pb-8 sm:pt-32 sm:pb-10 md:block">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[120%] bg-[radial-gradient(ellipse_60%_80%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
       <div className="container-x">
         {eyebrow && (
@@ -63,6 +66,7 @@ export function PageHeader({ eyebrow, title, intro, children }: { eyebrow?: stri
         )}
       </div>
     </header>
+    </>
   )
 }
 
@@ -107,10 +111,10 @@ export function WindowChip({ window: w, className }: { window: Window; className
 export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body?: ReactNode; action?: ReactNode }) {
   return (
     <div className="panel mx-auto flex max-w-lg flex-col items-center px-6 py-12 text-center">
-      <div className="mb-4 grid size-14 place-items-center rounded-full border border-gold-500/40 bg-ink-900">
-        <Icon className="size-6 text-gold-300" aria-hidden />
+      <div className="mb-4 grid size-12 place-items-center rounded-full border border-blood-500/50 bg-ink-950">
+        <Icon className="size-5 text-blood-300" aria-hidden />
       </div>
-      <h3 className="text-xl font-bold">{title}</h3>
+      <h3 className="text-lg font-normal tracking-[0.05em] uppercase">{title}</h3>
       {body && <p className="mt-2 text-parchment-300">{body}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
@@ -120,7 +124,7 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIc
 export function ErrorState({ title = 'The ravens could not reach us', body = 'Something went wrong while loading this. Check your connection and try again.', onRetry }: { title?: string; body?: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="panel mx-auto max-w-lg border-blood-500/50 px-6 py-10 text-center">
-      <h3 className="text-xl font-bold text-blood-300">{title}</h3>
+      <h3 className="text-lg font-normal tracking-[0.05em] text-blood-300 uppercase">{title}</h3>
       <p className="mt-2 text-parchment-300">{body}</p>
       {onRetry && (
         <button onClick={onRetry} className="btn btn-ghost mt-6">
@@ -184,7 +188,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
             className={cn('panel relative max-h-[92vh] w-full overflow-y-auto rounded-b-none p-6 sm:rounded-xl sm:p-8', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
           >
             <div className="mb-5 flex items-start justify-between gap-4">
-              <h2 className="text-2xl font-bold">{title}</h2>
+              <h2 className="text-lg leading-snug font-normal tracking-[0.05em] uppercase">{title}</h2>
               <button onClick={onClose} className="rounded p-1 text-parchment-400 hover:text-parchment-50" aria-label="Close dialog">
                 <X className="size-5" />
               </button>

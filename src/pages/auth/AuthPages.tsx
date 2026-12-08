@@ -12,13 +12,15 @@ import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { Logo } from '../../components/common/Logo'
 import { GoogleSignIn } from '../../components/common/GoogleSignIn'
 import { CompleteProfile } from '../../components/common/CompleteProfile'
+import { SealRule } from '../../components/common/Phone'
+import { cn } from '../../utils/format'
 
 /** Split screen: artwork on the left (wide screens), the form on the right. */
 function AuthShell({ title, subtitle, children, footer, step }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode; step?: number }) {
   useDocumentMeta(title)
   return (
     <section className="relative isolate grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <div className="relative hidden overflow-hidden border-r border-gold-400/25 lg:block">
+      <div className="relative hidden overflow-hidden border-r border-blood-700/45 lg:block">
         {/* the artwork, slowly drifting closer */}
         <motion.img
           src={IMG.brand.signinArt}
@@ -37,16 +39,26 @@ function AuthShell({ title, subtitle, children, footer, step }: { title: string;
           <p className="mt-4 font-serif text-xl text-parchment-100 italic drop-shadow-[0_2px_10px_rgba(0,0,0,.9)]">One account. Every event, team and stay at the fest.</p>
         </div>
       </div>
-      <div className="flex items-center justify-center px-5 pt-28 pb-16">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className={step === 2 ? 'w-full max-w-xl' : 'w-full max-w-md'}>
-          <div className="mb-8 lg:hidden">
+      {/* phones: the artwork fills the top of the screen and the form sits on a gold-framed plaque over it */}
+      <div className="absolute inset-x-0 top-0 -z-10 h-[60vh] overflow-hidden [mask-image:linear-gradient(180deg,#000_45%,transparent)] md:hidden" aria-hidden>
+        <img src={IMG.brand.signinArt} alt="" className="h-full w-full object-cover object-[50%_20%]" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,6,6,.45)_0%,rgba(11,6,6,0)_20%,rgba(11,6,6,.1)_55%,#0b0606_100%)]" />
+      </div>
+      <div className="flex items-center justify-center px-5 pt-28 pb-16 max-md:items-start max-md:px-4 max-md:pt-[30vh]">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className={cn(step === 2 ? 'w-full max-w-xl' : 'w-full max-w-md', 'ph-card')}>
+          <div className="mb-8 max-md:hidden lg:hidden">
             <Logo size="md" />
           </div>
+          <div className="mb-5 flex justify-center md:hidden">
+            <Logo size="sm" />
+          </div>
           {step && <SignupSteps step={step} />}
-          <h1 className="text-4xl font-normal">{title}</h1>
-          {subtitle && <p className="mt-2 text-parchment-300">{subtitle}</p>}
+          <h1 className="text-3xl font-normal tracking-[0.06em] uppercase max-md:hidden">{title}</h1>
+          <h1 className="ph-title text-center md:hidden">{title}</h1>
+          <SealRule className="mt-3 md:hidden" />
+          {subtitle && <p className="mt-2 text-parchment-300 max-md:text-center">{subtitle}</p>}
           <div className="mt-8">{children}</div>
-          {footer && <div className="mt-8 border-t border-gold-400/25 pt-6 text-center text-parchment-300">{footer}</div>}
+          {footer && <div className="mt-8 border-t border-blood-700/45 pt-6 text-center text-parchment-300">{footer}</div>}
         </motion.div>
       </div>
     </section>
@@ -67,13 +79,13 @@ function SignupSteps({ step }: { step: number }) {
             <span
               className={
                 'grid size-7 shrink-0 place-items-center rounded-full border text-xs font-semibold ' +
-                (done ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : now ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-white/15 text-parchment-400')
+                (done ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : now ? 'border-blood-400 bg-blood-900/60 text-parchment-50' : 'border-white/15 text-parchment-400')
               }
             >
               {done ? <Check className="size-3.5" aria-hidden /> : n}
             </span>
             <span className={'text-xs sm:text-sm ' + (now ? 'text-parchment-50' : 'text-parchment-400')}>{label}</span>
-            {n < steps.length && <span className="h-px flex-1 bg-gold-400/25" aria-hidden />}
+            {n < steps.length && <span className="h-px flex-1 bg-blood-700/45" aria-hidden />}
           </li>
         )
       })}
@@ -159,7 +171,7 @@ function AccessPage({ mode }: { mode: 'login' | 'join' }) {
             }
           }}
         />
-        <ul className="space-y-2 border-t border-gold-400/25 pt-5 text-sm text-parchment-400">
+        <ul className="space-y-2 border-t border-blood-700/45 pt-5 text-sm text-parchment-400">
           <li>• Your Google name and email are used for your participant profile.</li>
           <li>• Next, on this page: your name, university ID, school, year and phone.</li>
         </ul>

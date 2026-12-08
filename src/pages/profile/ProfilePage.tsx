@@ -1,37 +1,32 @@
-import { useEffect, useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BedDouble, IndianRupee, MapPin, Pencil, Shield, Swords } from 'lucide-react'
+import { CalendarDays, MapPin, MessageCircle, Shield } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
-import { useFacilities, useMyEntries, useMyPayments, useMyStays } from '../../hooks/queries'
+import { useMyEntries } from '../../hooks/queries'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
-import { displayName, fee, isAdmin, isProfileComplete, REG_STATUS, schoolShort, yearLabel, withdraw, type MyEntry } from '../../services/account'
-import { ApiError, type COrderStatus } from '../../services/catalyst'
-import { cn, fmtDateTime, rupees } from '../../utils/format'
+import { fee, isAdmin, isDefaultTeamName, isProfileComplete, REG_STATUS, withdraw, type MyEntry } from '../../services/account'
+import { ApiError } from '../../services/catalyst'
+import { cn, fmtDateTime } from '../../utils/format'
 import { CompleteProfile } from '../../components/common/CompleteProfile'
 import { ConfirmDialog, EmptyState, ErrorState, Modal, PageHeader } from '../../components/common/UI'
 import { ManageTeam } from '../../components/events/ManageTeam'
-import { Dashboard, Panel, ProfileShell, type ProfileTab } from '../../components/dashboard/Dashboard'
+import { InfoTiles, Journey, Maple, PassHeader, PaymentsCard, StaysStrip, TeamsCard } from '../../components/dashboard/Dashboard'
 
-type Tab = ProfileTab
+/*
+ * The profile, in the form of Pratik's reference:
+ *   left:  "Your Cognitia Journey", a road with a banner for every event you registered for
+ *   right: the pass header, three info tiles, then Teams and Payments done, and a slim stays strip
+ * Tapping a stop on the road opens that event's team, links and withdraw in a dialog.
+ * Older links with ?tab= still land in the right place; ?event= opens that event.
+ */
 
-const ORDER_STATUS: Record<COrderStatus, { label: string; tone: string }> = {
-  pending: { label: 'Pending', tone: 'text-amber-300' },
-  awaiting_verification: { label: 'Being verified', tone: 'text-amber-300' },
-  verified: { label: 'Verified', tone: 'text-emerald-300' },
-  rejected: { label: 'Rejected', tone: 'text-blood-300' },
-}
-
-function Chip({ label, tone }: { label: string; tone: string }) {
-  return <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-display text-[0.62rem] tracking-[0.18em] uppercase ring-1', tone)}>{label}</span>
-}
+const SECTION: Record<string, string> = { events: 'events', payments: 'payments', stays: 'stays', teams: 'teams' }
 
 export default function ProfilePage() {
   useDocumentMeta('My profile')
   const { user, loading } = useAuth()
-  const [params, setParams] = useSearchParams()
-  const tab = (params.get('tab') as Tab) ?? 'dashboard'
 
   if (loading) {
     return (
@@ -44,7 +39,7 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <>
-        <PageHeader crumbs={[{ label: 'Profile' }]} title="Your profile" />
+        <PageHeader eyebrow="Cognitia ’27 pass" title="Your profile" />
         <div className="container-x py-16">
           <EmptyState
             icon={Shield}
@@ -63,124 +58,145 @@ export default function ProfilePage() {
 
   // participants finish onboarding before anything else
   if (!isAdmin(user) && !isProfileComplete(user)) return <Navigate to="/join?next=%2Fprofile" replace />
-
-  const titles: Record<Tab, [string, string]> = {
-    dashboard: ['Overview', ''],
-    events: ['My events', 'Your timeline, in the order the events happen.'],
-    payments: ['Payments', 'Each payment is checked against its UTR and screenshot.'],
-    stays: ['Stays & passes', 'Hostel stays and meal passes you have booked.'],
-    account: ['Account', 'The details organisers use to reach you.'],
-  }
-  const [heading, sub] = titles[tab] ?? titles.dashboard
-
-  return (
-    <ProfileShell tab={tab} onTab={(t) => setParams(t === 'dashboard' ? {} : { tab: t }, { replace: true })} title={heading}>
-      {tab === 'dashboard' ? (
-        <Dashboard />
-      ) : (
-        <Panel className="px-5 py-5 sm:px-7">
-          <p className="font-display text-[0.6rem] tracking-[0.3em] text-gold-400 uppercase">Your profile</p>
-          <h2 className="mt-1 font-serif text-[1.9rem] leading-tight text-parchment-50">{heading}</h2>
-          {sub && <p className="mt-1 mb-6 text-sm text-parchment-400">{sub}</p>}
-          {tab === 'events' && <EventsTab />}
-          {tab === 'stays' && <StaysTab />}
-          {tab === 'payments' && <PaymentsTab />}
-          {tab === 'account' && <AccountTab />}
-        </Panel>
-      )}
-    </ProfileShell>
-  )
+  return <Profile />
 }
 
-function EventsTab() {
-  const { user } = useAuth()
+function Profile() {
+  const { user, signOut } = useAuth()
+  const nav = useNavigate()
   const [params] = useSearchParams()
-  const highlight = Number(params.get('event')) || null
-  useEffect(() => {
-    if (highlight) setTimeout(() => document.getElementById(`event-${highlight}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
-  }, [highlight])
-  const { data, isLoading, isError, refetch } = useMyEntries()
-  const qc = useQueryClient()
   const toast = useToast()
+  const qc = useQueryClient()
+  const { data: entries, isLoading, isError, refetch } = useMyEntries()
+  const list = entries ?? []
+  const tab = params.get('tab')
+  const highlight = Number(params.get('event')) || null
+  const justRegistered = params.get('new') === '1'
+
+  const [editing, setEditing] = useState(false)
+  const [managing, setManaging] = useState<number | null>(null)
   const [leaving, setLeaving] = useState<MyEntry | null>(null)
-  const refresh = () => qc.invalidateQueries({ queryKey: ['mine'] })
-  const fail = (e: unknown) => toast({ kind: 'error', title: e instanceof ApiError ? e.message : 'Something went wrong.' })
+
+  // ?tab=… scrolls to that section (account opens the edit form); ?event=… opens that event's Manage
+  useEffect(() => {
+    if (tab === 'account') setEditing(true)
+    const id = tab && SECTION[tab]
+    if (id && !highlight) setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+  }, [tab, highlight])
+  const handled = useRef<number | null>(null)
+  useEffect(() => {
+    if (!highlight || handled.current === highlight || !list.some((e) => e.event.event_id === highlight)) return
+    handled.current = highlight
+    setTimeout(() => document.getElementById(`event-card-${highlight}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300)
+    if (list.find((e) => e.event.event_id === highlight)?.team || justRegistered) setManaging(highlight)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlight, entries])
 
   const leave = useMutation({
     mutationFn: (e: MyEntry) => withdraw(e, user!, true),
     onSuccess: (_, e) => {
-      refresh()
+      qc.invalidateQueries({ queryKey: ['mine'] })
       toast({ kind: 'info', title: `Withdrawn from ${e.event.name}` })
       setLeaving(null)
     },
     onError: (e) => {
-      fail(e)
+      toast({ kind: 'error', title: e instanceof ApiError ? e.message : 'Something went wrong.' })
       setLeaving(null)
     },
   })
 
-  if (isError) return <ErrorState onRetry={() => refetch()} />
-  if (isLoading)
-    return (
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="skeleton h-48" />
-        <div className="skeleton h-48" />
-      </div>
-    )
-  if (!data?.length)
-    return (
-      <EmptyState
-        icon={Swords}
-        title="No events yet"
-        body="Pick an event and register. For team events, create a team or join one with a code."
-        action={
-          <Link to="/events" className="btn-ornate is-solid">
-            Browse events
-          </Link>
-        }
-      />
-    )
+  const open = list.find((e) => e.event.event_id === managing) ?? null
 
   return (
-    <>
-      <ol className="relative border-l border-gold-400/35">
-        {data.map((entry) => {
-          const e = entry.event
-          const st = REG_STATUS[entry.registration.registration_status]
-          const hot = highlight === e.event_id
-          return (
-            <li key={e.event_id} id={`event-${e.event_id}`} className="relative scroll-mt-28 pb-8 pl-7 sm:pl-10">
-              <span className="absolute top-2 -left-[5px] size-2.5 rotate-45 bg-gold-400 shadow-[0_0_12px_rgb(224_178_92/.8)]" aria-hidden />
-              <p className="font-display text-xs tracking-[0.25em] text-parchment-400 uppercase">{e.start_time ? fmtDateTime(e.start_time) : 'Date to be announced'}</p>
-              <div className={cn('mt-2 flex flex-col border bg-ink-900/70 p-6', hot ? 'border-gold-400/70' : 'border-gold-400/25')}>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="chapter-label">{e.category}</p>
-                    <Link to={`/events?e=${e.event_id}`} className="mt-2 block font-display text-2xl text-parchment-50 hover:text-blood-300">
-                      {e.name}
-                    </Link>
-                  </div>
-                  <Chip label={st.label} tone={st.tone} />
-                </div>
-                <p className="mt-3 flex items-center gap-2 text-sm text-parchment-300">
-                  <MapPin className="size-4 text-parchment-500" aria-hidden /> {e.venue}
+    <div className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_70%_50%_at_15%_20%,rgb(130_10_22/.22),transparent_70%),radial-gradient(ellipse_60%_45%_at_85%_90%,rgb(85_6_15/.3),transparent_70%)]">
+      {/* red maple leaves in two corners, faint ridges behind the road */}
+      <Maple className="absolute -top-2 -left-4 -z-10 w-40 opacity-80 sm:w-60 md:top-14" />
+      <Maple flip className="absolute -right-6 -bottom-4 -z-10 w-44 opacity-70 sm:w-64" />
+      <svg className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-[22rem] w-full opacity-30 [mask-image:linear-gradient(to_bottom,transparent,black_40%)]" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 170 L80 110 L140 140 L230 60 L320 130 L390 95 L470 150 L560 90 L650 150 L740 105 L830 160 L930 100 L1020 150 L1110 115 L1200 150 V300 H0Z" fill="#2a1512" />
+        <path d="M0 230 L110 175 L200 215 L300 160 L390 210 L480 180 L580 230 L690 185 L790 225 L900 180 L1000 220 L1100 190 L1200 215 V300 H0Z" fill="#1c0e0c" />
+      </svg>
+
+      <div className="container-x grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-6 pt-[5.25rem] pb-16 md:pt-28 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+        {/* who you are */}
+        <div className="grid gap-3 lg:col-start-2 lg:row-start-1">
+          <PassHeader
+            onEdit={() => setEditing(true)}
+            onSignOut={() => {
+              signOut()
+              nav('/')
+            }}
+          />
+          <InfoTiles />
+        </div>
+
+        {/* your journey: every event on the road */}
+        <section id="events" aria-label="Your events" className="min-w-0 scroll-mt-28 max-lg:mt-4 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          {isError ? <ErrorState onRetry={() => refetch()} /> : <Journey entries={list} loading={isLoading} hot={highlight} onOpen={setManaging} />}
+        </section>
+
+        {/* teams, payments, stays */}
+        <div className="grid gap-3 lg:col-start-2 lg:row-start-2">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TeamsCard entries={list} onManage={setManaging} />
+            <PaymentsCard entries={list} />
+          </div>
+          <StaysStrip />
+        </div>
+      </div>
+
+      {/* one event: its team, links and withdraw */}
+      <Modal open={!!open} onClose={() => setManaging(null)} title={open?.event.name ?? 'Manage'} wide>
+        {open && (
+          <div id={`event-${open.event.event_id}`}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-parchment-300">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="size-3.5 text-blood-400" aria-hidden />
+                {open.event.start_time ? fmtDateTime(open.event.start_time) : 'Date to be announced'}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="size-3.5 text-blood-400" aria-hidden /> {open.event.venue}
+              </span>
+              <span className={cn('rounded-full px-2.5 py-0.5 font-display text-[0.56rem] tracking-[0.16em] uppercase ring-1', REG_STATUS[open.registration.registration_status].tone)}>
+                {REG_STATUS[open.registration.registration_status].label}
+              </span>
+            </div>
+            {highlight === open.event.event_id && justRegistered && (
+              <div className="mt-4 rounded-lg border border-blood-500/40 bg-blood-900/30 p-3 text-sm text-parchment-200">
+                <p className="font-display text-[0.65rem] tracking-[0.22em] text-gold-300 uppercase">You're registered</p>
+                <p className="mt-1">
+                  {open.team && open.isLeader
+                    ? `Share your team code so your members can join.${isDefaultTeamName(open.team.name) ? ' Your team has no name yet: add it below, it saves as you type.' : ''}`
+                    : open.registration.registration_status === 'verified'
+                      ? 'See you at the event.'
+                      : 'Your payment is being verified. This page updates once it is confirmed.'}
                 </p>
-                {entry.team && <ManageTeam entry={entry} me={user!} highlight={hot} />}
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  {e.whatsapp_group_link && entry.registration.registration_status === 'verified' && (
-                    <a href={e.whatsapp_group_link} target="_blank" rel="noreferrer" className="btn btn-ghost text-xs">
-                      WhatsApp group
-                    </a>
-                  )}
-                  <button onClick={() => setLeaving(entry)} className="btn text-xs text-parchment-400 hover:text-blood-300">
-                    Withdraw
-                  </button>
-                </div>
               </div>
-            </li>
-          )
-        })}
-      </ol>
+            )}
+            {open.team ? <ManageTeam entry={open} me={user!} highlight={highlight === open.event.event_id && justRegistered} /> : <p className="mt-4 text-sm text-parchment-300">This is a solo entry, so there is no team to manage.</p>}
+            <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-blood-700/35 pt-4">
+              <Link to={`/events?e=${open.event.event_id}`} className="btn btn-ghost">
+                Event details
+              </Link>
+              {open.event.whatsapp_group_link && open.registration.registration_status === 'verified' && (
+                <a href={open.event.whatsapp_group_link} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                  <MessageCircle className="size-3.5" aria-hidden /> WhatsApp group
+                </a>
+              )}
+              <button
+                onClick={() => {
+                  setLeaving(open)
+                  setManaging(null)
+                }}
+                className="btn ml-auto text-parchment-400 hover:text-blood-300"
+              >
+                Withdraw
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
       <ConfirmDialog
         open={!!leaving}
         title="Withdraw from this event?"
@@ -195,117 +211,7 @@ function EventsTab() {
         onConfirm={() => leaving && leave.mutate(leaving)}
         onCancel={() => setLeaving(null)}
       />
-    </>
-  )
-}
 
-function StaysTab() {
-  const { data, isLoading, isError, refetch } = useMyStays()
-  const facilities = useFacilities()
-  if (isError) return <ErrorState onRetry={() => refetch()} />
-  if (isLoading || facilities.isLoading) return <div className="skeleton h-40" />
-  const mine = (data ?? []).map((r) => facilities.data?.find((f) => f.id === r.facility_id)).filter((f) => !!f)
-  if (!mine.length)
-    return (
-      <EmptyState
-        icon={BedDouble}
-        title="No stays or passes booked"
-        body="Coming from outside campus? Book a hostel stay or a meal pass."
-        action={
-          <Link to="/stay" className="btn-ornate is-solid">
-            See stays & services
-          </Link>
-        }
-      />
-    )
-  return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {mine.map((f) => (
-        <li key={f!.id} className="border border-gold-400/25 bg-ink-900/70 p-6">
-          <p className="font-display text-xl text-parchment-50">{f!.name}</p>
-          <p className="mt-1 text-sm text-parchment-300">
-            {f!.duration_days} day{f!.duration_days === 1 ? '' : 's'} · {rupees(f!.charges)}
-          </p>
-          <Link to="/stay" className="mt-4 inline-block text-sm text-parchment-400 underline-offset-4 hover:text-parchment-100 hover:underline">
-            Manage
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function PaymentsTab() {
-  const { data: pays, isLoading, isError, refetch } = useMyPayments()
-  if (isError) return <ErrorState onRetry={() => refetch()} />
-  if (isLoading) return <div className="skeleton h-40" />
-  if (!pays?.length) return <EmptyState icon={IndianRupee} title="No payments yet" body="Paid events ask for your UPI payment proof when you register. Free events need none." />
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="font-display text-[0.65rem] tracking-[0.25em] text-parchment-400 uppercase">
-          <tr className="border-b border-gold-400/25">
-            <th className="py-3 pr-4 font-normal">Submitted</th>
-            <th className="py-3 pr-4 font-normal">UTR</th>
-            <th className="py-3 pr-4 font-normal">Status</th>
-            <th className="py-3 pr-4 font-normal">Proof</th>
-            <th className="py-3 text-right font-normal">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pays.map((t) => {
-            const s = ORDER_STATUS[t.order_status] ?? { label: t.order_status, tone: 'text-parchment-300' }
-            return (
-              <tr key={t.transaction_id} className="border-b border-parchment-50/5">
-                <td className="py-3 pr-4 text-parchment-200">{fmtDateTime(t.timestamp)}</td>
-                <td className="py-3 pr-4 font-mono text-parchment-100">{t.utr ?? '—'}</td>
-                <td className={cn('py-3 pr-4', s.tone)}>{s.label}</td>
-                <td className="py-3 pr-4">
-                  {t.payment_image_url ? (
-                    <a href={t.payment_image_url} target="_blank" rel="noreferrer" className="text-parchment-300 underline underline-offset-4 hover:text-parchment-50">
-                      Screenshot
-                    </a>
-                  ) : (
-                    '—'
-                  )}
-                </td>
-                <td className="py-3 text-right text-parchment-50">{rupees(t.amount)}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-      <p className="mt-4 text-sm text-parchment-500">Payments are checked against your UTR. A rejected payment can be raised with the team from the Contact page.</p>
-    </div>
-  )
-}
-
-function AccountTab() {
-  const { user } = useAuth()
-  const toast = useToast()
-  const [editing, setEditing] = useState(false)
-  const rows = [
-    ['Name', displayName(user!)],
-    ['Email', user!.email],
-    ['University ID', user!.university_id ?? 'Not added'],
-    ['School', user!.school_name ? `CSE · ${schoolShort(user!.school_name)}` : 'Not added'],
-    ['Year of study', user!.year_of_study ? yearLabel(user!.year_of_study) : 'Not added'],
-    ['Phone', user!.phone_number ?? 'Not added'],
-  ]
-  return (
-    <div className="max-w-2xl">
-      <dl className="divide-y divide-gold-400/15 border-y border-gold-400/25">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-6 py-4">
-            <dt className="text-parchment-400">{k}</dt>
-            <dd className="text-right text-parchment-50">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <button onClick={() => setEditing(true)} className="btn btn-ghost mt-6">
-        <Pencil className="size-4" aria-hidden /> Edit details
-      </button>
-      <p className="mt-4 text-sm text-parchment-500">Your email is locked to your Google account.</p>
       <Modal open={editing} onClose={() => setEditing(false)} title="Edit details">
         <CompleteProfile
           submitLabel="Save"
@@ -314,6 +220,7 @@ function AccountTab() {
             toast({ kind: 'success', title: 'Details saved' })
           }}
         />
+        <p className="mt-4 text-xs text-parchment-500">Your email is locked to your Google account.</p>
       </Modal>
     </div>
   )

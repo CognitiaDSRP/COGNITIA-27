@@ -16,7 +16,7 @@ export function ManageTeam({ entry, me, highlight }: { entry: MyEntry; me: CUser
   const t = entry.team!
   const qc = useQueryClient()
   const toast = useToast()
-  const open = teamEditable(entry.event)
+  const open = teamEditable(entry.event) && !entry.teamLocked
   const leader = entry.isLeader
   const [name, setName] = useState(isDefaultTeamName(t.name) ? '' : t.name ?? '')
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved'>('idle')
@@ -50,7 +50,7 @@ export function ManageTeam({ entry, me, highlight }: { entry: MyEntry; me: CUser
   const unnamed = isDefaultTeamName(last.current)
 
   return (
-    <section aria-label="Manage team" className={cn('mt-5 border-t border-gold-400/25 pt-5', highlight && 'glow-border is-on -mx-2 px-2')}>
+    <section aria-label="Manage team" className={cn('mt-5 border-t border-blood-700/45 pt-5', highlight && 'glow-border is-on -mx-2 px-2')}>
       <div className="flex items-center justify-between gap-3">
         <p className="font-display text-[0.68rem] tracking-[0.28em] text-gold-400 uppercase">Manage team</p>
         <span className={cn('text-xs', t.is_valid ? 'text-parchment-400' : 'text-amber-300')}>
@@ -74,6 +74,7 @@ export function ManageTeam({ entry, me, highlight }: { entry: MyEntry; me: CUser
           <div className="relative">
             <input
               id={`team-name-${t.id}`}
+              data-team-name
               className="field pr-10"
               maxLength={120}
               placeholder="Add your team name"
@@ -94,7 +95,7 @@ export function ManageTeam({ entry, me, highlight }: { entry: MyEntry; me: CUser
         <p className="mt-3 font-display text-lg text-parchment-50">{isDefaultTeamName(t.name) ? 'Unnamed team' : t.name}</p>
       )}
 
-      <ul className="mt-3 divide-y divide-gold-400/10">
+      <ul className="mt-3 divide-y divide-blood-700/30">
         {t.members.map((m) => (
           <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="flex items-center gap-2 text-parchment-200">

@@ -27,12 +27,19 @@ import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './Embl
  * Frames 0-420 are the throne rising on the fire tornado; 421-660 are the trophy clip (graded to
  * match the film and cross-faded out of frame 420): the
  * trophy crashes onto the battlements. Once scrolling reaches the trophy clip, the clip plays itself
- * through to the end at its real speed. Then the finale: the film holds still on its last frame, the
- * Cognitia logo lands softly over it on the right, and two small buttons (Events, Register) appear.
+ * through to the end at its real speed. While it plays, the Cognitia logo strikes in on the right
+ * (sword bash) and two small buttons (Events, Register) appear; the film then holds on its last frame.
+ *
+ * The explosion on the right of the trophy clip has been painted out of every frame it was in
+ * (files 515-633), so the clip plays whole with the dragons landing on a quiet battlement.
  * Nothing sits below the film; the rest of the site is reached through the navigation.
  */
 
+/** Bump when frame files change, so browsers and CDNs that cached the old ones fetch the new. */
+const FILM_VERSION = 3
+
 const FILM = {
+  /** frames in the film */
   count: 661,
   /** 2560 wide, for big or high-density screens on a good connection */
   qhd: '/film/qhd/',
@@ -50,6 +57,11 @@ const CLIP_START = 421
  */
 const CLIP_SCROLL = 0.9
 const CLIP_FRAME = CLIP_START + 4
+/**
+ * Frame of the trophy clip at which the Cognitia title starts (the sword strikes IMPACT_AT later,
+ * about 1.5 s, as the dissolve reveals the dragons), so the title arrives while the film still plays.
+ */
+const TITLE_FRAME = 492
 
 /** Film frame for a share (0-1) of the film's scroll. */
 function frameAt(share: number) {
@@ -66,7 +78,7 @@ const NAV = [
 ] as const
 
 function frameUrl(base: string, i: number) {
-  return `${base}${String(i).padStart(3, '0')}.webp`
+  return `${base}${String(i).padStart(3, '0')}.webp?v=${FILM_VERSION}`
 }
 
 /**
@@ -212,8 +224,10 @@ export function Cinematic() {
     const fast = !conn?.effectiveType || conn.effectiveType === '4g'
     return drawnWidth > 2100 && fast && (nav.deviceMemory ?? 8) >= 4 ? FILM.qhd : FILM.hd
   })
-  // how many decoded frames to keep around the playhead (≈8 MB each at 1080p, ≈15 MB at 1440p)
-  const { engine, loaded, firstPass } = useFrameEngine(base, base === FILM.qhd ? 26 : base === FILM.hd ? 40 : 64)
+  // how many decoded frames to keep around the playhead (≈2.4 MB each at 1024px, ≈8 MB at 1080p,
+  // ≈15 MB at 1440p); phones and laptops with little memory keep fewer, so the tab never runs out
+  const [lowMem] = useState(() => ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4)
+  const { engine, loaded, firstPass } = useFrameEngine(base, base === FILM.qhd ? 26 : base === FILM.hd ? (lowMem ? 24 : 40) : lowMem ? 36 : 64)
   const [minIntro, setMinIntro] = useState(true)
   const [finale, setFinale] = useState(false)
   // landscape screens: the trophy scene on the left, the logo on the right; tall ones stack them
@@ -362,8 +376,12 @@ export function Cinematic() {
           speed = 0
         }
       } else {
-        let step = (goal - current) * (1 - Math.pow(1 - 0.1, dt))
-        const maxStep = 0.65 * dt
+        let step = (goal - current) * (1 - Math.pow(1 - 0.14, dt))
+        // The speed limit grows with how far the scroll is ahead: gentle scrolling plays at about
+        // the film's real speed, a fast flick lets the film race to catch up (up to ~5x), so
+        // scrolling quickly moves the film quickly instead of leaving it crawling behind.
+        const behind = Math.abs(goal - current)
+        const maxStep = 0.65 * dt * Math.min(5, 1 + behind / 18)
         if (Math.abs(step) > maxStep) step = Math.sign(step) * maxStep
         // ease into and out of the speed limit instead of snapping to it
         if (speed * step < 0) speed = 0 // reversing: start from rest, never drift the old way
@@ -402,9 +420,12 @@ export function Cinematic() {
           drawnVersion = e.version
         }
       }
-      // Start the 3D finale only after the film has really arrived: the playhead is on the final
-      // frame, that frame's own image (not a stand-in) is what's drawn, and it has been held briefly.
-      const onLast = current >= final - 0.001 && e.bitmaps.has(final) && scrollYProgress.get() >= FILM_END - 0.001
+      // The title: while the trophy clip plays itself, it starts at TITLE_FRAME, so the sword strikes
+      // as the dragons are revealed and the film is still moving. Otherwise (Skip, or scrolling back
+      // down to the end) it starts once the final frame's own image has been on screen briefly.
+      const atEnd = scrollYProgress.get() >= FILM_END - 0.001
+      if (auto && atEnd && current >= TITLE_FRAME) startFinale.current()
+      const onLast = current >= final - 0.001 && e.bitmaps.has(final) && atEnd
       if (!onLast) lastFrameSince = 0
       else if (!lastFrameSince) lastFrameSince = now
       else if (now - lastFrameSince > 350) startFinale.current()
@@ -445,7 +466,7 @@ export function Cinematic() {
   const loadPct = Math.min(100, firstPassPct * 0.9 + (assets ? 10 : 0))
 
   return (
-    <div ref={wrap} className="relative h-[1160vh] bg-ink-950">
+    <div ref={wrap} className="relative h-[720vh] bg-ink-950">
       <section ref={stage} aria-label="The Legend of Cognitia" data-loaded={loaded} data-finale={finale} className="sticky top-0 h-[100svh] overflow-clip bg-ink-950 select-none">
         {/* the film: it never moves; at the end the logo comes to it */}
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
@@ -508,20 +529,28 @@ export function Cinematic() {
           )}
         </AnimatePresence>
 
-        {/* skip: straight to the end, from the moment the film is ready until the title screen */}
+        {/* straight to the events, or skip to the title screen: clear, gold buttons from the moment
+            the film is ready until the title screen (phones: a row above the progress line) */}
         <AnimatePresence>
           {!intro && !finale && (
-            <motion.button
-              type="button"
-              onClick={skip}
+            <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className="absolute right-4 bottom-[2.4svh] z-30 flex items-center gap-2 rounded-full border border-gold-300/40 bg-ink-950/55 px-4 py-2 font-display text-[0.64rem] tracking-[0.3em] text-parchment-100 uppercase backdrop-blur-md transition hover:border-gold-200 hover:text-gold-100 sm:right-8"
+              className="absolute inset-x-0 bottom-[14svh] z-30 flex justify-center gap-3 px-4 md:inset-x-auto md:right-8 md:bottom-[3svh] md:flex-col md:items-end"
             >
-              Skip intro <ChevronsRight className="size-3.5 text-gold-300" aria-hidden />
-            </motion.button>
+              <Link to="/events" className="btn-ornate is-solid !px-5 !py-2.5 text-[0.72rem] shadow-[0_6px_24px_-6px_rgba(0,0,0,.9)]">
+                Enter events <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                onClick={skip}
+                className="btn-ornate !px-5 !py-2.5 text-[0.72rem] !text-gold-100 !bg-ink-950/75 shadow-[0_6px_24px_-6px_rgba(0,0,0,.9)] backdrop-blur-md"
+              >
+                Skip intro <ChevronsRight className="size-4 text-gold-300" aria-hidden />
+              </button>
+            </motion.div>
           )}
         </AnimatePresence>
 
@@ -615,10 +644,10 @@ function FinaleButtons() {
         {fmtDate(FEST.startDate, { day: 'numeric' })}–{fmtDate(FEST.endDate, { day: 'numeric', month: 'short', year: 'numeric' })} · {FEST.shortInstitution}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <Link to="/events" className="btn-ornate is-solid !px-5 !py-2.5 text-[0.7rem]">
+        <Link to="/events" className="btn-ornate is-solid !px-6 !py-3 text-[0.8rem]">
           Explore events <ArrowRight className="size-3.5" aria-hidden />
         </Link>
-        <Link to={user ? '/events' : '/signup'} className="btn-ornate !px-5 !py-2.5 text-[0.7rem] backdrop-blur-sm">
+        <Link to={user ? '/events' : '/signup'} className="btn-ornate !px-6 !py-3 text-[0.8rem] !bg-ink-950/70 backdrop-blur-sm">
           Register
         </Link>
       </div>

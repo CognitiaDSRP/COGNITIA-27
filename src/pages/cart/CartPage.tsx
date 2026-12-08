@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { PhoneHero } from '../../components/common/Phone'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -53,7 +54,7 @@ type Step = 'review' | 'pay' | 'done'
 /** Panel in the site's carved style: wine-dark, gold hairline on top, gold corners. */
 function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn('relative overflow-hidden rounded-2xl border border-gold-400/20 bg-[linear-gradient(160deg,rgba(60,14,18,.55),rgba(14,8,8,.92)_55%)] p-5 shadow-[0_30px_60px_-40px_rgba(0,0,0,.9)] sm:p-6', className)}>
+    <section className={cn('relative overflow-hidden rounded-2xl border border-blood-700/40 bg-[linear-gradient(160deg,rgba(60,14,18,.55),rgba(14,8,8,.92)_55%)] p-5 shadow-[0_30px_60px_-40px_rgba(0,0,0,.9)] sm:p-6', className)}>
       <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold-300/60 to-transparent" aria-hidden />
       {children}
     </section>
@@ -83,7 +84,7 @@ export default function CartPage() {
 
   const byId = useMemo(() => new Map((events ?? []).map((e) => [e.event_id, e])), [events])
   const registered = new Set((entries ?? []).map((x) => x.event.event_id))
-  const all = cart.items.map((i) => ({ item: i, event: byId.get(i.eventId) })).filter((x): x is { item: (typeof cart.items)[number]; event: CEvent } => !!x.event)
+  const all = cart.items.map((i) => ({ item: i, event: byId.get(i.eventId) })).filter((x): x is { item: (typeof cart.items)[number]; event: NonNullable<typeof x.event> } => !!x.event)
   const ready = all.filter((x) => !cartBlock(x.event, registered.has(x.event.event_id)))
   const blocked = all.filter((x) => cartBlock(x.event, registered.has(x.event.event_id)))
   const lines: CartLine[] = ready.map((x) => ({ event: x.event, choice: choiceOf(x.event, x.item.team) }))
@@ -129,20 +130,20 @@ export default function CartPage() {
 
   const header = (
     <header className="mb-8">
-      <p className="font-display text-[0.7rem] tracking-[0.35em] text-gold-400 uppercase">Registration</p>
-      <h1 className="mt-2 font-display text-[clamp(2rem,5vw,3.4rem)] leading-none tracking-[0.04em] text-parchment-50 uppercase">
+      <p className="font-display text-[0.7rem] tracking-[0.35em] text-gold-400 uppercase max-md:hidden">Registration</p>
+      <h1 className="mt-2 max-md:hidden font-display text-[clamp(2rem,5vw,3.4rem)] leading-none tracking-[0.04em] text-parchment-50 uppercase">
         {step === 'done' ? 'All set' : step === 'pay' ? 'One payment' : 'Your cart'}
       </h1>
-      <ol className="mt-6 flex max-w-md items-center gap-2" aria-label="Checkout steps">
+      <ol className="mt-6 flex max-w-md max-md:mx-auto max-md:mt-0 items-center gap-2" aria-label="Checkout steps">
         {(['review', 'pay', 'done'] as const).map((s, k, arr) => {
           const i = arr.indexOf(step)
           return (
             <li key={s} className="flex flex-1 items-center gap-2" aria-current={k === i ? 'step' : undefined}>
-              <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border text-[0.7rem] font-semibold', k < i ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : k === i ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-white/15 text-parchment-400')}>
+              <span className={cn('grid size-6 shrink-0 place-items-center rounded-full border text-[0.7rem] font-semibold', k < i ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : k === i ? 'border-blood-400 bg-blood-900/60 text-parchment-50' : 'border-white/15 text-parchment-400')}>
                 {k < i ? <Check className="size-3" aria-hidden /> : k + 1}
               </span>
               <span className={cn('text-xs', k === i ? 'text-parchment-50' : 'text-parchment-400')}>{['Review', 'Payment', 'Done'][k]}</span>
-              {k < arr.length - 1 && <span className="h-px flex-1 bg-gold-400/25" aria-hidden />}
+              {k < arr.length - 1 && <span className="h-px flex-1 bg-blood-700/45" aria-hidden />}
             </li>
           )
         })}
@@ -179,7 +180,7 @@ export default function CartPage() {
         </Panel>
         <Panel className="h-fit">
           <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-400 uppercase">This payment covers</p>
-          <ul className="mt-3 divide-y divide-gold-400/10">
+          <ul className="mt-3 divide-y divide-blood-700/30">
             {pendingLines.map((l) => (
               <li key={l.event.event_id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="min-w-0">
@@ -335,7 +336,7 @@ export default function CartPage() {
                   <dd className="text-emerald-300">Free</dd>
                 </div>
               )}
-              <div className="flex items-baseline justify-between border-t border-gold-400/15 pt-3">
+              <div className="flex items-baseline justify-between border-t border-blood-700/35 pt-3">
                 <dt className="text-parchment-200">To pay</dt>
                 <dd className="font-display text-3xl text-parchment-50">{rupees(total)}</dd>
               </div>
@@ -344,7 +345,7 @@ export default function CartPage() {
             <label className={cn('mt-5 flex items-start gap-3 text-sm', agreeErr && !agreed ? 'text-blood-200' : 'text-parchment-300')}>
               <input
                 type="checkbox"
-                className="mt-0.5 size-4 accent-[#e0b25c]"
+                className="mt-0.5 size-4 accent-[#d6121f]"
                 checked={agreed}
                 onChange={(ev) => {
                   setAgreed(ev.target.checked)
@@ -369,10 +370,13 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-28 pb-24 sm:px-8">
+    <>
+    <PhoneHero eyebrow="Registration" title={step === 'done' ? 'All set' : step === 'pay' ? 'One payment' : 'Your cart'} />
+    <div className="mx-auto w-full max-w-6xl px-4 pt-28 pb-24 max-md:pt-0 sm:px-8">
       {header}
       {body}
     </div>
+    </>
   )
 }
 
@@ -380,7 +384,7 @@ export default function CartPage() {
 function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: CartTeam; error?: string; onChange: (t: Partial<CartTeam>) => void }) {
   const id = `team-${event.event_id}`
   return (
-    <div className="mt-4 border-t border-gold-400/10 pt-4">
+    <div className="mt-4 border-t border-blood-700/30 pt-4">
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={`Team for ${event.name}`}>
         {(
           [
@@ -394,7 +398,7 @@ function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: Car
             role="radio"
             aria-checked={team.mode === m}
             onClick={() => onChange({ mode: m })}
-            className={cn('flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition', team.mode === m ? 'border-gold-400 bg-gold-400/10 text-parchment-50' : 'border-white/10 bg-ink-950/60 text-parchment-300 hover:border-gold-400/40')}
+            className={cn('flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition', team.mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-white/10 bg-ink-950/60 text-parchment-300 hover:border-blood-500/40')}
           >
             <Icon className="size-4" aria-hidden /> {t}
           </button>

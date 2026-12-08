@@ -15,9 +15,10 @@ export const IMG = {
     backdrop: '/images/sponsors/backdrop.webp' as string,
   },
   gallery: {
-    /** the gallery background: clouds cropped to landscape and darkened, with the big
-     *  dragon painted out (it has its own layer below, so the clouds can drift behind it) */
-    backdrop: '/images/gallery/clouds-bg.webp' as string,
-    dragon: '/images/gallery/clouds-dragon.webp' as string,
+    /** the gallery background: the throne hall, upscaled from 1672px. Landscape at two widths,
+     *  and a portrait crop around the throne for phones */
+    hall: '/images/gallery/throne-hall-2560.webp' as string,
+    hall1920: '/images/gallery/throne-hall-1920.webp' as string,
+    hallPhone: '/images/gallery/throne-hall-phone.webp' as string,
   },
 } as const

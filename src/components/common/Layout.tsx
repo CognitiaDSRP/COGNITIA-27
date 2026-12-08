@@ -13,6 +13,7 @@ import { IMG } from '../../config/images'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { isAdmin, isProfileComplete } from '../../services/account'
+import { MobileTabBar } from './Phone'
 
 export function PageFallback() {
   return (
@@ -151,6 +152,10 @@ export function Layout() {
   const { shown, phase, onClosed, onOpened } = useDoorTransition()
   // chrome follows the page that is actually on screen (it changes behind the closed doors)
   const home = shown.key === '/'
+  // phones get a tab bar along the bottom; the class makes room for it (footer, stopwatch, toasts)
+  useEffect(() => {
+    document.body.classList.toggle('has-tabbar', !home)
+  }, [home])
   return (
     <>
       <ScrollManager />
@@ -168,6 +173,7 @@ export function Layout() {
       </main>
       {!home && <Footer />}
       {!home && <FloatingStopwatch />}
+      <MobileTabBar path={shown.key} />
       <CartDrawer />
       <Doors phase={phase} onClosed={onClosed} onOpened={onOpened} />
     </>

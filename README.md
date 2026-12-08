@@ -48,7 +48,11 @@ Copy `.env.example` to `.env.local` and fill it in:
 - Houses and venues: `src/data/realm.ts`
 - Gallery: `src/data/gallery.ts`
 - Image paths: `src/config/images.ts`
-- Events come from the backend.
+- Events: `src/data/events.json` (names, descriptions, posters, brochures, dates and times, team sizes, fees, status). The events, schedule and cart pages read it directly and never call the backend; `event_id` is the matching row in the backend, created by `backend/scripts/seed_events.py` from a copy of the same file. Posters are in `public/images/events`, brochures in `public/rulebooks`.
+
+## Backend calls
+
+Browsing (events, schedule, sponsors, gallery) makes no backend calls. A signed-in visitor is remembered with their session, so opening the site doesn't call the backend either. The dashboard loads everything (profile, registrations with teams, payments, stays) with one `GET /me/overview`, cached and refetched only after a change. Registering, paying and team changes are the only other calls.
 
 ## Deploying
 

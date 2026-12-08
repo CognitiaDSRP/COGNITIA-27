@@ -15,7 +15,7 @@ export function Footer() {
   ]
 
   return (
-    <footer className="relative mt-16 border-t border-gold-400/15 bg-ink-950">
+    <footer className="relative mt-16 border-t border-blood-700/35 bg-ink-950">
       <div className="container-x grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1.2fr]">
         <div>
           <Logo size="md" />
@@ -51,7 +51,7 @@ export function Footer() {
           </li>
         </ul>
       </div>
-      <div className="border-t border-gold-400/10">
+      <div className="border-t border-blood-700/30">
         <div className="container-x flex flex-col items-center justify-between gap-4 py-6 text-sm text-parchment-400 sm:flex-row">
           <p>
             © {FEST.edition} {FEST.name} · {FEST.organiser}, {FEST.shortInstitution}. All rights reserved.
@@ -64,7 +64,7 @@ export function Footer() {
             ].map(([Icon, href, label]) => {
               const I = Icon as typeof Instagram
               return (
-                <a key={label as string} href={href as string} target="_blank" rel="noreferrer" aria-label={`Cognitia on ${label}`} className="grid size-9 place-items-center rounded-full border border-gold-500/30 text-gold-300 transition hover:border-gold-300 hover:text-gold-100">
+                <a key={label as string} href={href as string} target="_blank" rel="noreferrer" aria-label={`Cognitia on ${label}`} className="grid size-9 place-items-center rounded-full border border-blood-700/50 text-gold-300 transition hover:border-blood-500/70 hover:text-gold-100">
                   <I className="size-4" />
                 </a>
               )

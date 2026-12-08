@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div aria-live="polite" className="fixed bottom-4 right-4 z-[100] flex w-[min(92vw,380px)] flex-col gap-3">
+      <div aria-live="polite" className="ph-lift fixed bottom-4 right-4 z-[100] flex w-[min(92vw,380px)] flex-col gap-3">
         <AnimatePresence>
           {toasts.map((t) => {
             const Icon = icon[t.kind]

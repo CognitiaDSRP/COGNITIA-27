@@ -72,7 +72,7 @@ export function participantSteps(user: CUser, entries: MyEntry[], payments: CTra
 }
 
 /**
- * The guide: five stops on one gold line, done ones ticked, the current one lit, and under it a
+ * The guide: five stops on one line, done ones ticked, the current one lit, and under it a
  * sentence saying what to do next. No boxes: just the line, the stops and the words.
  */
 export function ParticipantSteps({ steps }: { steps: Step[] }) {
@@ -85,10 +85,10 @@ export function ParticipantSteps({ steps }: { steps: Step[] }) {
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
         <div>
           <p className="font-display text-[0.6rem] tracking-[0.3em] text-gold-400 uppercase">Your path to the arena</p>
-          <h2 id="steps-h" className="mt-1 font-serif text-[1.9rem] leading-tight text-parchment-50">
+          <h2 id="steps-h" className="mt-1 font-display text-xl leading-tight tracking-[0.04em] text-parchment-50 uppercase">
             {now ? (
               <>
-                <span className="text-gold-300">Step {current + 1}.</span> {now.title}
+                <span className="text-blood-300">Step {current + 1}.</span> {now.title}
               </>
             ) : (
               'You are all set'
@@ -104,7 +104,7 @@ export function ParticipantSteps({ steps }: { steps: Step[] }) {
         {/* the line, and the gold part of it that is already walked */}
         <span className="absolute top-[15px] right-[10%] left-[10%] h-px bg-white/10" aria-hidden />
         <motion.span
-          className="absolute top-[15px] left-[10%] h-px origin-left bg-gradient-to-r from-emerald-400/70 to-gold-400"
+          className="absolute top-[15px] left-[10%] h-px origin-left bg-gradient-to-r from-emerald-400/70 to-blood-500"
           style={{ width: '80%' }}
           initial={{ scaleX: 0 }}
           animate={{ scaleX: progress }}
@@ -117,8 +117,8 @@ export function ParticipantSteps({ steps }: { steps: Step[] }) {
             <li key={s.key} aria-current={isNow ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center px-0.5 text-center">
               <span
                 className={cn(
-                  'relative grid size-8 place-items-center rounded-full border bg-[#120807] transition',
-                  s.done ? 'border-emerald-400/70 text-emerald-300' : isNow ? 'border-gold-300 text-gold-100 shadow-[0_0_0_5px_rgba(224,178,92,.12),0_0_24px_rgba(224,178,92,.55)]' : 'border-white/15 text-parchment-500',
+                  'relative grid size-8 place-items-center rounded-full border bg-ink-950 transition',
+                  s.done ? 'border-emerald-400/70 text-emerald-300' : isNow ? 'border-blood-400 text-parchment-50 shadow-[0_0_0_4px_rgba(214,18,31,.15)]' : 'border-white/15 text-parchment-500',
                 )}
               >
                 {s.done ? <Check className="size-4" aria-hidden /> : <s.icon className="size-4" aria-hidden />}
@@ -131,7 +131,7 @@ export function ParticipantSteps({ steps }: { steps: Step[] }) {
       </ol>
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl border-l-2 border-gold-400/60 pl-3 text-[0.92rem] leading-snug text-parchment-200">{now ? now.hint : 'Every entry is confirmed. Your pass is ready; see you at the fest.'}</p>
+        <p className="max-w-2xl border-l-2 border-blood-500/70 pl-3 text-[0.92rem] leading-snug text-parchment-200">{now ? now.hint : 'Every entry is confirmed. Your pass is ready; see you at the fest.'}</p>
         {now?.cta && (
           <Link to={now.cta.to} className="btn-ornate is-solid shrink-0">
             {now.cta.label} <ChevronRight className="size-4" aria-hidden />

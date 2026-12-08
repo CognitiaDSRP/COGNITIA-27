@@ -53,7 +53,7 @@ ${v.regId ? `Event: ${v.regId}
       <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-4">
           {help.map(([Icon, t, b]) => (
-            <div key={t} className="flex gap-4 border border-gold-400/25 bg-ink-900/60 p-5">
+            <div key={t} className="flex gap-4 border border-blood-700/45 bg-ink-900/60 p-5">
               <Icon className="size-6 shrink-0 text-gold-400" aria-hidden />
               <div>
                 <h2 className="text-lg font-bold">{t}</h2>
@@ -61,7 +61,7 @@ ${v.regId ? `Event: ${v.regId}
               </div>
             </div>
           ))}
-          <div className="space-y-3 border border-gold-400/25 bg-ink-900/60 p-5 text-parchment-200">
+          <div className="space-y-3 border border-blood-700/45 bg-ink-900/60 p-5 text-parchment-200">
             <a href={`mailto:${FEST.contact.email}`} className="flex items-center gap-3 hover:text-parchment-50"><Mail className="size-4 text-gold-400" aria-hidden /> {FEST.contact.email}</a>
             <a href={`tel:${FEST.contact.phone.replace(/\s/g, '')}`} className="flex items-center gap-3 hover:text-parchment-50"><Phone className="size-4 text-gold-400" aria-hidden /> {FEST.contact.phone}</a>
             <a href={FEST.mapLink} target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-parchment-50"><MapPin className="size-4 text-gold-400" aria-hidden /> {FEST.venue}</a>
@@ -69,7 +69,7 @@ ${v.regId ? `Event: ${v.regId}
           <p className="text-sm text-parchment-400">Looking for quick answers? See the <Link to="/about#faqs" className="text-gold-300 underline">FAQs</Link>.</p>
         </div>
 
-        <div className="border border-gold-400/25 bg-ink-900/70 p-6 sm:p-8">
+        <div className="border border-blood-700/45 bg-ink-900/70 p-6 sm:p-8">
           {ticket ? (
             <div className="py-10 text-center" role="status">
               <CheckCircle2 className="mx-auto size-14 text-emerald-300" aria-hidden />

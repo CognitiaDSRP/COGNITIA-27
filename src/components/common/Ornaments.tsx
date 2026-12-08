@@ -13,7 +13,12 @@ export function Banner({ colors, label, className }: { colors: [string, string];
   )
 }
 
-/** Drifting embers on a canvas. Respects reduced-motion. */
+/**
+ * Drifting embers on a canvas. Respects reduced-motion.
+ * Each ember is drawn from one pre-rendered glow sprite (a canvas shadowBlur per particle per frame
+ * is what made this stutter on phones); the pixel ratio is capped at 2 and the loop pauses while
+ * the tab is hidden.
+ */
 export function Embers({ density = 40, className }: { density?: number; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -21,21 +26,35 @@ export function Embers({ density = 40, className }: { density?: number; classNam
     const canvas = ref.current
     if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = canvas.getContext('2d')!
+    const dpr = Math.min(devicePixelRatio || 1, 2)
+    // the glow (orange halo, as the old shadowBlur 12) around a white-hot core, drawn once
+    const S = 64
+    const sprite = document.createElement('canvas')
+    sprite.width = sprite.height = S
+    const sc = sprite.getContext('2d')!
+    const g = sc.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+    g.addColorStop(0, 'rgba(255,230,170,1)')
+    g.addColorStop(0.12, 'rgba(255,200,90,1)')
+    g.addColorStop(0.22, 'rgba(240,106,29,.75)')
+    g.addColorStop(0.55, 'rgba(240,106,29,.18)')
+    g.addColorStop(1, 'rgba(240,106,29,0)')
+    sc.fillStyle = g
+    sc.fillRect(0, 0, S, S)
     let raf = 0
     let w = 0
     let h = 0
     const resize = () => {
-      w = canvas.width = canvas.offsetWidth * devicePixelRatio
-      h = canvas.height = canvas.offsetHeight * devicePixelRatio
+      w = canvas.width = canvas.offsetWidth * dpr
+      h = canvas.height = canvas.offsetHeight * dpr
     }
     resize()
     window.addEventListener('resize', resize)
     const parts = Array.from({ length: density }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: (Math.random() * 1.8 + 0.6) * devicePixelRatio,
-      vy: -(Math.random() * 0.6 + 0.2) * devicePixelRatio,
-      vx: (Math.random() - 0.5) * 0.3 * devicePixelRatio,
+      r: (Math.random() * 1.8 + 0.6) * dpr,
+      vy: -(Math.random() * 0.6 + 0.2) * dpr,
+      vx: (Math.random() - 0.5) * 0.3 * dpr,
       life: Math.random(),
     }))
     const tick = () => {
@@ -50,19 +69,23 @@ export function Embers({ density = 40, className }: { density?: number; classNam
           p.life = 0
         }
         const a = Math.sin(p.life * Math.PI)
-        ctx.beginPath()
-        ctx.fillStyle = `rgba(255, ${140 + Math.floor(a * 80)}, 60, ${a * 0.85})`
-        ctx.shadowBlur = 12
-        ctx.shadowColor = 'rgba(240,106,29,.9)'
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-        ctx.fill()
+        // sprite core is about a fifth of its size; the halo reaches about 12px like the old blur
+        const d = p.r * 2 + 24 * dpr
+        ctx.globalAlpha = a * 0.85
+        ctx.drawImage(sprite, p.x - d / 2, p.y - d / 2, d, d)
       }
-      raf = requestAnimationFrame(tick)
+      ctx.globalAlpha = 1
+      raf = document.hidden ? 0 : requestAnimationFrame(tick)
     }
+    const onVis = () => {
+      if (!document.hidden && !raf) raf = requestAnimationFrame(tick)
+    }
+    document.addEventListener('visibilitychange', onVis)
     tick()
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      document.removeEventListener('visibilitychange', onVis)
     }
   }, [density])
 

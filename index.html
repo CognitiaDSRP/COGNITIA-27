@@ -13,6 +13,15 @@
     <meta property="og:description" content="The inter-school techfest of LPU, organised by DSRP." />
     <meta property="og:image" content="/images/brand/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // low-end phones and laptops get the light version of the effects (see .lite in index.css)
+      ;(function () {
+        var n = navigator, c = n.connection || {}
+        if (c.saveData || ((n.deviceMemory || 8) <= 4 && (n.hardwareConcurrency || 8) <= 4)) document.documentElement.classList.add('lite')
+      })()
+    </script>
+    <!-- the loading screen waits for the emblem: start fetching it with the page -->
+    <link rel="preload" as="image" href="/images/brand/cognitia-emblem.webp" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

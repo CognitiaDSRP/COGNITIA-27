@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { PhoneHero } from '../../components/common/Phone'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight, CalendarX, Clock, MapPin, Sparkles } from 'lucide-react'
@@ -74,7 +75,8 @@ export default function SchedulePage() {
   return (
     <>
       {/* ── header: the same scale as the Events page ─────────────────── */}
-      <header className="relative pt-28 pb-6 sm:pt-32">
+      <PhoneHero eyebrow="Three days in the realm · IST" title="Schedule" />
+      <header className="relative hidden pt-28 pb-6 sm:pt-32 md:block">
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_60%_90%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
         <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
@@ -103,7 +105,7 @@ export default function SchedulePage() {
       <div className="container-x grid grid-cols-[minmax(0,1fr)] gap-8 pb-16 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
         {/* days: a sticky column on desktop, a row of chips on phones */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-gold-400/15 bg-ink-900/50 p-5">
+          <div className="rounded-2xl border border-blood-700/35 bg-ink-900/50 p-5">
             <p className="mb-2.5 text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">Day</p>
             <div role="tablist" aria-label="Fest day" className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col">
               {days.map((d, i) => (
@@ -112,7 +114,7 @@ export default function SchedulePage() {
                   role="tab"
                   aria-selected={d === day}
                   onClick={() => pick(d)}
-                  className={cn('flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-gold-400 font-semibold text-[#2a1606]' : 'text-parchment-200 hover:bg-gold-400/10')}
+                  className={cn('flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-gold-400 font-semibold text-[#2a1606]' : 'text-parchment-200 hover:bg-blood-900/50')}
                 >
                   <span className={cn('font-display lg:w-9 text-xs tracking-[0.15em]', d === day ? 'text-[#2a1606]/80' : 'text-gold-400')}>{ROMAN[i] ?? i + 1}</span>
                   <span className="flex-1">
@@ -124,7 +126,7 @@ export default function SchedulePage() {
               ))}
             </div>
             {(live.length > 0 || next) && (
-              <div className="mt-5 hidden border-t border-gold-400/15 pt-4 text-sm lg:block">
+              <div className="mt-5 hidden border-t border-blood-700/35 pt-4 text-sm lg:block">
                 {live.length > 0 ? (
                   <>
                     <p className="flex items-center gap-2 text-[0.62rem] font-semibold tracking-[0.24em] text-[#ff8a7a] uppercase">
@@ -231,20 +233,20 @@ export default function SchedulePage() {
                           to={`/events?e=${s.eventId}`}
                           className={cn(
                             'group flex items-start gap-4 rounded-2xl border bg-gradient-to-br px-4 py-3.5 transition duration-300 hover:-translate-y-0.5 sm:px-5',
-                            st === 'live' ? 'border-[#ff4a3d]/50 from-[#2a0c0a] to-ink-950' : 'border-gold-400/20 from-ink-900/90 to-ink-950 hover:border-gold-400/55 hover:shadow-[0_10px_30px_-15px_rgb(224_178_92/.45)]',
+                            st === 'live' ? 'border-[#ff4a3d]/50 from-[#2a0c0a] to-ink-950' : 'border-blood-700/40 from-ink-900/90 to-ink-950 hover:border-blood-500/70 hover:shadow-[0_10px_30px_-15px_rgb(224_178_92/.45)]',
                           )}
                         >
                           {row}
                         </Link>
                       ) : (
-                        <div className="flex items-start gap-4 rounded-2xl border border-dashed border-gold-400/25 bg-ink-950/60 px-4 py-3.5 sm:px-5">{row}</div>
+                        <div className="flex items-start gap-4 rounded-2xl border border-dashed border-blood-700/45 bg-ink-950/60 px-4 py-3.5 sm:px-5">{row}</div>
                       )}
                     </motion.li>
                   )
                 })}
               </ol>
               {dayIndex < days.length - 1 && (
-                <button type="button" onClick={() => pick(days[dayIndex + 1])} className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-400/40 px-4 py-2 text-[0.68rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase hover:border-gold-300">
+                <button type="button" onClick={() => pick(days[dayIndex + 1])} className="mt-5 inline-flex items-center gap-2 rounded-full border border-blood-500/40 px-4 py-2 text-[0.68rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase hover:border-blood-500/70">
                   On to day {ROMAN[dayIndex + 1]} <ArrowRight className="size-3.5" aria-hidden />
                 </button>
               )}

@@ -108,7 +108,7 @@ export function GoogleSignIn({ onToken, busy }: { onToken: (idToken: string) => 
 
   if (clientId === null) {
     return (
-      <div className="flex h-11 items-center justify-center border border-gold-400/35">
+      <div className="flex h-11 items-center justify-center border border-blood-700/55">
         <Spinner />
       </div>
     )

@@ -91,9 +91,10 @@ export interface CRegistration {
 
 export interface CTeam {
   id: number
-  /** may be empty until the leader names the team */
+  /** empty until the leader names the team in Manage Team */
   name: string | null
-  join_code: string
+  /** only the team leader (and admins) see the join code */
+  join_code: string | null
   event_id: number
   leader_id: string
   min_team_size: number
@@ -140,6 +141,25 @@ export interface CTransaction {
   reviewed_at?: string | null
   review_reason?: string | null
   payment_method?: string | null
+}
+
+/** GET /me/overview: everything the dashboard needs, in one request. */
+export interface COverviewRegistration {
+  registration_id: number
+  event_id: number
+  event_name: string
+  category: string
+  registration_status: CRegStatus
+  team: CTeam | null
+  /** true from the day of the event: team name and members can no longer change */
+  team_locked: boolean
+}
+export interface COverview {
+  user: CUser
+  registrations: COverviewRegistration[]
+  transactions: CTransaction[]
+  stays: CFacilityAvailed[]
+  facilities: CFacility[]
 }
 
 /* ---------- session token ---------- */
@@ -236,9 +256,9 @@ export const catalyst = {
   users: {
     updateMe: (p: { phone_number: string; school_name: string; first_name?: string; last_name?: string; university_id?: string; year_of_study?: number }) => call<CUser>('PATCH', '/users/me', p),
   },
-  events: {
-    list: () => all<CEvent>('/events/'),
-    get: (id: number) => call<CEvent>('GET', `/events/${id}`, undefined, false),
+  /** One call for the whole dashboard: profile, registrations with teams, payments, stays. */
+  me: {
+    overview: () => call<COverview>('GET', '/me/overview'),
   },
   registrations: {
     mine: () => call<CMyRegistration[]>('GET', '/registrations/me'),
@@ -249,7 +269,7 @@ export const catalyst = {
   teams: {
     mineAsLeader: () => call<CTeam[]>('GET', '/teams/me'),
     get: (id: number) => call<CTeam>('GET', `/teams/${id}`),
-    create: (event_id: number, name: string) => call<CTeam>('POST', '/teams/', { event_id, name }),
+    create: (event_id: number, name?: string) => call<CTeam>('POST', '/teams/', { event_id, ...(name ? { name } : {}) }),
     join: (join_code: string) => call<CTeam>('POST', '/teams/join', { join_code }),
     rename: (id: number, name: string) => call<CTeam>('PATCH', `/teams/${id}`, { name }),
     transferLeader: (id: number, leader_id: string) => call<CTeam>('PATCH', `/teams/${id}/leader`, { leader_id }),

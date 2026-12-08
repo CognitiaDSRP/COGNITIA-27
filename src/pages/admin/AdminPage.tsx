@@ -52,7 +52,7 @@ export default function AdminPage() {
         </a>
       </PageHeader>
       <div className="container-x py-10">
-        <div role="tablist" aria-label="Admin sections" className="-mx-4 flex gap-1 overflow-x-auto border-b border-gold-400/25 px-4 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label="Admin sections" className="-mx-4 flex gap-1 overflow-x-auto border-b border-blood-700/45 px-4 sm:mx-0 sm:px-0">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -105,7 +105,7 @@ function Payments({ byId }: { byId: Map<string, CUser> }) {
 
   return (
     <>
-      <dl className="mb-8 grid grid-cols-2 gap-px border border-gold-400/25 bg-gold-400/20 md:grid-cols-4">
+      <dl className="mb-8 grid grid-cols-2 gap-px border border-blood-700/45 bg-gold-400/20 md:grid-cols-4">
         {[
           ['To verify', (counts.awaiting_verification ?? 0) + (counts.pending ?? 0), ''],
           ['Verified', counts.verified ?? 0, ''],
@@ -122,7 +122,7 @@ function Payments({ byId }: { byId: Map<string, CUser> }) {
       </dl>
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter payments">
         {(['awaiting_verification', 'verified', 'rejected', 'all'] as const).map((s) => (
-          <button key={s} onClick={() => setStatus(s)} aria-pressed={status === s} className={cn('border px-3 py-1.5 font-display text-[0.65rem] tracking-[0.2em] uppercase', status === s ? 'border-gold-400 bg-gold-400 text-[#2a1606]' : 'border-gold-400/35 text-parchment-300')}>
+          <button key={s} onClick={() => setStatus(s)} aria-pressed={status === s} className={cn('border px-3 py-1.5 font-display text-[0.65rem] tracking-[0.2em] uppercase', status === s ? 'border-gold-400 bg-gold-400 text-[#2a1606]' : 'border-blood-700/55 text-parchment-300')}>
             {s === 'all' ? 'All' : label(s)}
           </button>
         ))}
@@ -137,7 +137,7 @@ function Payments({ byId }: { byId: Map<string, CUser> }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="font-display text-[0.62rem] tracking-[0.25em] text-parchment-400 uppercase">
-              <tr className="border-b border-gold-400/25">
+              <tr className="border-b border-blood-700/45">
                 <th className="py-3 pr-4 font-normal">Submitted</th>
                 <th className="py-3 pr-4 font-normal">Participant</th>
                 <th className="py-3 pr-4 font-normal">UTR</th>
@@ -276,7 +276,7 @@ function Registrations({ byId }: { byId: Map<string, CUser> }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="font-display text-[0.62rem] tracking-[0.25em] text-parchment-400 uppercase">
-              <tr className="border-b border-gold-400/25">
+              <tr className="border-b border-blood-700/45">
                 <th className="py-3 pr-4 font-normal">#</th>
                 <th className="py-3 pr-4 font-normal">Event</th>
                 <th className="py-3 pr-4 font-normal">Participant</th>
@@ -340,7 +340,7 @@ function People({ me }: { me: CUser }) {
       {q.isLoading ? (
         <div className="skeleton h-48" />
       ) : (
-        <ul className="divide-y divide-gold-400/10 border-y border-gold-400/25">
+        <ul className="divide-y divide-blood-700/30 border-y border-blood-700/45">
           {list.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
@@ -354,7 +354,7 @@ function People({ me }: { me: CUser }) {
               <div className="flex items-center gap-3">
                 <span className={cn('font-display text-[0.62rem] tracking-[0.25em] uppercase', u.role === 'admin' ? 'text-blood-300' : 'text-parchment-400')}>{u.role === 'admin' ? 'Organiser' : 'Participant'}</span>
                 {u.id !== me.id && (
-                  <button onClick={() => setChange({ u, role: u.role === 'admin' ? 'user' : 'admin' })} className="border border-gold-400/35 px-2.5 py-1 text-xs text-parchment-300 hover:border-blood-400 hover:text-parchment-50">
+                  <button onClick={() => setChange({ u, role: u.role === 'admin' ? 'user' : 'admin' })} className="border border-blood-700/55 px-2.5 py-1 text-xs text-parchment-300 hover:border-blood-400 hover:text-parchment-50">
                     {u.role === 'admin' ? 'Make participant' : 'Make organiser'}
                   </button>
                 )}

@@ -100,11 +100,11 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
 
   return (
     <div>
-      <div className="rounded-xl border border-gold-400/25 bg-ink-950/60 p-5">
+      <div className="rounded-xl border border-blood-700/45 bg-ink-950/60 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="chapter-label">Amount to pay</p>
-            <p className="mt-1 font-display text-4xl text-parchment-50">{rupees(amount)}</p>
+            <p className="mt-1 font-display text-3xl text-parchment-50">{rupees(amount)}</p>
           </div>
           <div className="text-right text-xs text-parchment-400">
             Order
@@ -114,7 +114,7 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
         </div>
         <p className="mt-4 text-sm text-parchment-300">Pay this exact amount to the UPI ID from any UPI app (GPay, PhonePe, Paytm, BHIM):</p>
         <div className="mt-2 flex items-center gap-2">
-          <code className="flex-1 truncate rounded-md border border-gold-400/35 bg-ink-900 px-3 py-2 font-mono text-parchment-50">{PAYMENT.upiId}</code>
+          <code className="flex-1 truncate rounded-md border border-blood-700/55 bg-ink-900 px-3 py-2 font-mono text-parchment-50">{PAYMENT.upiId}</code>
           <button
             type="button"
             className="btn btn-ghost px-3"
@@ -200,10 +200,10 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
               }}
               className={cn(
                 'flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-7 text-center transition',
-                fileErr ? 'border-blood-400/70' : drag ? 'border-gold-300 bg-gold-400/10' : 'border-gold-400/40 hover:border-gold-300 hover:bg-gold-400/5',
+                fileErr ? 'border-blood-400/70' : drag ? 'border-blood-400 bg-blood-900/50' : 'border-blood-500/40 hover:border-blood-500/70 hover:bg-blood-900/50',
               )}
             >
-              <ImageUp className="size-7 text-gold-300" aria-hidden />
+              <ImageUp className="size-7 text-blood-300" aria-hidden />
               <span className="text-parchment-50">Upload the screenshot of your payment</span>
               <span className="text-xs text-parchment-400">Tap to choose, drop it here or paste it · PNG, JPG or WebP, up to 15 MB</span>
             </button>

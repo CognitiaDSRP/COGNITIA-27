@@ -1,0 +1,176 @@
+/*
+ * Phone layout (screens under 768px): top bar, bottom tab bar, centred page headers and
+ * horizontal event cards, all in the site's own theme (wine-dark inks, gold accents,
+ * parchment Cinzel titles, hairline gold borders). Kept minimal on purpose.
+ * Helpers sit in the components layer so Tailwind utilities (md:hidden, sizes) still win.
+ */
+
+@layer components {
+  .ph-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    line-height: 1.05;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-parchment-50);
+  }
+  .ph-title.is-long { font-size: clamp(1.6rem, 7.4vw, 2.1rem); }
+  .ph-title.is-longer { font-size: clamp(1.4rem, 6.4vw, 1.9rem); }
+
+  .ph-eyebrow {
+    margin-bottom: 0.5rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-gold-400);
+  }
+
+  /* a short gold hairline under titles */
+  .ph-rule {
+    display: block;
+    width: 5rem;
+    height: 1px;
+    margin-inline: auto;
+    background: linear-gradient(90deg, transparent, var(--color-gold-400), transparent);
+  }
+
+  .ph-hero { position: relative; isolation: isolate; padding-top: 5.25rem; }
+  .ph-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -20% 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(224 178 92 / 0.07), transparent 70%);
+  }
+
+  /* event card on phones: the site's card look */
+  .ph-plaque {
+    position: relative;
+    border: 1px solid rgb(130 10 22 / 0.45);
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, rgb(43 3 7 / 0.55), rgb(20 10 9 / 0.85));
+  }
+
+  /* the site's gold button, small */
+  .ph-btn-red {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #2a1606;
+    background: var(--color-gold-400);
+    transition: background 0.2s;
+  }
+  .ph-btn-red:hover { background: var(--color-gold-300); }
+  .ph-btn-red:disabled { cursor: not-allowed; background: rgb(246 234 210 / 0.1); color: var(--color-parchment-400); }
+
+  /* fee on the phone event card: the site's outlined price chip */
+  .ph-fee {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid rgb(224 178 92 / 0.4);
+    color: var(--color-gold-100);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .ph-fee.is-free { border-color: rgb(52 211 153 / 0.4); color: rgb(110 231 183); }
+
+  /* bottom tab bar */
+  .ph-tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 55;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgb(130 10 22 / 0.45);
+    background: rgb(11 6 6 / 0.95);
+    backdrop-filter: blur(10px);
+  }
+  .ph-tab {
+    position: relative;
+    display: flex;
+    height: 3.75rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    color: var(--color-parchment-400);
+    transition: color 0.2s;
+  }
+  .ph-tab.is-active { color: var(--color-gold-300); }
+  .ph-tab-plaque {
+    position: absolute;
+    top: 0;
+    left: 30%;
+    right: 30%;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-gold-400);
+  }
+  .ph-badge {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.65rem;
+    display: grid;
+    place-items: center;
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--color-blood-400), var(--color-blood-600));
+    color: var(--color-parchment-50);
+    font-size: 0.6rem;
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 767.98px) {
+  html, body { overflow-x: clip; }
+
+  /* profile sections as a row of pills, the open one filled gold like the site's chips */
+  .ph-pill {
+    border: 1px solid rgb(130 10 22 / 0.5);
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    gap: 0.45rem;
+  }
+  .ph-pill.is-on {
+    border-color: var(--color-gold-400);
+    background: var(--color-gold-400);
+    color: #2a1606;
+  }
+  .ph-pill.is-on svg { color: #2a1606; }
+
+  /* sign-in form over the artwork: the site's panel */
+  .ph-card {
+    padding: 1.5rem 1.2rem 1.3rem;
+    border: 1px solid rgb(130 10 22 / 0.45);
+    border-radius: 0.75rem;
+    background: rgb(11 6 6 / 0.92);
+    backdrop-filter: blur(6px);
+  }
+
+  /* Phones keep the gold solid button (Pratik, Dec 8: no red buttons on the phone layout),
+     so every solid button here matches the phone event card's gold Register. */
+  .btn-primary, .btn-gold, .btn-ornate.is-solid {
+    background: var(--color-gold-400);
+    color: #2a1606;
+    box-shadow: none;
+  }
+  .btn-primary:not(:disabled):hover, .btn-gold:not(:disabled):hover, .btn-ornate.is-solid:hover { background: var(--color-gold-300); }
+
+  /* room for the tab bar under the footer and the floating bits */
+  .has-tabbar footer { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  .has-tabbar .ph-lift { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
+}

@@ -46,7 +46,7 @@ function crackPath(deg: number, len: number, seed: number) {
  * The official Cognitia emblem, introduced by its sword:
  * 1. the stage holds its breath: it darkens and a glint flares high above,
  * 2. the blade drops with a burning trail,
- * 3. impact: a white flash, a crescent slash, cracks of light, a fountain of sparks; the emblem
+ * 3. impact: a white flash, cracks of light, a fountain of sparks; the emblem
  *    slams into place with a recoil, and the shockwave and screen-shake roll outward,
  * 4. a gold sheen sweeps across the emblem and it settles into a slow ember glow.
  */
@@ -168,35 +168,6 @@ export function EmblemIntro({ className, play = true, soft = false }: { classNam
           <motion.div aria-hidden className="will-change-transform pointer-events-none fixed inset-0 z-50 bg-[radial-gradient(circle_at_center,rgba(255,250,235,.9),rgba(255,200,150,.35)_45%,transparent_75%)]" initial={{ opacity: soft ? 0.3 : 0.9 }} animate={{ opacity: 0 }} transition={{ duration: soft ? 0.7 : 0.32, ease: 'easeOut' }} />
 
           <svg aria-hidden viewBox={`0 0 100 ${VB_H}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-            <defs>
-              <linearGradient id="cog-slash" x1="0" x2="1">
-                <stop offset="0" stopColor="#fff" stopOpacity="0" />
-                <stop offset=".45" stopColor="#fff" />
-                <stop offset=".72" stopColor="#ff5a3c" />
-                <stop offset="1" stopColor="#ff2b3b" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            {/* crescent slash across the emblem: a soft wide stroke for glow, a crisp one on top */}
-            <motion.path
-              d="M-10 40 Q 48 -8 112 12"
-              fill="none"
-              stroke="rgba(255,70,50,.35)"
-              strokeWidth="6"
-              strokeLinecap="round"
-              initial={{ pathLength: 0, opacity: 1 }}
-              animate={{ pathLength: 1, opacity: [1, 1, 0] }}
-              transition={{ pathLength: { duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }, opacity: { duration: 0.8, times: [0, 0.6, 1] } }}
-            />
-            <motion.path
-              d="M-10 40 Q 48 -8 112 12"
-              fill="none"
-              stroke="url(#cog-slash)"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              initial={{ pathLength: 0, opacity: 1 }}
-              animate={{ pathLength: 1, opacity: [1, 1, 0] }}
-              transition={{ pathLength: { duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }, opacity: { duration: 0.8, times: [0, 0.6, 1] } }}
-            />
             {/* cracks of light running out from the strike point */}
             {CRACKS.map(([deg, len], i) => (
               <motion.path

@@ -68,7 +68,7 @@ export const TIER_LABELS: Record<Sponsor['tier'], string> = {
 export const GENERAL_FAQS: FAQ[] = [
   { q: 'Who can participate in Cognitia?', a: 'Cognitia is an inter-school techfest. Students from every school of Lovely Professional University can take part.' },
   { q: 'Is registration free?', a: 'Creating your Cognitia account is free. Some events have an entry fee, shown on the event page; you pay by UPI and enter the transaction reference (UTR).' },
-  { q: 'How do houses work?', a: 'Every participant belongs to one of seven houses. Wins in any event earn points for your house, and the house with the most points is crowned at the closing ceremony.' },
+  { q: 'What are the houses?', a: 'Cognitia has four houses: Aerion, Aurelia, Cognis and Mechatron. Every event belongs to one house, and you can register for events from any of them.' },
   { q: 'Can I take part in more than one event?', a: 'Yes, as long as the event timings do not clash. Check the Schedule before registering.' },
   { q: 'Where do I check in?', a: 'At the Royal Gate (main entrance). Bring your university ID; your registrations are on your profile.' },
 ]

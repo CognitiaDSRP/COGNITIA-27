@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
-import { Move3d, X } from 'lucide-react'
-import { GALLERY } from '../../data/gallery'
+import { ChevronLeft, ChevronRight, Move3d, X } from 'lucide-react'
+import { GALLERY, type GalleryItem } from '../../data/gallery'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { IMG } from '../../config/images'
 import { cn } from '../../utils/format'
@@ -31,6 +32,8 @@ export default function GalleryPage() {
   useDocumentMeta('Gallery', 'Moments from the realm of Cognitia.')
   const reduce = useReducedMotion()
   const [open, setOpen] = useState<string | null>(null)
+  /** the photo shown in the photo window (opened from the sphere), as its place in GALLERY */
+  const [viewing, setViewing] = useState<number | null>(null)
   const [n] = useState(tileCount)
   const tiles = useMemo(() => Array.from({ length: Math.max(GALLERY.length, n) }, (_, i) => GALLERY[i % GALLERY.length]), [n])
   const dock = useRef<HTMLDivElement>(null)
@@ -139,13 +142,13 @@ export default function GalleryPage() {
 
   return (
     <>
-      {/* the page's background: the clouds drift in depth with the cursor (or the phone's tilt); the dragon holds still */}
+      {/* the page's background: the throne hall, drifting a little with the cursor (or the phone's tilt) */}
       <ParallaxBackdrop />
 
       {/* the sphere: centred over the opening screen, docked top-right once you scroll */}
       <div ref={dock} className={cn('fixed inset-x-0 top-16 bottom-0 z-30 origin-center will-change-transform', docked && 'pointer-events-none')} aria-hidden>
         <div className={cn('h-full w-full', docked && 'pointer-events-auto')}>
-          <Globe items={tiles} onOpen={(i) => (docked ? window.scrollTo({ top: 0, behavior: 'smooth' }) : setOpen(tiles[i].id))} />
+          <Globe items={tiles} onOpen={(i) => (docked ? window.scrollTo({ top: 0, behavior: 'smooth' }) : setViewing(i % GALLERY.length))} />
         </div>
       </div>
 
@@ -215,18 +218,119 @@ export default function GalleryPage() {
           </ul>
         </LayoutGroup>
       </section>
+
+      <PhotoWindow index={viewing} onChange={setViewing} />
     </>
   )
 }
 
 /**
- * The gallery's background in two layers: the clouds (with the dragon painted out of them) and the
- * dragon cut out on its own. The clouds shift a little against the cursor (or the phone's tilt, or a
- * slow drift on touch screens), the dragon stays put, and the difference reads as depth.
+ * The photo window: a photo clicked on the sphere opens here, large, with its chapter, title,
+ * caption and story. Close with the X, a click outside, or Escape; arrows (or the arrow keys)
+ * step through the photos. On phones it rises from the bottom and the text scrolls under the photo.
+ */
+function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: number | null) => void }) {
+  const panel = useRef<HTMLDivElement>(null)
+  const change = useRef(onChange)
+  useEffect(() => {
+    change.current = onChange
+  })
+  const idx = useRef(index)
+  useEffect(() => {
+    idx.current = index
+  })
+  const isOpen = index !== null
+  useEffect(() => {
+    if (!isOpen) return
+    const prev = document.activeElement as HTMLElement | null
+    const n = GALLERY.length
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') change.current(null)
+      else if (e.key === 'ArrowRight') change.current(((idx.current ?? 0) + 1) % n)
+      else if (e.key === 'ArrowLeft') change.current(((idx.current ?? 0) - 1 + n) % n)
+    }
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const t = setTimeout(() => panel.current?.focus(), 50)
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      prev?.focus()
+    }
+  }, [isOpen])
+
+  const g: GalleryItem | null = index === null ? null : GALLERY[index]
+  const step = (d: number) => index !== null && onChange((index + d + GALLERY.length) % GALLERY.length)
+  const close = () => onChange(null)
+
+  return createPortal(
+    <AnimatePresence>
+      {g && (
+        <motion.div key="photo-window" className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-[2px]" onClick={close} aria-hidden />
+          <motion.div
+            ref={panel}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={g.title}
+            initial={{ y: 40, opacity: 0, scale: 0.97 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 30, opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex max-h-[92svh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-blood-700/45 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl md:grid md:grid-cols-[1.6fr_1fr]"
+          >
+            <div className="relative shrink-0 bg-black">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.img
+                  key={g.id}
+                  src={g.full}
+                  alt={g.caption}
+                  decoding="async"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="aspect-video w-full object-cover md:h-full md:max-h-[80svh]"
+                />
+              </AnimatePresence>
+              <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="absolute top-1/2 left-2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-ink-950/75 text-parchment-100 hover:bg-ink-950 focus-visible:outline-2 focus-visible:outline-gold-300">
+                <ChevronLeft className="size-5" aria-hidden />
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next photo" className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-ink-950/75 text-parchment-100 hover:bg-ink-950 focus-visible:outline-2 focus-visible:outline-gold-300">
+                <ChevronRight className="size-5" aria-hidden />
+              </button>
+            </div>
+            <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
+              <p className="text-[0.7rem] font-semibold tracking-[0.32em] text-gold-300 uppercase">{g.chapter}</p>
+              <h2 className="mt-2 font-display text-2xl leading-tight tracking-[0.05em] text-white uppercase sm:text-3xl">{g.title}</h2>
+              <p className="mt-2 text-slate-200">{g.caption}</p>
+              <p className="mt-4 leading-relaxed text-parchment-300">{g.story}</p>
+              <p className="mt-6 text-xs tracking-[0.18em] text-slate-400 uppercase">
+                {index! + 1} / {GALLERY.length}
+              </p>
+            </div>
+            <button type="button" onClick={close} aria-label="Close" className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-ink-950/80 text-parchment-200 hover:text-parchment-50 focus-visible:outline-2 focus-visible:outline-gold-300">
+              <X className="size-4" aria-hidden />
+            </button>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  )
+}
+
+/**
+ * The gallery's background: the throne hall. It shifts a little against the cursor (or the phone's
+ * tilt, or a slow drift on touch screens), under a dark veil so the sphere and the photo titles
+ * stay readable. Phones get a portrait crop centred on the throne.
  * One transform on one image per frame, and only while it is still moving.
  */
 function ParallaxBackdrop() {
-  const clouds = useRef<HTMLImageElement>(null)
+  const hall = useRef<HTMLImageElement>(null)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let tx = 0
@@ -245,7 +349,7 @@ function ParallaxBackdrop() {
       }
       cx += (tx - cx) * 0.06
       cy += (ty - cy) * 0.06
-      if (clouds.current) clouds.current.style.transform = `translate3d(${(-cx * 18).toFixed(2)}px, ${(-cy * 12).toFixed(2)}px, 0)`
+      if (hall.current) hall.current.style.transform = `translate3d(${(-cx * 18).toFixed(2)}px, ${(-cy * 12).toFixed(2)}px, 0)`
       if (!fine || Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002) raf = requestAnimationFrame(tick)
     }
     const go = () => {
@@ -277,12 +381,16 @@ function ParallaxBackdrop() {
     }
   }, [])
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#0b0d12]" aria-hidden>
-      {/* cover the screen at the picture's 16:9 shape, a touch larger so the drift never shows an edge */}
-      <div className="absolute top-1/2 left-1/2" style={{ width: 'max(100vw, 177.78vh)', height: 'max(100vh, 56.25vw)', transform: 'translate(-50%, -50%) scale(1.06)' }}>
-        <img ref={clouds} src={IMG.gallery.backdrop} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover will-change-transform" />
-        <img src={IMG.gallery.dragon} alt="" decoding="async" className="absolute" style={{ left: '56.39%', top: '18.13%', width: '27.19%' }} />
-      </div>
+    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#07080b]" aria-hidden>
+      {/* a touch larger than the screen, so the drift never shows an edge */}
+      <picture>
+        <source media="(max-width: 767px) and (orientation: portrait)" srcSet={IMG.gallery.hallPhone} />
+        <source srcSet={`${IMG.gallery.hall1920} 1920w, ${IMG.gallery.hall} 2560w`} sizes="106vw" />
+        <img ref={hall} src={IMG.gallery.hall} alt="" decoding="async" fetchPriority="high" className="absolute -inset-[3%] h-[106%] w-[106%] max-w-none object-cover object-[35%_center] will-change-transform" />
+      </picture>
+      {/* the veil: darker at the edges and under the heading, lighter around the sphere in the middle */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_55%,rgba(5,6,9,.25)_0%,rgba(5,6,9,.55)_60%,rgba(5,6,9,.85)_100%)]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/60" />
     </div>
   )
 }

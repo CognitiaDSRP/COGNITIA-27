@@ -59,7 +59,7 @@ export default function StayPage() {
             {all.data.map((f, i) => {
               const booked = bookedId(f)
               return (
-                <li key={f.id} className="group relative flex flex-col overflow-hidden border border-gold-400/25 bg-ink-900/70 p-7 transition hover:border-gold-400/70">
+                <li key={f.id} className="group relative flex flex-col overflow-hidden border border-blood-700/45 bg-ink-900/70 p-7 transition hover:border-blood-500/70">
                   <span className="pointer-events-none absolute -top-4 -right-1 font-display text-[6rem] leading-none text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/.07)]" aria-hidden>
                     {String(i + 1).padStart(2, '0')}
                   </span>

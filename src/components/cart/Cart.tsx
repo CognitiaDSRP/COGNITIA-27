@@ -43,7 +43,7 @@ export function AddToCart({ event, compact, className }: { event: CEvent; compac
         title={inCart ? 'In your cart' : 'Add to cart'}
         className={cn(
           'relative z-10 grid size-9 shrink-0 place-items-center rounded-full border transition',
-          inCart ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-200' : 'border-gold-400/45 text-gold-200 hover:border-gold-300 hover:bg-gold-400/10',
+          inCart ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-200' : 'border-blood-500/45 text-gold-200 hover:border-blood-500/70 hover:bg-blood-900/50',
           className,
         )}
       >
@@ -66,7 +66,7 @@ export function CartButton({ className }: { className?: string }) {
       type="button"
       onClick={() => setOpen(true)}
       aria-label={count ? `Your cart: ${count} event${count === 1 ? '' : 's'}` : 'Your cart is empty'}
-      className={cn('relative grid size-10 place-items-center rounded-full border border-gold-400/30 text-gold-200 transition hover:border-gold-300 hover:bg-gold-400/10', className)}
+      className={cn('relative grid size-10 place-items-center rounded-full border border-blood-700/50 text-gold-200 transition hover:border-blood-500/70 hover:bg-blood-900/50', className)}
     >
       <ShoppingBag className="size-[18px]" aria-hidden />
       <AnimatePresence>
@@ -91,7 +91,7 @@ export function CartDrawer() {
   const cart = useCart()
   const nav = useNavigate()
   const { data: events } = useEvents()
-  const { data: entries } = useMyEntries()
+  const { data: entries } = useMyEntries({ passive: true })
   const { open, setOpen } = cart
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export function CartDrawer() {
   }, [open, setOpen])
 
   const byId = new Map((events ?? []).map((e) => [e.event_id, e]))
-  const lines = cart.items.map((i) => byId.get(i.eventId)).filter((e): e is CEvent => !!e)
+  const lines = cart.items.map((i) => byId.get(i.eventId)).filter((e): e is NonNullable<typeof e> => !!e)
   const registered = new Set((entries ?? []).map((x) => x.event.event_id))
   const ready = lines.filter((e) => !cartBlock(e, registered.has(e.event_id)))
   const total = ready.reduce((t, e) => t + fee(e), 0)
@@ -124,7 +124,7 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-gold-400/25 bg-[linear-gradient(180deg,#1a0b0c,#0d0707)] shadow-[-30px_0_80px_-20px_rgba(0,0,0,.9)]"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-blood-700/45 bg-[linear-gradient(180deg,#1a0b0c,#0d0707)] shadow-[-30px_0_80px_-20px_rgba(0,0,0,.9)]"
           >
             <div className="h-px bg-gradient-to-r from-transparent via-gold-300/70 to-transparent" aria-hidden />
             <header className="flex items-center justify-between px-6 pt-6 pb-4">
@@ -157,7 +157,7 @@ export function CartDrawer() {
                     {lines.map((e) => {
                       const block = cartBlock(e, registered.has(e.event_id))
                       return (
-                        <motion.li key={e.event_id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className={cn('flex gap-3 rounded-xl border bg-ink-950/60 p-3', block ? 'border-white/10 opacity-70' : 'border-gold-400/20')}>
+                        <motion.li key={e.event_id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className={cn('flex gap-3 rounded-xl border bg-ink-950/60 p-3', block ? 'border-white/10 opacity-70' : 'border-blood-700/40')}>
                           <img src={eventImage(e)} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-display text-[0.95rem] tracking-[0.03em] text-parchment-50 uppercase">{e.name}</p>
@@ -186,7 +186,7 @@ export function CartDrawer() {
             </div>
 
             {lines.length > 0 && (
-              <footer className="border-t border-gold-400/20 px-6 pt-4 pb-6">
+              <footer className="border-t border-blood-700/40 px-6 pt-4 pb-6">
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm text-parchment-300">
                     Total · {ready.length} event{ready.length === 1 ? '' : 's'}

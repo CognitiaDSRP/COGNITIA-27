@@ -99,39 +99,33 @@
 @layer components {
   /* Dark stone panel with a thin gold edge */
   .panel {
-    @apply rounded-sm border border-parchment-500/25 bg-ink-800/80 backdrop-blur-sm;
-    box-shadow: inset 0 1px 0 rgb(230 224 212 / 0.06), 0 20px 40px -20px rgb(0 0 0 / 0.8);
+    @apply rounded-xl border border-blood-700/45 bg-ink-900/90 backdrop-blur-sm;
   }
+  /* one eyebrow style everywhere: the page header's small gold capitals */
   .eyebrow {
-    @apply font-display text-xs font-semibold tracking-[0.35em] text-gold-400 uppercase;
+    @apply font-display text-[0.7rem] font-semibold tracking-[0.32em] text-gold-400 uppercase;
   }
 
+  /* Buttons follow the event cards: rounded pills in small spaced capitals.
+     Solid = the card's red Register button; ghost = the card's outlined rulebook button. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 font-display text-sm font-semibold tracking-wider uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 font-display text-[0.7rem] font-bold tracking-[0.18em] uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-primary {
-    @apply border border-transparent text-[#2a1606];
-    background: linear-gradient(180deg, #f0c873, #c9963f);
-    box-shadow: inset 0 1px 0 rgb(255 240 200 / 0.5), 0 8px 24px -8px rgb(224 178 92 / 0.55);
-  }
-  .btn-primary:not(:disabled):hover {
-    filter: brightness(1.12);
-    box-shadow: inset 0 1px 0 rgb(255 225 225 / 0.3), 0 10px 30px -6px rgb(214 58 69 / 0.7);
-  }
+  .btn-primary,
   .btn-gold {
-    @apply border border-gold-200/70 text-ink-950;
-    background: linear-gradient(180deg, var(--color-gold-200), var(--color-gold-400) 55%, var(--color-gold-600));
+    @apply border border-transparent bg-gradient-to-b from-blood-500 to-blood-700 text-parchment-50 shadow-[0_6px_18px_-8px_rgb(214_18_31/.8)];
   }
-  .btn-gold:not(:disabled):hover { filter: brightness(1.08); }
+  .btn-primary:not(:disabled):hover,
+  .btn-gold:not(:disabled):hover { @apply from-blood-400 to-blood-600; }
   .btn-ghost {
-    @apply border border-gold-500/40 bg-ink-900/40 text-gold-200 hover:border-gold-300 hover:bg-ink-800 hover:text-gold-100;
+    @apply border border-blood-500/45 bg-transparent text-parchment-100 hover:border-blood-300 hover:bg-blood-900/50 hover:text-parchment-50;
   }
 
   .field {
-    @apply w-full rounded-md border border-gold-500/30 bg-ink-900/80 px-3.5 py-2.5 text-parchment-50 placeholder:text-parchment-500 transition focus:border-gold-300 focus:outline-none focus:ring-2 focus:ring-gold-400/30 aria-[invalid=true]:border-blood-400 aria-[invalid=true]:ring-blood-400/30;
+    @apply w-full rounded-lg border border-blood-700/50 bg-ink-950/70 px-3.5 py-2.5 text-parchment-50 placeholder:text-parchment-500 transition focus:border-blood-400/80 focus:outline-none focus:ring-2 focus:ring-blood-500/25 aria-[invalid=true]:border-blood-400 aria-[invalid=true]:ring-blood-400/30;
   }
   .label {
-    @apply mb-1.5 block text-sm font-semibold text-parchment-200;
+    @apply mb-1.5 block text-[0.68rem] font-semibold tracking-[0.16em] text-parchment-300 uppercase;
   }
 
   .chip {
@@ -170,39 +164,42 @@
 
 @layer components {
   /* Ornate gold-edged button */
+  /* The big call-to-action: the same pill as .btn, a little larger.
+     Outline by default, red when .is-solid (the event card's Register button). */
   .btn-ornate {
     position: relative;
     display: inline-flex;
+    min-height: 2.75rem;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem;
-    padding: 0.8rem 1.9rem;
-    border-radius: 0.45rem;
+    gap: 0.5rem;
+    padding: 0.6rem 1.6rem;
+    border-radius: 999px;
     font-family: var(--font-display);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--color-gold-300);
-    border: 1px solid rgb(224 178 92 / 0.75);
-    background: rgb(20 10 9 / 0.6);
-    transition: background 0.25s, filter 0.25s, transform 0.25s, box-shadow 0.25s;
+    color: var(--color-parchment-100);
+    border: 1px solid rgb(214 18 31 / 0.45);
+    background: transparent;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
-  .btn-ornate:hover { background: rgb(224 178 92 / 0.1); box-shadow: 0 0 24px -6px rgb(224 178 92 / 0.45); }
+  .btn-ornate:hover { border-color: var(--color-blood-300); background: rgb(43 3 7 / 0.5); color: var(--color-parchment-50); }
   .btn-ornate.is-solid {
-    color: #2a1606;
+    color: var(--color-parchment-50);
     border-color: transparent;
-    background: linear-gradient(180deg, #f0c873, #c9963f);
-    box-shadow: 0 8px 20px -8px rgb(224 178 92 / 0.6), inset 0 1px 0 rgb(255 240 200 / 0.5);
+    background: linear-gradient(180deg, var(--color-blood-500), var(--color-blood-700));
+    box-shadow: 0 6px 18px -8px rgb(214 18 31 / 0.8);
   }
-  .btn-ornate.is-solid:hover { filter: brightness(1.08); }
-  .btn-ornate:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-ornate.is-solid:hover { background: linear-gradient(180deg, var(--color-blood-400), var(--color-blood-600)); }
+  .btn-ornate:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* Ornate card frame: double gold rule */
+  /* Card frame: the event card's crimson hairline */
   .frame {
     position: relative;
-    border: 1px solid rgb(224 178 92 / 0.45);
-    box-shadow: inset 0 0 0 4px rgb(10 6 6 / 0.85), inset 0 0 0 5px rgb(224 178 92 / 0.18), 0 18px 40px -18px rgb(0 0 0 / 0.9);
+    border: 1px solid rgb(130 10 22 / 0.45);
   }
 }
 
@@ -225,8 +222,9 @@
 
 .chapter-label {
   font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.4em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
   text-transform: uppercase;
   color: var(--color-gold-400);
 }
@@ -284,7 +282,7 @@
 .glow-border:hover::before, .glow-border.is-on::before { opacity: 1; animation: border-spin 6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .glow-border::before { animation: none; } }
 
-/* Panels across the site take the dashboard's look: rounded, gold hairline border, warm dark fill.
+/* Panels across the site take the event card's look: rounded, crimson hairline, wine-to-black fill.
    (Targets the bordered card classes the pages already use.) */
 [class~="border"][class~="bg-ink-900/70"],
 [class~="border"][class~="bg-ink-900/60"],
@@ -293,9 +291,9 @@
 [class~="border"][class~="bg-ink-950/70"],
 .frame,
 .panel {
-  border-radius: 0.8rem;
-  background-image: linear-gradient(180deg, rgb(28 14 12 / 0.55), rgb(14 8 8 / 0.25));
-  box-shadow: inset 0 1px 0 rgb(255 220 160 / 0.06), 0 20px 50px -25px rgb(0 0 0 / 0.9);
+  border-radius: 0.75rem;
+  background-image: linear-gradient(180deg, rgb(43 3 7 / 0.45), rgb(20 10 9 / 0.2) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 107 118 / 0.08), 0 20px 50px -25px rgb(0 0 0 / 0.9);
 }
 
 /* floating stopwatch: a slow bob and sway, its shadow breathing under it */
@@ -309,3 +307,9 @@
 @keyframes sponsor-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .sponsor-float { animation: sponsor-float 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .sponsor-float { animation: none; } }
+
+/* Low-end devices (set in index.html: 4 GB of memory or less with 4 cores or fewer, or Data Saver):
+   the same look with the costliest effects switched off, so scrolling and the film stay smooth. */
+.lite body.grain::after { display: none; }
+.lite .smoke, .lite .red-smoke { animation: none; }
+.lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

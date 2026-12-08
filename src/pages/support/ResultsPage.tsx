@@ -44,7 +44,7 @@ export default function ResultsPage() {
                   <thead><tr className="text-sm text-parchment-400"><th className="p-3">Rank</th><th className="p-3">Name</th><th className="p-3">Institution</th><th className="p-3 text-right">Score</th></tr></thead>
                   <tbody>
                     {data.entries.map((e) => (
-                      <tr key={`${e.event}-${e.rank}`} className="border-t border-gold-500/10"><td className="p-3">{e.rank}</td><td className="p-3">{e.name}</td><td className="p-3">{e.institution}</td><td className="p-3 text-right">{e.score}</td></tr>
+                      <tr key={`${e.event}-${e.rank}`} className="border-t border-blood-700/30"><td className="p-3">{e.rank}</td><td className="p-3">{e.name}</td><td className="p-3">{e.institution}</td><td className="p-3 text-right">{e.score}</td></tr>
                     ))}
                   </tbody>
                 </table>

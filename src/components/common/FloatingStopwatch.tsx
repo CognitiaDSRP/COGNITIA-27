@@ -68,7 +68,7 @@ export function FloatingStopwatch() {
   const c = parts(before ? START - now : during ? END - now : 0)
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+    <div className="ph-lift fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
       <AnimatePresence>{open && <Card now={now} onClose={() => setOpen(false)} />}</AnimatePresence>
       <button
         type="button"

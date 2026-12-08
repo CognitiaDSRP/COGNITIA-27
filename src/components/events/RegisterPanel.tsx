@@ -28,8 +28,9 @@ import { PayStep } from '../common/PayStep'
 import { FieldError, Modal, Spinner, WindowChip } from '../common/UI'
 import { AddToCart } from '../cart/Cart'
 
-export function JoinCode({ code }: { code: string }) {
+export function JoinCode({ code }: { code: string | null }) {
   const [copied, setCopied] = useState(false)
+  if (!code) return null
   return (
     <button
       type="button"
@@ -38,7 +39,7 @@ export function JoinCode({ code }: { code: string }) {
         setCopied(true)
         setTimeout(() => setCopied(false), 1600)
       }}
-      className="group inline-flex items-center gap-3 border border-blood-500/60 bg-ink-950 px-4 py-2 font-mono text-2xl tracking-[0.3em] text-parchment-50 hover:border-blood-400"
+      className="group inline-flex items-center gap-3 rounded-lg border border-blood-500/60 bg-ink-950 px-4 py-2 font-mono text-2xl tracking-[0.3em] text-parchment-50 hover:border-blood-400"
       aria-label={`Copy join code ${code}`}
     >
       {code}
@@ -51,8 +52,9 @@ export function JoinCode({ code }: { code: string }) {
 export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boolean }) {
   const { user } = useAuth()
   const { pathname, search } = useLocation()
-  const { data: entries } = useMyEntries()
   const [open, setOpen] = useState(false)
+  // browsing doesn't call the backend; the person's registrations load once they click Register
+  const { data: entries } = useMyEntries({ passive: !open })
   const w = registrationWindow(event)
   const entry = entries?.find((x) => x.event.event_id === event.event_id)
   const price = fee(event)
@@ -124,12 +126,12 @@ export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boole
   }
 
   return (
-    <aside className={cn(inline ? 'rounded-xl border border-gold-400/20 bg-ink-950/60 p-5' : 'frame bg-ink-900/90 p-6 lg:sticky lg:top-28')} aria-label="Registration">
+    <aside className={cn(inline ? 'rounded-xl border border-blood-700/40 bg-ink-950/60 p-5' : 'frame bg-ink-900/90 p-6 lg:sticky lg:top-28')} aria-label="Registration">
       <WindowChip window={w} className="mb-4" />
       <p className="chapter-label">Entry</p>
-      <p className="mt-1 font-display text-4xl text-parchment-50">{rupees(price)}</p>
+      <p className="mt-1 font-display text-3xl text-parchment-50">{rupees(price)}</p>
       {price > 0 && <p className="text-sm text-parchment-400">per participant · UPI</p>}
-      <dl className="my-6 space-y-2.5 border-y border-gold-400/25 py-5 text-sm">
+      <dl className="my-6 space-y-2.5 border-y border-blood-700/45 py-5 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-parchment-400">Format</dt>
           <dd className="text-right text-parchment-100">{isTeamEvent(event) ? `Teams of ${teamRange(event)}` : 'Solo'}</dd>
@@ -174,19 +176,19 @@ type Step = 'team' | 'review' | 'pay' | 'done'
 function Track({ steps, at }: { steps: { id: Step; label: string }[]; at: Step }) {
   const i = steps.findIndex((s) => s.id === at)
   return (
-    <ol className="mb-6 flex items-center gap-2" aria-label="Registration steps">
+    <ol className="mb-6 flex items-center gap-2 border-b border-blood-700/35 pb-5" aria-label="Registration steps">
       {steps.map((s, k) => (
         <li key={s.id} className="flex flex-1 items-center gap-2" aria-current={k === i ? 'step' : undefined}>
           <span
             className={cn(
               'grid size-6 shrink-0 place-items-center rounded-full border text-[0.7rem] font-semibold',
-              k < i ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : k === i ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-white/15 text-parchment-400',
+              k < i ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-300' : k === i ? 'border-blood-400 bg-blood-900/60 text-parchment-50' : 'border-white/15 text-parchment-400',
             )}
           >
             {k < i ? <Check className="size-3" aria-hidden /> : k + 1}
           </span>
           <span className={cn('hidden text-xs sm:inline', k === i ? 'text-parchment-50' : 'text-parchment-400')}>{s.label}</span>
-          {k < steps.length - 1 && <span className="h-px flex-1 bg-gold-400/25" aria-hidden />}
+          {k < steps.length - 1 && <span className="h-px flex-1 bg-blood-700/45" aria-hidden />}
         </li>
       ))}
     </ol>
@@ -220,6 +222,17 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
     { id: 'done', label: price > 0 ? 'Submitted' : 'Confirmed' },
   ]
 
+  // after registering: a moment on the confirmation, then on to the person's events (the timeline),
+  // where the new entry shows its team code and the prompt to name the team in Manage Team
+  const finish = (d: Done) => {
+    setDone(d)
+    setStep('done')
+    setTimeout(() => {
+      onClose()
+      nav(`/profile?tab=events&event=${event.event_id}&new=1`)
+    }, 1600)
+  }
+
   const choice = (): TeamChoice => (!team ? { kind: 'solo' } : mode === 'join' ? { kind: 'join', code } : { kind: 'create', name: teamName })
 
   const go = useMutation({
@@ -233,8 +246,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
         savePending(pKey, { order: r.order, mode, code, teamName })
         setStep('pay')
       } else {
-        setDone({ status: 'verified', team: r.team })
-        setStep('done')
+        finish({ status: 'verified', team: r.team })
       }
       qc.invalidateQueries({ queryKey: ['mine'] })
     },
@@ -259,7 +271,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
   }
 
   const err = go.error instanceof ApiError ? go.error.message : go.error ? 'Something went wrong. Please try again.' : null
-  const title = step === 'done' ? (done?.status === 'verified' ? "You're registered" : 'Payment submitted') : step === 'pay' ? 'Pay and submit proof' : `Register · ${event.name}`
+  const title = step === 'done' ? (done?.status === 'verified' ? "You're registered" : 'Payment submitted') : step === 'pay' ? 'Pay and submit proof' : 'Register'
 
   let body
   if (user && !isProfileComplete(user)) {
@@ -287,7 +299,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
         </p>
         {done.teamError && <p className="mt-4 rounded-lg border border-amber-400/40 bg-amber-900/20 p-3 text-left text-sm text-amber-200">{done.teamError}</p>}
         {done.team && (
-          <div className="mt-6 rounded-xl border border-gold-400/25 bg-ink-950/60 p-5">
+          <div className="mt-6 rounded-xl border border-blood-700/45 bg-ink-950/60 p-5">
             <p className="text-sm text-parchment-400">{leader ? 'Your team' : 'You joined'}</p>
             <p className="font-display text-xl text-parchment-50">{isDefaultTeamName(done.team.name) ? 'Unnamed team' : done.team.name}</p>
             <p className="mt-1 text-sm text-parchment-400">
@@ -326,8 +338,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
           clearPending(pKey)
           qc.invalidateQueries({ queryKey: ['mine'] })
           const own = r.team ?? (await catalyst.teams.mineAsLeader().catch(() => [])).find((t) => t.event_id === event.event_id)
-          setDone({ status: 'awaiting_verification', team: own, teamError: r.teamError })
-          setStep('done')
+          finish({ status: 'awaiting_verification', team: own, teamError: r.teamError })
         }}
       />
     )
@@ -361,10 +372,10 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
                   setMode(m)
                   setTeamErr(null)
                 }}
-                className={cn('flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition', mode === m ? 'border-gold-400 bg-gold-400/10 text-parchment-50' : 'border-white/10 bg-ink-950 text-parchment-300 hover:border-gold-400/40')}
+                className={cn('flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition', mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-blood-700/40 bg-ink-950/60 text-parchment-300 hover:border-blood-500/50')}
               >
                 <Icon className="size-5" aria-hidden />
-                <span className="font-display">{t}</span>
+                <span className="font-display text-sm tracking-[0.06em] uppercase">{t}</span>
                 <span className="text-xs opacity-80">{s}</span>
               </button>
             ))}
@@ -420,36 +431,38 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
           go.mutate()
         }}
       >
-        <div className="rounded-xl border border-gold-400/25 bg-ink-950/60 p-4">
-          <p className="font-display text-[0.65rem] tracking-[0.25em] text-gold-400 uppercase">Event</p>
-          <p className="mt-1 font-display text-lg text-parchment-50">{event.name}</p>
-          <p className="text-sm text-parchment-300">
-            {event.start_time ? fmtDateTime(event.start_time) : 'Date to be announced'} · {event.venue}
-          </p>
-          <p className="mt-2 text-sm text-parchment-200">
-            {!team ? 'Solo entry' : mode === 'join' ? `Joining team ${code.toUpperCase()}` : `New team${teamName.trim() ? `: ${teamName.trim()}` : ''}`} · {price > 0 ? `${rupees(price)} by UPI` : 'Free'}
-          </p>
-        </div>
-        <div className="mt-4 rounded-xl border border-gold-400/25 bg-ink-950/60 p-4">
-          <div className="flex items-center justify-between">
-            <p className="font-display text-[0.65rem] tracking-[0.25em] text-gold-400 uppercase">Participant</p>
-            <Link to="/profile?tab=account" onClick={close} className="text-xs text-parchment-400 underline-offset-4 hover:text-parchment-100 hover:underline">
-              Edit details
-            </Link>
+        {/* one plain summary: the event, then you */}
+        <div className="rounded-xl border border-blood-700/45 bg-ink-950/60">
+          <div className="p-4">
+            <p className="font-display text-lg leading-tight tracking-[0.04em] text-parchment-50 uppercase">{event.name}</p>
+            <p className="mt-1 text-sm text-parchment-400">
+              {event.start_time ? fmtDateTime(event.start_time) : 'Date to be announced'} · {event.venue}
+            </p>
+            <p className="mt-2 text-sm text-parchment-200">
+              {!team ? 'Solo entry' : mode === 'join' ? `Joining team ${code.toUpperCase()}` : `New team${teamName.trim() ? `: ${teamName.trim()}` : ''}`} · {price > 0 ? `${rupees(price)} by UPI` : 'Free'}
+            </p>
           </div>
-          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            {rows.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-parchment-400">{k}</dt>
-                <dd className="truncate text-parchment-50">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="border-t border-blood-700/35 p-4">
+            <div className="flex items-center justify-between">
+              <p className="font-display text-[0.62rem] font-semibold tracking-[0.22em] text-parchment-400 uppercase">You</p>
+              <Link to="/profile?tab=account" onClick={close} className="text-xs text-parchment-400 underline-offset-4 hover:text-parchment-100 hover:underline">
+                Edit details
+              </Link>
+            </div>
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              {rows.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-parchment-400">{k}</dt>
+                  <dd className="truncate text-parchment-50">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
         <label className={cn('mt-5 flex items-start gap-3 text-sm', agreeErr && !agreed ? 'text-blood-200' : 'text-parchment-300')}>
           <input
             type="checkbox"
-            className="mt-0.5 size-4 accent-[#e0b25c]"
+            className="mt-0.5 size-4 accent-[#d6121f]"
             checked={agreed}
             onChange={(e) => {
               setAgreed(e.target.checked)

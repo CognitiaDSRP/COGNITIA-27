@@ -4,15 +4,17 @@
  * How the backend works:
  * - Sign-in is Google only. The ID token is exchanged for a Catalyst JWT.
  * - Phone and college must be filled in (PATCH /users/me) before any registration.
+ * - Event details live in the frontend (src/data/events.json); only registering touches the backend.
  * - Free events: POST /registrations. For team events the backend also creates a team led by
- *   the registrant ("<name>'s Team") with a 7-character join code.
+ *   the registrant, with no name yet and a 7-character join code; the name is added in Manage Team.
  * - Paid events: POST /transactions/checkout -> order, then POST /transactions/submit with the
  *   UTR and a link to the payment screenshot. Registration (and team) is created on submit and
  *   stays "awaiting_verification" until an admin or the Apps Script verifies the payment.
  * - Joining a team: the joiner registers for the event too, then POST /teams/join with the code.
  *   Because registering already gave them a solo team, that team is disbanded first.
  */
-import { ApiError, catalyst, token, type CCheckout, type CEvent, type CMyRegistration, type CTeam, type CUser } from './catalyst'
+import { ApiError, catalyst, token, type CCheckout, type CEvent, type CMyRegistration, type COverview, type CTeam, type CUser } from './catalyst'
+import { eventById, type FestEvent } from '../data/events'
 
 /** Schools a participant can pick during onboarding (temporary list: the four CSE schools). */
 export const SCHOOLS = ['School of CSE: AIML', 'School of CSE: AIDE', 'School of CSE: Cybersecurity', 'School of CSE: Full Stack'] as const
@@ -74,21 +76,29 @@ export const accountService = {
 
 export interface MyEntry {
   registration: CMyRegistration
-  event: CEvent
+  event: FestEvent
   team?: CTeam
   isLeader: boolean
+  /** from the day of the event the team name and members can't change */
+  teamLocked: boolean
 }
 
-export async function loadMyEntries(user: CUser): Promise<MyEntry[]> {
-  const [regs, events, memberships] = await Promise.all([catalyst.registrations.mine(), catalyst.events.list(), catalyst.teams.membershipsOf(user.id)])
-  const byId = new Map(events.map((e) => [e.event_id, e]))
-  const teams = (await Promise.all(memberships.map((m) => catalyst.teams.get(m.team_id).catch(() => null)))).filter((t): t is CTeam => !!t)
-  return regs
+/** The person's registrations from the one overview call, joined to the event details in events.json. */
+export function entriesFromOverview(o: COverview): MyEntry[] {
+  return o.registrations
     .map((r): MyEntry | null => {
-      const event = byId.get(r.event_id)
+      const event = eventById(r.event_id)
       if (!event) return null
-      const team = teams.find((t) => t.event_id === r.event_id)
-      return { registration: r, event, team, isLeader: !team || team.leader_id === user.id }
+      const team = r.team ?? undefined
+      const registration: CMyRegistration = {
+        registration_id: r.registration_id,
+        event_id: r.event_id,
+        event_name: event.name,
+        category: event.category,
+        registration_status: r.registration_status,
+        team: team ? { team_name: team.name ?? '', join_code: team.join_code } : null,
+      }
+      return { registration, event, team, isLeader: !team || team.leader_id === o.user.id, teamLocked: r.team_locked }
     })
     .filter((x): x is MyEntry => !!x)
     .sort((a, b) => (a.event.start_time ?? '').localeCompare(b.event.start_time ?? ''))
@@ -101,20 +111,20 @@ export type TeamChoice = { kind: 'solo' } | { kind: 'create'; name: string } | {
 const myLedTeam = async (eventId: number) => (await catalyst.teams.mineAsLeader()).find((t) => t.event_id === eventId)
 
 /** After registering (which gives a team event registrant their own team): rename it, or swap it for the team they're joining. */
-async function settleTeam(event: CEvent, me: CUser, choice: TeamChoice): Promise<CTeam | undefined> {
+async function settleTeam(event: CEvent, _me: CUser, choice: TeamChoice): Promise<CTeam | undefined> {
   if (!isTeamEvent(event) || choice.kind === 'solo') return undefined
   const own = await myLedTeam(event.event_id)
   if (choice.kind === 'create') {
     const name = choice.name.trim()
     if (own && name && own.name !== name) return catalyst.teams.rename(own.id, name)
-    return own ?? catalyst.teams.create(event.event_id, name || `${displayName(me)}'s Team`)
+    return own ?? catalyst.teams.create(event.event_id, name || undefined)
   }
   if (own && own.members_count === 1) await catalyst.teams.remove(own.id)
   try {
     return await catalyst.teams.join(choice.code.trim().toUpperCase())
   } catch (e) {
     // give them back a team of their own so they are not left without one
-    await catalyst.teams.create(event.event_id, `${displayName(me)}'s Team`).catch(() => {})
+    await catalyst.teams.create(event.event_id).catch(() => {})
     if (e instanceof ApiError && e.status === 404) throw new ApiError(404, "That join code doesn't match any team. Check it with your team leader. You're registered with your own team for now; you can join from your profile.")
     if (e instanceof ApiError && e.status === 409) throw new ApiError(409, `${e.message}. You're registered with your own team for now.`)
     throw e
@@ -216,8 +226,8 @@ export const displayName = (u: Pick<CUser, 'first_name' | 'last_name'> & { email
   `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.email?.split('@')[0] || 'Participant'
 
 /**
- * True while no real name has been given: empty, or the placeholder the backend generates
- * ("<First Last>'s Team").
+ * True while no real name has been given: empty (new teams start unnamed), or the placeholder
+ * older registrations got ("<First Last>'s Team").
  */
 export const isDefaultTeamName = (name: string | null | undefined) => !name?.trim() || /'s Team$/.test(name.trim())
 
