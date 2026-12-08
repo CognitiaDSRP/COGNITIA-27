@@ -11,5 +11,6 @@ class Team(Base):
     team_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     event_id: Mapped[int] = mapped_column(ForeignKey("events.event_id", ondelete="RESTRICT"), nullable=False)
     leader_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.user_id", ondelete="RESTRICT"), nullable=False)
-    team_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    # empty until the leader names the team (Manage Team); the join code identifies it until then
+    team_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     join_code: Mapped[str] = mapped_column(String(16), nullable=False, unique=True, index=True)

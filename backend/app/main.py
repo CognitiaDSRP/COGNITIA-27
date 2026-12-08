@@ -15,6 +15,7 @@ from app.api.routes import (
     transaction,
     attendance,
     admin,
+    me,
 )
 app = FastAPI(
     title = "Catalyst API",
@@ -37,6 +38,7 @@ app.include_router(facility_availed.router)
 app.include_router(transaction.router)
 app.include_router(attendance.router)
 app.include_router(admin.router)
+app.include_router(me.router)
 
 @app.get("/dashboard", include_in_schema=False)
 def admin_dashboard_page():

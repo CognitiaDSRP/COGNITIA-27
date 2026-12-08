@@ -13,7 +13,7 @@ from app.models.user import User
 from app.models.admin_audit import AdminAuditLog
 from app.schemas.team import AdminTeamCreate, AdminTeamMemberAdd, TeamCreate, TeamJoin, TeamLeaderUpdate, TeamResponse, TeamUpdate
 from app.schemas.team_info import TeamInfoCreate
-from app.services.team import create_team, join_team, serialize_team
+from app.services.team import create_team, ensure_team_editable, join_team, serialize_team
 from app.repositories.team_info import TeamInfoRepository
 
 router = APIRouter(prefix="/teams", tags=["Teams"])
@@ -101,7 +101,7 @@ def join_team_route(data: TeamJoin, db: Session = Depends(get_db), user: User = 
     try:
         team = join_team(db, user, data.join_code)
         db.commit()
-        return serialize_team(db, team)
+        return serialize_team(db, team, viewer=user)
     except Exception:
         db.rollback()
         raise
@@ -127,7 +127,7 @@ def get_team(team_id: int, db: Session = Depends(get_db), user: User = Depends(g
     if team is None: raise HTTPException(404, "Team not found")
     is_member = db.scalar(select(Team_Info.user_id).where(Team_Info.team_id == team_id, Team_Info.user_id == user.user_id))
     if not is_member and user.role != "admin": raise HTTPException(403, "Team members or admins only")
-    return serialize_team(db, team)
+    return serialize_team(db, team, viewer=user)
 
 
 @router.patch("/{team_id}/leader", response_model=TeamResponse)
@@ -135,6 +135,7 @@ def transfer_leadership(team_id: int, data: TeamLeaderUpdate, db: Session = Depe
     team = db.get(Team, team_id)
     if team is None: raise HTTPException(404, "Team not found")
     if team.leader_id != user.user_id and user.role != "admin": raise HTTPException(403, "Team leader or admin required")
+    ensure_team_editable(db.get(Event, team.event_id), user)
     member = db.scalar(select(Team_Info.user_id).where(Team_Info.team_id == team_id, Team_Info.user_id == data.leader_id))
     if member is None: raise HTTPException(400, "New leader must already be a team member")
     team.leader_id = data.leader_id
@@ -152,6 +153,7 @@ def remove_member(team_id: int, user_id: UUID, db: Session = Depends(get_db), cu
     if current.user_id != user_id and not is_leader and current.role != "admin": raise HTTPException(403, "Self, team leader or admin required")
     member = db.scalar(select(Team_Info).where(Team_Info.team_id == team_id, Team_Info.user_id == user_id))
     if member is None: raise HTTPException(404, "Team member not found")
+    ensure_team_editable(db.get(Event, team.event_id), current)
     count = db.scalar(select(func.count()).select_from(Team_Info).where(Team_Info.team_id == team_id)) or 0
     if user_id == team.leader_id:
         if count > 1: raise HTTPException(400, "Transfer leadership before leaving the team")
@@ -171,6 +173,7 @@ def rename_team(team_id: int, data: TeamUpdate, db: Session = Depends(get_db), u
     team = db.get(Team, team_id)
     if team is None: raise HTTPException(404, "Team not found")
     if team.leader_id != user.user_id and user.role != "admin": raise HTTPException(403, "Team leader or admin required")
+    ensure_team_editable(db.get(Event, team.event_id), user)
     if data.name is not None:
         team.team_name = data.name.strip()
         if user.role == "admin": _audit_team(db, user, team, "admin_team_renamed", ["team_name"])

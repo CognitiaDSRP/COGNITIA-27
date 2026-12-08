@@ -76,17 +76,24 @@ def submit_payment(db: Session, user: User, order_id: str, amount: Decimal, utr:
             raise HTTPException(409, f"Already registered for {event.name}")
     transaction = TransactionRepository(db).create(user_id=user.user_id, amount=checkout.amount, utr=utr,
         payment_image_url=image_url, order_id=order_id, order_status="awaiting_verification")
+    codes: list[str] = []
     for event in events:
         registration = RegistrationRepository(db).create(EventRegistrationCreate(event_id=event.event_id, user_id=user.user_id))
         registration.status = "awaiting_verification"
         if event.max_team_size > 1:
-            team_name = checkout.team_names.get(str(event.event_id)) or f"{user.first_name} {user.last_name}'s Team".strip()
+            # team id is automatic, the registrant leads it and gets a join code now; the name can come later
+            team_name = (checkout.team_names.get(str(event.event_id)) or "").strip() or None
             team = TeamRepository(db).create(TeamCreate(event_id=event.event_id, name=team_name), leader_id=user.user_id)
             TeamInfoRepository(db).create(TeamInfoCreate(team_id=team.team_id, user_id=user.user_id))
+            codes.append(f"{event.name}: {team.join_code}")
     checkout.status = "submitted"
     db.commit()
     db.refresh(transaction)
-    try_mirror_payment(transaction, user)
+    # hand the database connection back to the pool before the slow Google calls below
+    # (the loaded objects stay usable: the session does not expire them on commit)
+    db.commit()
+    # the entry goes to the payments sheet as soon as it is submitted, with its events and team codes
+    try_mirror_payment(transaction, user, events=[e.name for e in events], team_codes=codes)
     return transaction
 
 

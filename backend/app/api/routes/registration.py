@@ -60,7 +60,7 @@ def create_registration(data: RegistrationCreate, db: Session = Depends(get_db),
         db.flush()
         record.status = "verified"
         if event.max_team_size > 1:
-            create_team(db, user, event.event_id, f"{user.first_name} {user.last_name}'s Team".strip())
+            create_team(db, user, event.event_id)
         db.commit()
         db.refresh(record)
         return record
@@ -89,7 +89,7 @@ def admin_create_registration(data: AdminRegistrationCreate, db: Session = Depen
         record.status = "verified"
         record.source = "admin"
         if event.max_team_size > 1:
-            create_team(db, attendee, event.event_id, f"{attendee.first_name} {attendee.last_name}'s Team".strip())
+            create_team(db, attendee, event.event_id)
         db.flush()
         _audit_registration(db, admin, record, "admin_registration_created", ["event_id", "user_id", "status"])
         db.commit()
@@ -139,7 +139,7 @@ def create_on_spot_registration(data: OnSpotRegistrationCreate, db: Session = De
                 payment_method=data.payment_method)
             db.add_all([checkout, transaction])
         if event.max_team_size > 1:
-            create_team(db, attendee, event.event_id, f"{attendee.first_name} {attendee.last_name}'s Team".strip())
+            create_team(db, attendee, event.event_id)
         db.flush()
         _audit_registration(db, admin, record, "admin_onsite_registration_created",
                             ["event_id", "user_id", "status", "source", "payment_method"] if transaction else

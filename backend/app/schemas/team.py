@@ -5,15 +5,14 @@ from app.schemas.user import UserPublic
 
 class TeamCreate(BaseModel):
     event_id: int = Field(gt=0)
-    name: str = Field(min_length=1, max_length=120, validation_alias=AliasChoices("name", "team_name"))
+    # optional: a team starts unnamed and the leader adds the name later in Manage Team
+    name: str | None = Field(default=None, max_length=120, validation_alias=AliasChoices("name", "team_name"))
 
     @field_validator("name", mode="before")
     @classmethod
-    def trim_nonblank_name(cls, value):
+    def trim_name(cls, value):
         if isinstance(value, str):
-            value = value.strip()
-            if not value:
-                raise ValueError("Team name cannot be blank")
+            value = value.strip() or None
         return value
 
 
@@ -48,8 +47,8 @@ class TeamJoin(BaseModel):
 
 class TeamResponse(BaseModel):
     id: int
-    name: str
-    join_code: str
+    name: str | None
+    join_code: str | None
     event_id: int
     leader_id: UUID
     min_team_size: int

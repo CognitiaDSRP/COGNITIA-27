@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import json
+import time
 import jwt
 from fastapi import HTTPException
 from google.auth.transport.requests import Request as GoogleRequest
@@ -9,11 +10,38 @@ from google.oauth2 import id_token
 from app.core.config import settings
 
 
+class _CertCachingRequest(GoogleRequest):
+    """Google's sign-in certificates, fetched once an hour instead of on every sign-in.
+
+    verify_oauth2_token downloads Google's public certificates each time it is called; during the
+    registration rush that is one extra round trip to Google per sign-in. The certificates change
+    rarely (Google publishes them with a cache lifetime of hours), so one copy per hour is enough.
+    """
+
+    _cache: dict[str, tuple[float, object]] = {}
+    _TTL = 3600
+
+    def __call__(self, url, method="GET", body=None, **kwargs):
+        if method == "GET" and body is None and "certs" in url:
+            hit = self._cache.get(url)
+            if hit and time.monotonic() - hit[0] < self._TTL:
+                return hit[1]
+            response = super().__call__(url, method=method, body=body, **kwargs)
+            if response.status == 200:
+                self._cache[url] = (time.monotonic(), response)
+            return response
+        return super().__call__(url, method=method, body=body, **kwargs)
+
+
+# one shared HTTP session (keep-alive) for the certificate download
+_google_request = _CertCachingRequest()
+
+
 def verify_google_token(token: str) -> dict:
     if not settings.GOOGLE_CLIENT_ID:
         raise HTTPException(500, "GOOGLE_CLIENT_ID is not configured")
     try:
-        claims = id_token.verify_oauth2_token(token, GoogleRequest(), settings.GOOGLE_CLIENT_ID)
+        claims = id_token.verify_oauth2_token(token, _google_request, settings.GOOGLE_CLIENT_ID)
     except Exception as exc:
         raise HTTPException(401, "Invalid Google ID token") from exc
     if not claims.get("sub") or not claims.get("email") or not claims.get("email_verified", False):

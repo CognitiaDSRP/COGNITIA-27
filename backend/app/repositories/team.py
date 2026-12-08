@@ -23,7 +23,7 @@ class TeamRepository:
             code = "".join(choice(alphabet) for _ in range(7))
             if self.db.scalar(select(Team.team_id).where(Team.join_code == code)) is None:
                 team = Team(event_id=team_data.event_id, leader_id=leader_id,
-                            team_name=team_data.name.strip(), join_code=code)
+                            team_name=(team_data.name or "").strip() or None, join_code=code)
                 try:
                     with self.db.begin_nested():
                         self.db.add(team)
