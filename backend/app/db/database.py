@@ -1,16 +1,8 @@
 from sqlalchemy import create_engine
-from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
 
-
-connect_args = {"connect_timeout": 10}
-
-# Supabase transaction pooler (port 6543) does not support prepared statements,
-# so turn them off for psycopg when the URL points at it.
-if make_url(settings.DATABASE_URL).port == 6543:
-    connect_args["prepare_threshold"] = None
 
 engine = create_engine(
     settings.DATABASE_URL,
@@ -19,24 +11,17 @@ engine = create_engine(
     pool_size=5,
     max_overflow=5,
     pool_recycle=300,
-    connect_args=connect_args,
+    # Supabase's transaction pooler does not support prepared statements; harmless in session mode.
+    connect_args={"connect_timeout": 10, "prepare_threshold": None},
 )
 
 
-SessionLocal = sessionmaker(
-    bind=engine,
-    autoflush=False,
-    autocommit=False,
-    expire_on_commit=False
-)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 
 def get_db():
-
     db = SessionLocal()
-
     try:
         yield db
-
     finally:
         db.close()
