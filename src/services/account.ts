@@ -16,14 +16,41 @@
 import { ApiError, catalyst, token, type CCheckout, type CEvent, type CMyRegistration, type COverview, type CTeam, type CUser } from './catalyst'
 import { eventById, type FestEvent } from '../data/events'
 
-/** Schools a participant can pick during onboarding (temporary list: the four CSE schools). */
-export const SCHOOLS = ['School of CSE: AIML', 'School of CSE: AIDE', 'School of CSE: Cybersecurity', 'School of CSE: Full Stack'] as const
+/** Schools a participant can pick during onboarding and in Edit details (LPU's 26 schools, Pratik's list). */
+export const SCHOOLS = [
+  'Lovely School of Architecture & Design',
+  'Mittal School of Business',
+  'School of Agriculture',
+  'School of AI and Emerging Technologies',
+  'School of Allied and Healthcare Sciences',
+  'School of Bio Engineering and Biosciences',
+  'School of Chemical Engineering and Physical Sciences',
+  'School of Civil Engineering',
+  'School of Computer Applications',
+  'School of Computer Science and Engineering',
+  'School of Computing and Artificial Intelligence',
+  'School of Design (Interior & Product Design)',
+  'School of Design (Fashion Design & Technology)',
+  'School of Design (Multimedia)',
+  'School of Education',
+  'School of Education (Physical Education)',
+  'School of Electronics and Electrical Engineering',
+  'School of Hotel Management and Tourism',
+  'School of Law',
+  'School of Liberal and Creative Arts (Film, Theatre and Music)',
+  'School of Liberal and Creative Arts (Fine Arts)',
+  'School of Liberal and Creative Arts (Journalism and Mass Communication)',
+  'School of Liberal and Creative Arts (Social Sciences & Languages)',
+  'School of Mechanical Engineering',
+  'School of Pharmaceutical Sciences',
+  'School of Polytechnic',
+] as const
 /** Year of study choices (the backend accepts 1 to 5). */
 export const YEARS = [1, 2, 3, 4, 5] as const
 export const yearLabel = (y: number) => `${y}${['st', 'nd', 'rd'][y - 1] ?? 'th'} year`
 
-/** "School of CSE: AIML" -> "AIML" */
-export const schoolShort = (s: string) => s.replace(/^School of CSE:\s*/, '')
+/** "School of Computer Science and Engineering" -> "Computer Science and Engineering", for tight spaces */
+export const schoolShort = (s: string) => s.replace(/^(Lovely )?School of /, '')
 
 /**
  * Onboarding is done once the participant has a name, a university ID, a school from the list, a year of study

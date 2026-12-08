@@ -242,7 +242,7 @@ export default function CartPage() {
       ['Name', displayName(user)],
       ['Email', user.email],
       ...(user.university_id ? ([['University ID', user.university_id]] as [string, string][]) : []),
-      ['School', user.school_name ? `CSE · ${schoolShort(user.school_name)}` : '—'],
+      ['School', user.school_name ? schoolShort(user.school_name) : '—'],
       ...(user.year_of_study ? ([['Year', yearLabel(user.year_of_study)]] as [string, string][]) : []),
       ['Phone', user.phone_number ?? '—'],
     ]

@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { ChevronDown, Lock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { accountService, displayName, schoolShort, SCHOOLS, yearLabel, YEARS } from '../../services/account'
+import { accountService, displayName, SCHOOLS, yearLabel, YEARS } from '../../services/account'
 import { ApiError, type CUser } from '../../services/catalyst'
 import { FieldError, Spinner } from './UI'
 
@@ -98,15 +98,7 @@ export function CompleteProfile({ onDone, submitLabel = 'Save and continue' }: {
         <FieldError id="cp-name-err" message={errors.full_name?.message} />
       </div>
 
-      <div>
-        <label htmlFor="cp-uid" className="label">
-          University ID
-        </label>
-        <input id="cp-uid" autoComplete="off" placeholder="e.g. 12312345" className="field uppercase placeholder:normal-case" aria-invalid={!!errors.university_id} aria-describedby="cp-uid-err" {...register('university_id')} />
-        <FieldError id="cp-uid-err" message={errors.university_id?.message} />
-      </div>
-
-      <div>
+      <div className="sm:col-span-2">
         <label htmlFor="cp-school" className="label">
           School
         </label>
@@ -117,13 +109,21 @@ export function CompleteProfile({ onDone, submitLabel = 'Save and continue' }: {
             </option>
             {SCHOOLS.map((s) => (
               <option key={s} value={s} className="bg-ink-900 text-parchment-50">
-                CSE · {schoolShort(s)}
+                {s}
               </option>
             ))}
           </select>
           <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-parchment-400" aria-hidden />
         </div>
         <FieldError id="cp-school-err" message={errors.school?.message} />
+      </div>
+
+      <div>
+        <label htmlFor="cp-uid" className="label">
+          University ID
+        </label>
+        <input id="cp-uid" autoComplete="off" placeholder="e.g. 12312345" className="field uppercase placeholder:normal-case" aria-invalid={!!errors.university_id} aria-describedby="cp-uid-err" {...register('university_id')} />
+        <FieldError id="cp-uid-err" message={errors.university_id?.message} />
       </div>
 
       <div>
@@ -146,7 +146,7 @@ export function CompleteProfile({ onDone, submitLabel = 'Save and continue' }: {
         <FieldError id="cp-year-err" message={errors.year?.message} />
       </div>
 
-      <div>
+      <div className="sm:col-span-2">
         <label htmlFor="cp-phone" className="label">
           Phone number
         </label>

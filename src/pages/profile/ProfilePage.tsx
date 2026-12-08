@@ -117,7 +117,7 @@ function Profile() {
         <path d="M0 230 L110 175 L200 215 L300 160 L390 210 L480 180 L580 230 L690 185 L790 225 L900 180 L1000 220 L1100 190 L1200 215 V300 H0Z" fill="#1c0e0c" />
       </svg>
 
-      <div className="container-x grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-6 pt-[5.25rem] pb-16 md:pt-28 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+      <div className="container-x grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-6 pt-[5.25rem] pb-16 md:pt-28 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:grid-rows-[auto_1fr]">
         {/* who you are */}
         <div className="grid gap-3 lg:col-start-2 lg:row-start-1">
           <PassHeader

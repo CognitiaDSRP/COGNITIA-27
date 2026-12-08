@@ -34,6 +34,8 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
    *  the same upload is reused when a submit is retried */
   const upload = useRef<{ file: File; url: Promise<string> } | null>(null)
   const [upState, setUpState] = useState<'idle' | 'uploading' | 'done' | 'failed'>('idle')
+  /** why the last upload failed, shown under the file so the cause is visible */
+  const [upErr, setUpErr] = useState<string | null>(null)
   const amount = Number(order.amount)
   const upi = `upi://pay?pa=${encodeURIComponent(PAYMENT.upiId)}&pn=${encodeURIComponent(PAYMENT.payee)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(order.order_id.slice(0, 30))}`
 
@@ -53,9 +55,15 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
     const url = uploadProof(f, order.order_id)
     upload.current = { file: f, url }
     setUpState('uploading')
+    setUpErr(null)
     url.then(
       () => upload.current?.file === f && setUpState('done'),
-      () => upload.current?.file === f && setUpState('failed'),
+      (err: unknown) => {
+        console.error('Payment screenshot upload failed', err)
+        if (upload.current?.file !== f) return
+        setUpState('failed')
+        setUpErr(err instanceof Error ? err.message : String(err))
+      },
     )
   }
 
@@ -165,6 +173,7 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
                   {(file.size / 1024).toFixed(0)} KB ·{' '}
                   {upState === 'uploading' ? 'uploading…' : upState === 'done' ? 'uploaded' : upState === 'failed' ? 'upload failed, it will retry when you submit' : 'ready'}
                 </p>
+                {upState === 'failed' && upErr && <p className="mt-0.5 text-xs text-blood-300/90">{upErr}</p>}
               </div>
               <button type="button" className="btn btn-ghost px-3" onClick={() => input.current?.click()} aria-label="Choose a different screenshot">
                 <RefreshCw className="size-4" aria-hidden />
