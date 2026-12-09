@@ -155,8 +155,7 @@ export default function GalleryPage() {
       {/* the heading: scrolls away with the page */}
       <div ref={band} className="relative z-20 pt-16">
         <div className="container-x py-5 sm:py-6">
-          <p className="text-[0.7rem] font-semibold tracking-[0.32em] text-amber-200 uppercase [text-shadow:0_1px_8px_rgba(0,0,0,.95)]">Moments of the realm</p>
-          <h1 className="mt-1.5 font-display text-[clamp(2rem,4.6vw,3.6rem)] leading-none tracking-[0.06em] text-white uppercase [text-shadow:0_2px_18px_rgba(0,0,0,.95)]">Gallery</h1>
+          <h1 className="mt-1.5 page-title text-white [text-shadow:0_2px_18px_rgba(0,0,0,.95)]">Gallery</h1>
         </div>
       </div>
 
@@ -199,7 +198,7 @@ export default function GalleryPage() {
                         )}
                       </motion.button>
                       <motion.div layout="position" className={cn('[text-shadow:0_1px_3px_rgba(0,0,0,.95),0_0_14px_rgba(0,0,0,.8)]', !isOpen && 'mt-3')}>
-                        <p className="text-[0.6rem] font-semibold tracking-[0.26em] text-amber-200 uppercase">{g.chapter}</p>
+                        <p className="text-sm font-medium text-parchment-200">{g.chapter}</p>
                         <h3 className={cn('mt-1 font-display leading-tight tracking-[0.04em] text-white uppercase', isOpen ? 'text-3xl sm:text-4xl' : 'text-base sm:text-lg')}>{g.title}</h3>
                         <p className={cn('mt-1 text-slate-200', isOpen ? 'text-lg text-slate-100' : 'line-clamp-1 text-sm')}>{g.caption}</p>
                         <AnimatePresence>
@@ -304,7 +303,7 @@ function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: 
               </button>
             </div>
             <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
-              <p className="text-[0.7rem] font-semibold tracking-[0.32em] text-gold-300 uppercase">{g.chapter}</p>
+              <p className="text-sm font-medium text-parchment-300">{g.chapter}</p>
               <h2 className="mt-2 font-display text-2xl leading-tight tracking-[0.05em] text-white uppercase sm:text-3xl">{g.title}</h2>
               <p className="mt-2 text-slate-200">{g.caption}</p>
               <p className="mt-4 leading-relaxed text-parchment-300">{g.story}</p>

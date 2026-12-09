@@ -1,0 +1,94 @@
+.morph-card {
+  --card-height: 23.5rem;
+  --card-pad: clamp(1rem, 4cqi, 1.4rem);
+  container-type: inline-size;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(6.5rem, 1fr) auto auto;
+  min-height: var(--card-height);
+  overflow: hidden;
+  border: 1px solid #66343a;
+  border-radius: 16px;
+  background: #231619;
+  box-shadow: 0 8px 28px -16px #000;
+}
+.morph-card:focus-within, .morph-card :focus-visible { outline: 2px solid var(--color-blood-300); outline-offset: 2px; }
+.morph-media { position: relative; min-height: 0; }
+.morph-frame {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--card-height);
+  overflow: hidden;
+  background: var(--color-ink-900);
+  transition: inset .45s ease, height .45s ease, border-radius .45s ease;
+}
+.morph-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.morph-frame::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #100a0b55, transparent 25%, #13090c11 37%, #140a0be8 70%, #13090b 91%);
+  transition: opacity .35s ease;
+}
+.morph-card[data-open=true] .morph-frame {
+  inset: 6px 6px auto;
+  height: calc(100% - 6px);
+  border-radius: 10px 10px 4px 4px;
+}
+.morph-card[data-open=true] .morph-frame::after { opacity: .12; }
+.morph-masthead {
+  position: absolute; inset: 1rem var(--card-pad) auto;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem;
+}
+.morph-crest, .morph-preview {
+  display: inline-flex; align-items: center; gap: .45rem;
+  border: 1px solid #b54953; background: #210c10ee; color: var(--color-parchment-50);
+  backdrop-filter: blur(6px);
+}
+.morph-crest {
+  padding: .18rem .7rem .18rem .28rem; border-radius: 4px 12px 12px 4px;
+  font: 600 .7rem/1.3 var(--font-display); letter-spacing: .1em;
+}
+.morph-crest img { width: 32px; height: 36px; object-fit: contain; }
+.morph-crest svg { width: 15px; height: 15px; color: var(--color-blood-300); }
+.morph-preview { border-radius: 99px; padding: .3rem .7rem; font-size: .82rem; line-height: 1.25; }
+.morph-preview:hover, .morph-preview[aria-expanded=true] { background: var(--color-blood-800); }
+.morph-body { position: relative; padding: .9rem var(--card-pad) .85rem; color: var(--color-parchment-50); }
+.morph-track {
+  font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #ffa3a9;
+}
+.morph-heading { margin-top: .28rem; color: inherit; }
+.morph-heading button {
+  display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; width: 100%;
+  font: 400 clamp(1.12rem, 4.9cqi, 1.55rem)/1.28 var(--font-deco); letter-spacing: .01em; text-align: left; text-wrap: balance; overflow-wrap: anywhere;
+}
+.morph-heading svg { flex: none; align-self: center; opacity: .85; }
+.morph-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .4s ease, opacity .25s ease; }
+.morph-reveal > div { overflow: hidden; }
+.morph-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem; line-height: 1.4; margin-top: .55rem; }
+.morph-venue { display: flex; align-items: center; gap: .35rem; font-size: .82rem; margin-top: .35rem; }
+.morph-card[data-open=true] .morph-reveal { grid-template-rows: 1fr; opacity: 1; }
+.morph-summary, .morph-venue { color: var(--color-parchment-200); }
+.morph-facts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; margin-top: .7rem;
+  border-top: 1px solid #a337445f; padding-top: .55rem; font-size: .86rem;
+}
+.morph-facts > span { display: inline-flex; align-items: center; gap: .3rem; }
+.morph-facts svg { width: 14px; height: 14px; }
+.morph-actions {
+  position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .4rem; padding: .55rem var(--card-pad); background: #200d10; color: var(--color-parchment-100); border-top: 1px solid #94323f88;
+}
+.morph-actions a, .morph-register { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.5rem; font-size: .9rem; font-weight: 600; }
+.morph-actions a { padding-inline: .6rem; border: 1px solid #8e3942; border-radius: 999px; }
+.morph-actions a:hover { background: #48151c; }
+.morph-actions button[aria-pressed] { border-color: #a9434f; color: #ffa3a9; }
+.morph-actions button[aria-pressed=true] { color: #fff6ed; background: var(--color-blood-700); }
+.morph-register { padding: 0 1rem; }
+.morph-register:disabled { background: transparent; color: var(--color-parchment-300); padding: 0; border-color: transparent; box-shadow: none; }
+@media (pointer: coarse) {
+  .morph-preview, .morph-actions a, .morph-register, .morph-actions button[aria-pressed] { min-height: 44px; }
+  .morph-actions button[aria-pressed] { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .morph-frame, .morph-frame::after, .morph-reveal { transition: none; }
+}

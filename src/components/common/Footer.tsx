@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { Instagram, Linkedin, Youtube } from './SocialIcons'
 import { FEST } from '../../config/fest'
+import { FloatingStopwatch } from './FloatingStopwatch'
 import { Logo } from './Logo'
 
 /** A quiet footer: the brand, the same five pages as the nav bar, and how to reach us. */
@@ -20,6 +21,7 @@ export function Footer() {
         <div>
           <Logo size="md" />
           <p className="mt-4 max-w-sm text-sm text-parchment-400">The inter-school techfest of {FEST.institution}, organised by {FEST.organiser}.</p>
+          <FloatingStopwatch />
         </div>
         <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
           {links.map(([label, to]) => (

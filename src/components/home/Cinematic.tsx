@@ -6,7 +6,7 @@ import { FEST } from '../../config/fest'
 import { useAuth } from '../../context/AuthContext'
 import { cn, fmtDate } from '../../utils/format'
 import { IMG } from '../../config/images'
-import { Wordmark } from '../common/Logo'
+import { HeaderLogo } from '../common/Logo'
 import { Embers } from '../common/Ornaments'
 import { CartButton } from '../cart/Cart'
 import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './EmblemIntro'
@@ -578,7 +578,7 @@ export function Cinematic() {
                 <span className="ml-1 text-[0.45em] text-gold-300">%</span>
               </p>
               <div className="relative mt-4 h-[2px] w-[min(64vw,320px)] overflow-hidden rounded-full bg-parchment-500/20" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(loadPct)} aria-label="Loading Cognitia">
-                <div className="h-full rounded-full bg-gradient-to-r from-blood-600 via-gold-400 to-gold-200 transition-[width] duration-300 ease-out" style={{ width: `${loadPct}%` }} />
+                <div className="h-full rounded-full bg-blood-400 transition-[width] duration-300 ease-out" style={{ width: `${loadPct}%` }} />
               </div>
             </motion.div>
           )}
@@ -597,11 +597,11 @@ function Hud() {
   return (
     <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 pt-5 sm:px-10">
       <Link to="/" aria-label="Cognitia home" className="flex items-center gap-3">
-        <Wordmark className="text-xl drop-shadow-[0_2px_12px_rgba(0,0,0,.9)]" />
+        <HeaderLogo />
       </Link>
       <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
         {NAV.map(([l, to]) => (
-          <Link key={to} to={to} className="font-display text-[0.72rem] tracking-[0.3em] text-parchment-100 uppercase transition hover:text-blood-400">
+          <Link key={to} to={to} className="font-body text-[.95rem] font-medium text-parchment-100 transition hover:text-blood-400">
             {l}
           </Link>
         ))}

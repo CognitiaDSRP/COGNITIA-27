@@ -13,7 +13,7 @@ export default function ResultsPage() {
 
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Results' }]} eyebrow="The race for the throne" title="Results & Leaderboard" intro="House standings and event winners. Results are published as each event concludes." />
+      <PageHeader crumbs={[{ label: 'Results' }]} title="Results & Leaderboard" intro="House standings and event winners. Results are published as each event concludes." />
       <div className="container-x py-12">
         {isError ? (
           <ErrorState onRetry={() => refetch()} />
@@ -21,7 +21,7 @@ export default function ResultsPage() {
           <div className="skeleton h-80" />
         ) : (
           <>
-            <SectionHeading eyebrow="House standings" title="Which house will rule?" />
+            <SectionHeading title="House standings" />
             <ol className="mx-auto max-w-3xl space-y-3">
               {houses.map((h, i) => (
                 <li key={h.house.id} className="panel flex items-center gap-4 p-4">

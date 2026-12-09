@@ -100,19 +100,17 @@ export default function EventsPage() {
 
   const chip = (active: boolean) =>
     cn(
-      'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[0.7rem] font-semibold tracking-[0.12em] uppercase transition',
-      active ? 'border-gold-400 bg-gold-400 text-[#2a1606]' : 'border-blood-700/40 text-parchment-300 hover:border-blood-500/50 hover:text-parchment-50',
+      'inline-flex shrink-0 items-center gap-1.5 min-h-9 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+      active ? 'border-blood-400/70 bg-blood-800 text-parchment-50' : 'border-blood-700/40 text-parchment-300 hover:border-blood-500/50 hover:text-parchment-50',
     )
 
   return (
     <>
-      <PhoneHero eyebrow="Build · Break · Reimagine" title="Events" />
+      <PhoneHero title="Events" />
       <header className="relative hidden pt-28 pb-6 sm:pt-32 md:block">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_60%_90%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
         <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
-            <p className="mb-2 text-[0.7rem] font-semibold tracking-[0.32em] text-gold-400 uppercase">Build · Break · Reimagine</p>
-            <h1 className="font-display text-[clamp(2.2rem,5vw,4rem)] leading-none tracking-[0.06em] text-parchment-50 uppercase">Events</h1>
+            <h1 className="page-title">Events</h1>
           </div>
           {data && data.length > 0 && (
             <dl className="flex gap-7 sm:gap-10">
@@ -124,7 +122,7 @@ export default function EventsPage() {
                 ] as const
               ).map(([n, l]) => (
                 <div key={l} className="flex flex-col-reverse">
-                  <dt className="text-[0.6rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">{l}</dt>
+                  <dt className="text-sm text-parchment-300">{l}</dt>
                   <dd className="font-display text-3xl text-parchment-50 sm:text-4xl">{n}</dd>
                 </div>
               ))}
@@ -144,7 +142,7 @@ export default function EventsPage() {
               value={q}
               onChange={(e) => set('q', e.target.value)}
               placeholder="Search events or venues"
-              className="h-11 w-full rounded-full border border-blood-700/40 bg-ink-900/80 pr-4 pl-10 text-sm text-parchment-50 placeholder:text-parchment-500 focus:border-gold-400/60 focus:outline-none"
+              className="h-11 w-full rounded-md border border-blood-700/40 bg-ink-900/80 pr-4 pl-10 text-sm text-parchment-50 placeholder:text-parchment-500 focus:border-gold-400/60 focus:outline-none"
             />
           </label>
           {/* phones: the fests as a row of chips under the search, like the reference */}
@@ -163,7 +161,7 @@ export default function EventsPage() {
           <div className={cn('mt-4 space-y-6 rounded-2xl border border-blood-700/35 bg-ink-900/50 p-5', showFilters ? 'block' : 'hidden lg:block')}>
             {categories.length > 1 && (
               <fieldset>
-                <legend className="mb-2.5 text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">Fest</legend>
+                <legend className="mb-2.5 text-sm font-semibold text-parchment-200">Fest</legend>
                 <div className="flex flex-col gap-1">
                   {[['all', 'All events'] as [string, string], ...categories.map((c) => [c, categoryMeta(c).label] as [string, string])].map(([v, l]) => {
                     const Icon = v === 'all' ? null : categoryMeta(v).icon
@@ -174,11 +172,11 @@ export default function EventsPage() {
                         type="button"
                         onClick={() => set('category', v)}
                         aria-pressed={cat === v}
-                        className={cn('flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition', cat === v ? 'bg-gold-400 font-semibold text-[#2a1606]' : 'text-parchment-200 hover:bg-blood-900/50')}
+                        className={cn('flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition', cat === v ? 'bg-blood-800 font-semibold text-parchment-50' : 'text-parchment-200 hover:bg-blood-900/50')}
                       >
                         {Icon ? <Icon className="size-4" aria-hidden /> : <span className="size-4" />}
                         <span className="flex-1">{l}</span>
-                        <span className={cn('text-xs tabular-nums', cat === v ? 'text-[#2a1606]/70' : 'text-parchment-500')}>{n}</span>
+                        <span className={cn('text-xs tabular-nums', cat === v ? 'text-parchment-200' : 'text-parchment-500')}>{n}</span>
                       </button>
                     )
                   })}
@@ -187,7 +185,7 @@ export default function EventsPage() {
             )}
             {tracks.length > 1 && (
               <fieldset>
-                <legend className="mb-2.5 text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">Track</legend>
+                <legend className="mb-2.5 text-sm font-semibold text-parchment-200">Track</legend>
                 <div className="flex flex-wrap gap-2">
                   {[['all', 'All'] as [string, string], ...tracks.map((t) => [t, t] as [string, string])].map(([v, l]) => {
                     const Icon = v === 'all' ? null : trackIcon(v)
@@ -204,7 +202,7 @@ export default function EventsPage() {
             )}
             {days.length > 1 && (
               <fieldset>
-                <legend className="mb-2.5 text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">Day</legend>
+                <legend className="mb-2.5 text-sm font-semibold text-parchment-200">Day</legend>
                 <div className="flex flex-wrap gap-2">
                   {[['all', 'All'] as [string, string], ...days.map((d) => [d, d === 'tba' ? 'TBA' : fmtDate(`${d}T12:00:00+05:30`, { day: 'numeric', month: 'short' })] as [string, string])].map(([v, l]) => (
                     <button key={v} type="button" onClick={() => set('day', v)} aria-pressed={day === v} className={chip(day === v)}>
@@ -224,7 +222,7 @@ export default function EventsPage() {
               .filter(([, k, value]) => splits[k] || value !== 'all')
               .map(([label, k, value, opts]) => (
               <fieldset key={k}>
-                <legend className="mb-2.5 text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">{label}</legend>
+                <legend className="mb-2.5 text-sm font-semibold text-parchment-200">{label}</legend>
                 <div className="flex flex-wrap gap-2">
                   {opts.map(([v, l]) => (
                     <button key={v} type="button" onClick={() => set(k, v)} aria-pressed={value === v} className={chip(value === v)}>
@@ -255,7 +253,7 @@ export default function EventsPage() {
         {isError ? (
           <ErrorState onRetry={() => refetch()} />
         ) : isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2">
             {Array.from({ length: 8 }, (_, i) => (
               <EventCardSkeleton key={i} />
             ))}
@@ -275,7 +273,7 @@ export default function EventsPage() {
           />
         ) : (
           // a fixed grid: every card keeps the same width, even when a day or filter shows only one
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2">
             {filtered.map((e, i) => (
               <motion.div
                 key={e.event_id}

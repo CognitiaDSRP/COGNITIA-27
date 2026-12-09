@@ -1,4 +1,9 @@
+import { IMG } from '../../config/images'
 import { cn } from '../../utils/format'
+
+export function HeaderLogo() {
+  return <img src={IMG.brand.emblem} alt="Cognitia" width={1300} height={578} className="block h-12 w-auto object-contain md:h-14" />
+}
 
 /** The "O" of the wordmark: a thin ring pierced by a four-point star. */
 export function StarO({ className }: { className?: string }) {
@@ -26,7 +31,7 @@ export function DaggerStar({ className }: { className?: string }) {
 /** The COGNITIA wordmark, typeset in code so it stays sharp at every size. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span role="img" aria-label="Cognitia" className={cn('inline-flex items-center font-display leading-none font-normal tracking-[0.06em] text-parchment-50 uppercase', className)}>
+    <span role="img" aria-label="Cognitia" className={cn('inline-flex items-center font-deco leading-none font-normal tracking-[0.025em] text-parchment-50 uppercase', className)}>
       <span aria-hidden>C</span>
       <StarO className="mx-[0.02em] h-[0.8em] w-[0.8em] drop-shadow-[0_0_12px_rgba(220,65,72,.35)]" />
       <span aria-hidden>gnitia</span>
@@ -34,7 +39,7 @@ export function Wordmark({ className }: { className?: string }) {
   )
 }
 
-/** Navbar / footer logo: star-dagger + wordmark. */
+/** Compact wordmark for the footer and sign-in form. */
 export function Logo({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string }) {
   const text = { sm: 'text-xl', md: 'text-2xl', lg: 'text-4xl', xl: 'text-[clamp(3rem,9vw,7.5rem)]' }[size]
   return (

@@ -43,14 +43,13 @@ export function PageHeader({ eyebrow, title, intro, children }: { eyebrow?: stri
     <>
     <PhoneHero eyebrow={eyebrow} title={title} intro={intro}>{children}</PhoneHero>
     <header className="relative isolate hidden pt-28 pb-8 sm:pt-32 sm:pb-10 md:block">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[120%] bg-[radial-gradient(ellipse_60%_80%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
       <div className="container-x">
         {eyebrow && (
-          <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-3 text-[0.7rem] font-semibold tracking-[0.32em] text-gold-400 uppercase">
+          <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-3 text-sm font-semibold text-parchment-300">
             {eyebrow}
           </motion.p>
         )}
-        <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }} className="font-display text-[clamp(2.2rem,5vw,4rem)] leading-[1.05] font-normal tracking-[0.06em] text-parchment-50 uppercase">
+        <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }} className="page-title">
           {title}
         </motion.h1>
         <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.8, delay: 0.2 }} className="mt-4 block h-px w-24 origin-left bg-gradient-to-r from-gold-400 to-transparent" aria-hidden />
@@ -121,7 +120,7 @@ export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIc
   )
 }
 
-export function ErrorState({ title = 'The ravens could not reach us', body = 'Something went wrong while loading this. Check your connection and try again.', onRetry }: { title?: string; body?: string; onRetry?: () => void }) {
+export function ErrorState({ title = 'Unable to load this section', body = 'Something went wrong while loading this. Check your connection and try again.', onRetry }: { title?: string; body?: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="panel mx-auto max-w-lg border-blood-500/50 px-6 py-10 text-center">
       <h3 className="text-lg font-normal tracking-[0.05em] text-blood-300 uppercase">{title}</h3>

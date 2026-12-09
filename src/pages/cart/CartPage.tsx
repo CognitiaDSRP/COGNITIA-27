@@ -131,7 +131,7 @@ export default function CartPage() {
   const header = (
     <header className="mb-8">
       <p className="font-display text-[0.7rem] tracking-[0.35em] text-gold-400 uppercase max-md:hidden">Registration</p>
-      <h1 className="mt-2 max-md:hidden font-display text-[clamp(2rem,5vw,3.4rem)] leading-none tracking-[0.04em] text-parchment-50 uppercase">
+      <h1 className="mt-2 max-md:hidden page-title">
         {step === 'done' ? 'All set' : step === 'pay' ? 'One payment' : 'Your cart'}
       </h1>
       <ol className="mt-6 flex max-w-md max-md:mx-auto max-md:mt-0 items-center gap-2" aria-label="Checkout steps">

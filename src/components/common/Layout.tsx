@@ -1,4 +1,3 @@
-import { FloatingStopwatch } from './FloatingStopwatch'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { WifiOff } from 'lucide-react'
@@ -172,7 +171,6 @@ export function Layout() {
         <Suspense fallback={<PageFallback />}>{shown.el}</Suspense>
       </main>
       {!home && <Footer />}
-      {!home && <FloatingStopwatch />}
       <MobileTabBar path={shown.key} />
       <CartDrawer />
       <Doors phase={phase} onClosed={onClosed} onOpened={onOpened} />

@@ -213,7 +213,7 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
   return (
     <div>
       <header className="text-center lg:pr-8">
-        <h1 className="font-display text-[1.2rem] tracking-[0.12em] text-parchment-50 uppercase sm:text-[1.9rem] sm:tracking-[0.14em]">Your Cognitia journey</h1>
+        <h1 className="page-title text-xl sm:text-3xl">Your Cognitia journey</h1>
         <p className="mt-2 flex items-center justify-center gap-3 font-display text-[0.62rem] tracking-[0.4em] text-gold-300 uppercase">
           <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold-400/70" aria-hidden />
           The road ahead
