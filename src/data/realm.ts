@@ -1,0 +1,68 @@
+import type { House } from '../types'
+
+export const HOUSES: House[] = [
+  {
+    id: 'lionheart',
+    name: 'Lionheart',
+    domain: 'Learning & Leadership',
+    motto: 'Courage Compiles',
+    colors: ['#b8862b', '#5a1010'],
+    emblem: 'lion',
+    description: 'Bold builders who ship first and fear no deadline. Home of the hackathon champions.',
+  },
+  {
+    id: 'winterfell',
+    name: 'Winterfell',
+    domain: 'Technology & Innovation',
+    motto: 'The Code Remembers',
+    colors: ['#9fb4c7', '#1d2a36'],
+    emblem: 'wolf',
+    description: 'Patient, precise and cold under pressure. Masters of algorithms and long nights.',
+  },
+  {
+    id: 'dragonfire',
+    name: 'Dragonfire',
+    domain: 'Creativity & Arts',
+    motto: 'Forged in Flame',
+    colors: ['#d1401f', '#1a0707'],
+    emblem: 'dragon',
+    description: 'Hardware tamers and robot-wranglers. If it sparks, smokes or flies, it came from here.',
+  },
+  {
+    id: 'greydepth',
+    name: 'Greydepth',
+    domain: 'Research & Strategy',
+    motto: 'From the Deep, Data',
+    colors: ['#6f7f86', '#141a1d'],
+    emblem: 'kraken',
+    description: 'Seekers of patterns in the dark waters of data. AI, ML and analytics run deep here.',
+  },
+  {
+    id: 'baratheon',
+    name: 'Baratheon',
+    domain: 'Athletics & Wellness',
+    motto: 'Ours is the Build',
+    colors: ['#e2b93b', '#231b07'],
+    emblem: 'stag',
+    description: 'Loud, proud and unstoppable in a debate. Product thinkers and pitch warriors.',
+  },
+  {
+    id: 'rosevale',
+    name: 'Rosevale',
+    domain: 'Culture & Community',
+    motto: 'Growing Brilliance',
+    colors: ['#6fa35a', '#13230e'],
+    emblem: 'rose',
+    description: 'Designers and storytellers who make technology beautiful and human.',
+  },
+  {
+    id: 'riverrun',
+    name: 'Riverrun',
+    domain: 'Events & Engagement',
+    motto: 'Stream, Scale, Endure',
+    colors: ['#4c7fb8', '#0d1a2b'],
+    emblem: 'trout',
+    description: 'Networkers, cloud-crafters and keepers of flowing systems that never go down.',
+  },
+]
+

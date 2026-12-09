@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080909" />
+    <title>Cognitia 2027 · Enter the Realm of Innovation</title>
+    <meta name="description" content="Cognitia is the inter-school techfest of Lovely Professional University, organised by DSRP. Hackathons, robowars, AI challenges and more across seven houses." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cognitia" />
+    <meta property="og:title" content="Cognitia 2027 · Enter the Realm of Innovation" />
+    <meta property="og:description" content="The inter-school techfest of LPU, organised by DSRP." />
+    <meta property="og:image" content="/images/brand/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // low-end phones and laptops get the light version of the effects (see .lite in index.css)
+      ;(function () {
+        var n = navigator, c = n.connection || {}
+        if (c.saveData || ((n.deviceMemory || 8) <= 4 && (n.hardwareConcurrency || 8) <= 4)) document.documentElement.classList.add('lite')
+      })()
+    </script>
+    <!-- the loading screen waits for the emblem: start fetching it with the page -->
+    <link rel="preload" as="image" href="/images/brand/cognitia-emblem.webp" fetchpriority="high" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@400;500;600;800;900&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="grain">
+    <noscript>Cognitia needs JavaScript to run. Please enable it to enter the realm.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
