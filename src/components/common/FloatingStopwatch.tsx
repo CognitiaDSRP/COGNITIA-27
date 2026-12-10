@@ -18,13 +18,12 @@ const parts = (ms: number) => {
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /**
- * A detailed antique stopwatch that floats in the bottom-right corner of every page (except the landing film).
+ * A detailed antique stopwatch in the desktop corner and the mobile footer.
  * Its sweep hand and minute counter tick down to the fest; a gear turns behind a little window.
  * Tap it to open a card with everything time-related: the countdown, when registrations close,
  * the dates and venue, and during the fest what is live now and what is up next.
  *
- * The hands are moved by one requestAnimationFrame loop writing three transforms (paused when the
- * tab is hidden); the float is a CSS animation.
+ * The hands are moved by one requestAnimationFrame loop writing three transforms (paused when the tab is hidden).
  */
 export function FloatingStopwatch() {
   const [open, setOpen] = useState(false)
@@ -68,22 +67,19 @@ export function FloatingStopwatch() {
   const c = parts(before ? START - now : during ? END - now : 0)
 
   return (
-    <div className="ph-lift fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+    <div className="relative z-40 mt-4 w-fit md:fixed md:right-5 md:bottom-5 md:mt-0">
       <AnimatePresence>{open && <Card now={now} onClose={() => setOpen(false)} />}</AnimatePresence>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={before ? `Cognitia starts in ${c.d} days ${c.h} hours. Open the countdown.` : 'Open the fest clock'}
-        className="group flex flex-row-reverse items-end gap-2 focus-visible:outline-none"
+        className="group flex items-center gap-2 rounded-md text-left md:flex-row-reverse"
       >
-        <span className="relative block w-[60px] sm:w-[78px]">
-          <span className="stopwatch-float block">
-            <Watch sec={sec} min={min} gear={gear} />
-          </span>
-          <span className="stopwatch-shadow absolute -bottom-2 left-1/2 h-2 w-3/4 rounded-[50%] bg-black/60 blur-[3px]" aria-hidden />
+        <span className="block w-9 md:w-12">
+          <Watch sec={sec} min={min} gear={gear} />
         </span>
-        <span className="mb-2 hidden rounded-full border border-gold-400/30 bg-ink-950/92 px-3 py-1.5 text-left transition group-hover:border-gold-300 sm:block">
+        <span className="rounded-md border border-parchment-400/25 bg-ink-950 px-3 py-1 text-left group-hover:border-parchment-300">
           <span className="block text-[0.55rem] font-bold tracking-[0.24em] text-gold-400 uppercase">{before ? 'Cognitia in' : during ? 'Live · ends in' : 'Cognitia'}</span>
           <span className="block font-display text-sm text-parchment-50 tabular-nums">{before || during ? `${c.d}d ${pad(c.h)}h ${pad(c.m)}m ${pad(c.s)}s` : 'See you next year'}</span>
         </span>
@@ -236,7 +232,7 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.97 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute right-0 bottom-full mb-3 w-[min(92vw,360px)] origin-bottom-right overflow-hidden rounded-2xl border border-gold-400/25 bg-ink-950/97 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
+      className="absolute left-0 bottom-full mb-3 max-h-[70dvh] w-[min(calc(100vw-2rem),360px)] overflow-y-auto md:right-0 md:left-auto origin-bottom-right overflow-x-hidden rounded-2xl border border-gold-400/25 bg-ink-950/97 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
     >
       <div className="relative px-5 pt-5 pb-4">
         <button onClick={onClose} className="absolute top-3 right-3 grid size-8 place-items-center rounded-full text-parchment-400 hover:bg-white/5 hover:text-parchment-50" aria-label="Close">

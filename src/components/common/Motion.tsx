@@ -2,10 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { cn } from '../../utils/format'
 
-/* Site-wide motion pieces, in the spirit of the big techfest sites: a cursor glow that
-   follows the pointer, a scroll progress line, magnetic buttons, tilt-on-hover cards,
-   scrambled-in headings, count-up numbers and an endless ticker. All respect reduced motion. */
-
 const finePointer = () => typeof window !== 'undefined' && window.matchMedia('(pointer: fine)').matches
 
 /** A soft crimson light that trails the mouse, plus a small ring that grows over links/buttons. */
@@ -22,8 +18,8 @@ export function CursorGlow() {
 
   useEffect(() => {
     if (reduce || !finePointer()) return
-    setOn(true)
     const move = (e: PointerEvent) => {
+      setOn(true)
       x.set(e.clientX)
       y.set(e.clientY)
       const t = e.target as Element | null
@@ -33,7 +29,7 @@ export function CursorGlow() {
     return () => window.removeEventListener('pointermove', move)
   }, [reduce, x, y])
 
-  if (!on) return null
+  if (!on || reduce) return null
   return (
     <>
       <motion.div
@@ -56,7 +52,7 @@ export function CursorGlow() {
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
   const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 })
-  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-blood-700 via-blood-500 to-parchment-50" style={{ scaleX }} />
+  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-blood-500" style={{ scaleX }} />
 }
 
 /** A number that counts up from zero when it scrolls into view. */

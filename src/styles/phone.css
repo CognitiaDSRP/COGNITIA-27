@@ -7,24 +7,16 @@
 
 @layer components {
   .ph-title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(2rem, 9vw, 2.5rem);
-    line-height: 1.05;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-parchment-50);
+    font-size: clamp(1.65rem, 6.8vw, 2.3rem);
   }
-  .ph-title.is-long { font-size: clamp(1.6rem, 7.4vw, 2.1rem); }
-  .ph-title.is-longer { font-size: clamp(1.4rem, 6.4vw, 1.9rem); }
+  .ph-title.is-long { font-size: clamp(1.4rem, 5.8vw, 2rem); }
+  .ph-title.is-longer { font-size: clamp(1.3rem, 5.4vw, 1.85rem); }
 
   .ph-eyebrow {
     margin-bottom: 0.5rem;
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.32em;
-    text-transform: uppercase;
-    color: var(--color-gold-400);
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--color-parchment-300);
   }
 
   /* a short gold hairline under titles */
@@ -37,15 +29,6 @@
   }
 
   .ph-hero { position: relative; isolation: isolate; padding-top: 5.25rem; }
-  .ph-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 -20% 0;
-    z-index: -1;
-    pointer-events: none;
-    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(224 178 92 / 0.07), transparent 70%);
-  }
-
   /* event card on phones: the site's card look */
   .ph-plaque {
     position: relative;
@@ -160,15 +143,6 @@
     background: rgb(11 6 6 / 0.92);
     backdrop-filter: blur(6px);
   }
-
-  /* Phones keep the gold solid button (Pratik, Dec 8: no red buttons on the phone layout),
-     so every solid button here matches the phone event card's gold Register. */
-  .btn-primary, .btn-gold, .btn-ornate.is-solid {
-    background: var(--color-gold-400);
-    color: #2a1606;
-    box-shadow: none;
-  }
-  .btn-primary:not(:disabled):hover, .btn-gold:not(:disabled):hover, .btn-ornate.is-solid:hover { background: var(--color-gold-300); }
 
   /* room for the tab bar under the footer and the floating bits */
   .has-tabbar footer { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }

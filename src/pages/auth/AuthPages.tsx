@@ -53,8 +53,8 @@ function AuthShell({ title, subtitle, children, footer, step }: { title: string;
             <Logo size="sm" />
           </div>
           {step && <SignupSteps step={step} />}
-          <h1 className="text-3xl font-normal tracking-[0.06em] uppercase max-md:hidden">{title}</h1>
-          <h1 className="ph-title text-center md:hidden">{title}</h1>
+          <h1 className="page-title text-3xl max-md:hidden">{title}</h1>
+          <h1 className="page-title ph-title text-center md:hidden">{title}</h1>
           <SealRule className="mt-3 md:hidden" />
           {subtitle && <p className="mt-2 text-parchment-300 max-md:text-center">{subtitle}</p>}
           <div className="mt-8">{children}</div>

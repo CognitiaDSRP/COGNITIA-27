@@ -24,7 +24,7 @@ export default function AnnouncementsPage() {
 
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Announcements' }]} eyebrow="Ravens from the Citadel" title="Announcements" intro="Deadlines, venue changes and urgent updates. Check back often." />
+      <PageHeader crumbs={[{ label: 'Announcements' }]} title="Announcements" intro="Registration deadlines, venue changes and festival updates." />
       <div className="container-x max-w-4xl py-10">
         <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
           {(['all', 'urgent', 'deadline', 'venue', 'info'] as const).map((k) => (
@@ -38,7 +38,7 @@ export default function AnnouncementsPage() {
         ) : isLoading ? (
           <div className="space-y-4">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-32" />)}</div>
         ) : list.length === 0 ? (
-          <EmptyState icon={BellOff} title="No announcements" body="Nothing here yet. Ravens will arrive as the fest approaches." />
+          <EmptyState icon={BellOff} title="No announcements" body="Updates will appear here as the organising team publishes them." />
         ) : (
           <ul className="space-y-4">
             {list.map((a) => {

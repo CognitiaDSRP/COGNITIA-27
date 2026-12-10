@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Game of Thrones";
+  src: url("/font/Game%20of%20Thrones.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  /* The font's # glyph is a wordmark. Use the fallback for symbols and digits. */
+  unicode-range: U+0020, U+0041-005A, U+0061-007A, U+00A0;
+}
+
 @theme {
-  --font-display: "Cinzel", "Trajan Pro", Georgia, serif;
-  --font-deco: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-deco: "Game of Thrones", "Cinzel", Georgia, serif;
+  --font-display: "Cinzel", Georgia, serif;
   --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
 
@@ -35,7 +45,7 @@
   --color-parchment-200: #e6d8bd;
   --color-parchment-300: #d9c9a8;
   --color-parchment-400: #b5a48a;
-  --color-parchment-500: #7d705e;
+  --color-parchment-500: #a19380;
 
   /* legacy teal names now map to smoky reds so older styles follow the poster look */
   --color-teal-900: #1a0507;
@@ -67,12 +77,8 @@
   body {
     @apply bg-ink-950 font-body text-parchment-100 antialiased;
     font-size: 1.0625rem;
-    background-image:
-      radial-gradient(ellipse 60% 50% at 20% 25%, rgb(120 40 20 / 0.3), transparent 70%),
-      radial-gradient(ellipse 55% 45% at 85% 95%, rgb(110 10 20 / 0.32), transparent 70%),
-      radial-gradient(ellipse 80% 40% at 50% -10%, rgb(150 30 25 / 0.22), transparent 70%),
-      linear-gradient(180deg, #140908, #0b0606);
-    background-attachment: fixed;
+    line-height: 1.5;
+    background-color: #120e0f;
   }
   h1, h2, h3, h4 {
     @apply font-display tracking-wide text-parchment-50;
@@ -97,9 +103,20 @@
 }
 
 @layer components {
+  .page-title {
+    font-family: var(--font-deco);
+    font-size: clamp(1.75rem, 1.1rem + 2.7vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1.22;
+    letter-spacing: .015em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
   /* Dark stone panel with a thin gold edge */
   .panel {
-    @apply rounded-xl border border-blood-700/45 bg-ink-900/90 backdrop-blur-sm;
+    @apply rounded-xl border border-parchment-400/20 bg-[#1c1617];
   }
   /* one eyebrow style everywhere: the page header's small gold capitals */
   .eyebrow {
@@ -109,14 +126,24 @@
   /* Buttons follow the event cards: rounded pills in small spaced capitals.
      Solid = the card's red Register button; ghost = the card's outlined rulebook button. */
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 font-display text-[0.7rem] font-bold tracking-[0.18em] uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 font-body text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary,
   .btn-gold {
-    @apply border border-transparent bg-gradient-to-b from-blood-500 to-blood-700 text-parchment-50 shadow-[0_6px_18px_-8px_rgb(214_18_31/.8)];
+    @apply border border-transparent bg-blood-600 text-parchment-50;
+  }
+  .btn-crimson {
+    border: 1px solid var(--color-blood-400);
+    border-radius: 999px;
+    background: var(--color-blood-600);
+    color: #fff6ed;
+    box-shadow: inset 0 1px 0 #ffffff26;
+  }
+  .btn-crimson:where(:hover, :focus-visible):not(:disabled) {
+    background: var(--color-blood-500);
   }
   .btn-primary:not(:disabled):hover,
-  .btn-gold:not(:disabled):hover { @apply from-blood-400 to-blood-600; }
+  .btn-gold:not(:disabled):hover { @apply bg-blood-500; }
   .btn-ghost {
     @apply border border-blood-500/45 bg-transparent text-parchment-100 hover:border-blood-300 hover:bg-blood-900/50 hover:text-parchment-50;
   }
@@ -125,7 +152,7 @@
     @apply w-full rounded-lg border border-blood-700/50 bg-ink-950/70 px-3.5 py-2.5 text-parchment-50 placeholder:text-parchment-500 transition focus:border-blood-400/80 focus:outline-none focus:ring-2 focus:ring-blood-500/25 aria-[invalid=true]:border-blood-400 aria-[invalid=true]:ring-blood-400/30;
   }
   .label {
-    @apply mb-1.5 block text-[0.68rem] font-semibold tracking-[0.16em] text-parchment-300 uppercase;
+    @apply mb-2 block text-sm font-semibold text-parchment-200;
   }
 
   .chip {
@@ -175,11 +202,9 @@
     gap: 0.5rem;
     padding: 0.6rem 1.6rem;
     border-radius: 999px;
-    font-family: var(--font-display);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: .95rem;
+    font-weight: 600;
     color: var(--color-parchment-100);
     border: 1px solid rgb(214 18 31 / 0.45);
     background: transparent;
@@ -189,10 +214,9 @@
   .btn-ornate.is-solid {
     color: var(--color-parchment-50);
     border-color: transparent;
-    background: linear-gradient(180deg, var(--color-blood-500), var(--color-blood-700));
-    box-shadow: 0 6px 18px -8px rgb(214 18 31 / 0.8);
+    background: var(--color-blood-600);
   }
-  .btn-ornate.is-solid:hover { background: linear-gradient(180deg, var(--color-blood-400), var(--color-blood-600)); }
+  .btn-ornate.is-solid:hover { background: var(--color-blood-500); }
   .btn-ornate:disabled { opacity: 0.5; cursor: not-allowed; }
 
   /* Ornate card frame: double gold rule */
@@ -258,55 +282,8 @@
   will-change: transform;
 }
 
-/* Moving light along a border: used on highlighted cards */
-@keyframes border-spin { to { --spin: 360deg; } }
-@property --spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.glow-border {
-  position: relative;
-  isolation: isolate;
-}
-.glow-border::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  padding: 1px;
-  background: conic-gradient(from var(--spin), transparent 0 70%, var(--color-blood-500) 82%, var(--color-parchment-50) 86%, var(--color-blood-500) 90%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.4s;
-}
-/* spin only while it shows: an animated custom property repaints every frame */
-.glow-border:hover::before, .glow-border.is-on::before { opacity: 1; animation: border-spin 6s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .glow-border::before { animation: none; } }
-
-/* Panels across the site take the event card's look: rounded, crimson hairline, wine-to-black fill.
-   (Targets the bordered card classes the pages already use.) */
-[class~="border"][class~="bg-ink-900/70"],
-[class~="border"][class~="bg-ink-900/60"],
-[class~="border"][class~="bg-ink-900/90"],
-[class~="border"][class~="bg-ink-950/60"],
-[class~="border"][class~="bg-ink-950/70"],
-.frame,
-.panel {
-  border-radius: 0.75rem;
-  background-image: linear-gradient(180deg, rgb(43 3 7 / 0.45), rgb(20 10 9 / 0.2) 55%, transparent);
-  box-shadow: inset 0 1px 0 rgb(255 107 118 / 0.08), 0 20px 50px -25px rgb(0 0 0 / 0.9);
-}
-
-/* floating stopwatch: a slow bob and sway, its shadow breathing under it */
-@keyframes stopwatch-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
-@keyframes stopwatch-shadow { 0%, 100% { transform: translateX(-50%) scale(1); opacity: .6; } 50% { transform: translateX(-50%) scale(.78); opacity: .35; } }
-.stopwatch-float { animation: stopwatch-float 4.2s ease-in-out infinite; }
-.stopwatch-shadow { animation: stopwatch-shadow 4.2s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .stopwatch-float, .stopwatch-shadow { animation: none; } }
-
-/* sponsors: plates drift gently, each on its own beat */
-@keyframes sponsor-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.sponsor-float { animation: sponsor-float 5s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .sponsor-float { animation: none; } }
+/* Keep the team-management highlight visible for keyboard and pointer navigation. */
+.glow-border.is-on, .glow-border:hover { border-color: var(--color-blood-300); }
 
 /* Low-end devices (set in index.html: 4 GB of memory or less with 4 cores or fewer, or Data Saver):
    the same look with the costliest effects switched off, so scrolling and the film stay smooth. */

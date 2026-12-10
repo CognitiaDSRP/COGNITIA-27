@@ -42,7 +42,7 @@ export default function StayPage() {
 
   return (
     <>
-      <PageHeader eyebrow="For those who travel far" title="Stay & Services" intro="Beds, meals and the rest of what you need to last three days in the realm." crumbs={[{ label: 'Stay & services' }]} />
+      <PageHeader title="Stay & Services" intro="Hostel accommodation and meal passes for festival participants." crumbs={[{ label: 'Stay & services' }]} />
       <div className="container-x py-12">
         {all.isError ? (
           <ErrorState onRetry={() => all.refetch()} />

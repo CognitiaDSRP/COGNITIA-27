@@ -106,7 +106,7 @@ function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefOb
         <span className="inline-flex items-center gap-1.5 rounded-full border border-blood-500/40 bg-ink-950/85 px-3 py-1 text-[0.62rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase">
           <meta.icon className="size-3" aria-hidden /> {meta.label}
         </span>
-        <h2 className="mt-3 font-display text-[clamp(1.7rem,4vw,2.6rem)] leading-tight tracking-[0.04em] text-parchment-50 uppercase">{e.name}</h2>
+        <h2 className="page-title mt-3 text-[clamp(1.4rem,3.8vw,2.2rem)]">{e.name}</h2>
         {e.short_description && <p className="mt-1 text-parchment-300 italic">{e.short_description}</p>}
 
         <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">

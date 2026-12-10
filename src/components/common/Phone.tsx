@@ -25,7 +25,7 @@ export function PhoneHero({ eyebrow, title, intro, children }: { eyebrow?: strin
     <header className="ph-hero pb-6 md:hidden">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="px-5 text-center">
         {eyebrow && <p className="ph-eyebrow">{eyebrow}</p>}
-        <h1 className={cn('ph-title', typeof title === 'string' && title.length > 10 && 'is-long', typeof title === 'string' && title.length > 16 && 'is-longer')}>{title}</h1>
+        <h1 className={cn('page-title ph-title', typeof title === 'string' && title.length > 10 && 'is-long', typeof title === 'string' && title.length > 16 && 'is-longer')}>{title}</h1>
         <SealRule className="mt-4" />
         {intro && <p className="mx-auto mt-4 max-w-md text-[0.95rem] leading-relaxed text-parchment-300">{intro}</p>}
         {children && <div className="mt-5">{children}</div>}

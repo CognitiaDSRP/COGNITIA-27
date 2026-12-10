@@ -5,7 +5,7 @@ import { Menu, UserRound, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { displayName, isAdmin } from '../../services/account'
 import { cn } from '../../utils/format'
-import { Logo } from './Logo'
+import { HeaderLogo } from './Logo'
 import { CartButton } from '../cart/Cart'
 
 /** The only pages in the bar, in this order. The logo (top left) is the way back to the landing page. */
@@ -103,13 +103,13 @@ export function Navbar() {
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
         <Link to="/" aria-label="Cognitia: back to the opening" className="flex justify-center">
-          <Logo size="sm" />
+          <HeaderLogo />
         </Link>
         <CartButton className="justify-self-end" />
       </nav>
       <nav className="mx-auto hidden h-16 w-full max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-8 md:grid" aria-label="Main">
         <Link to="/" aria-label="Cognitia: back to the opening" className="flex shrink-0 items-center justify-self-start">
-          <Logo size="sm" />
+          <HeaderLogo />
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -118,7 +118,7 @@ export function Navbar() {
               <NavLink
                 to={l.to}
                 className={({ isActive }) =>
-                  cn('relative block px-4 py-2 text-[0.74rem] font-semibold tracking-[0.2em] uppercase transition-colors', isActive ? 'text-gold-300' : 'text-parchment-300 hover:text-parchment-50')
+                  cn('relative block px-4 py-2 text-[0.95rem] font-medium transition-colors', isActive ? 'text-gold-300' : 'text-parchment-300 hover:text-parchment-50')
                 }
               >
                 {({ isActive }) => (

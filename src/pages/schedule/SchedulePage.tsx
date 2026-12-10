@@ -75,13 +75,12 @@ export default function SchedulePage() {
   return (
     <>
       {/* ── header: the same scale as the Events page ─────────────────── */}
-      <PhoneHero eyebrow="Three days in the realm · IST" title="Schedule" />
+      <PhoneHero eyebrow="Indian Standard Time" title="Schedule" />
       <header className="relative hidden pt-28 pb-6 sm:pt-32 md:block">
-        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_60%_90%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
         <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
-            <p className="mb-2 text-[0.7rem] font-semibold tracking-[0.32em] text-gold-400 uppercase">Three days in the realm · IST</p>
-            <h1 className="font-display text-[clamp(2.2rem,5vw,4rem)] leading-none tracking-[0.06em] text-parchment-50 uppercase">Schedule</h1>
+            <p className="mb-2 text-[0.7rem] font-semibold tracking-[0.32em] text-gold-400 uppercase">Indian Standard Time</p>
+            <h1 className="page-title">Schedule</h1>
           </div>
           {slots.length > 0 && (
             <dl className="flex gap-7 sm:gap-10">
@@ -93,7 +92,7 @@ export default function SchedulePage() {
                 ] as const
               ).map(([n, l]) => (
                 <div key={l} className="flex flex-col-reverse">
-                  <dt className="text-[0.6rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">{l}</dt>
+                  <dt className="text-sm text-parchment-300">{l}</dt>
                   <dd className="font-display text-3xl text-parchment-50 sm:text-4xl">{n}</dd>
                 </div>
               ))}
@@ -114,14 +113,14 @@ export default function SchedulePage() {
                   role="tab"
                   aria-selected={d === day}
                   onClick={() => pick(d)}
-                  className={cn('flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-gold-400 font-semibold text-[#2a1606]' : 'text-parchment-200 hover:bg-blood-900/50')}
+                  className={cn('flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-blood-800 font-semibold text-parchment-50' : 'text-parchment-200 hover:bg-blood-900/50')}
                 >
-                  <span className={cn('font-display lg:w-9 text-xs tracking-[0.15em]', d === day ? 'text-[#2a1606]/80' : 'text-gold-400')}>{ROMAN[i] ?? i + 1}</span>
+                  <span className={cn('font-display lg:w-9 text-xs tracking-[0.15em]', d === day ? 'text-parchment-200' : 'text-gold-400')}>{ROMAN[i] ?? i + 1}</span>
                   <span className="flex-1">
                     {fmtDate(`${d}T12:00:00+05:30`, { weekday: 'short', day: 'numeric', month: 'short' })}
                     {d === today && <span className="ml-1.5 text-[0.65rem] tracking-[0.15em] uppercase">· today</span>}
                   </span>
-                  <span className={cn('text-xs tabular-nums', d === day ? 'text-[#2a1606]/70' : 'text-parchment-500')}>{count(d)}</span>
+                  <span className={cn('text-xs tabular-nums', d === day ? 'text-parchment-200' : 'text-parchment-500')}>{count(d)}</span>
                 </button>
               ))}
             </div>
@@ -190,7 +189,7 @@ export default function SchedulePage() {
                         <p className="mt-1 text-[0.58rem] font-semibold tracking-[0.25em] text-gold-400">{ampm}</p>
                       </div>
                       <span
-                        className={cn('relative z-10 mt-1 hidden size-3 shrink-0 rounded-full border-2 sm:block', st === 'live' ? 'border-[#ff4a3d] bg-[#ff4a3d] shadow-[0_0_12px_#ff4a3d]' : 'border-gold-300 bg-ink-950 shadow-[0_0_10px_rgb(224_178_92/.5)]')}
+                        className={cn('relative z-10 mt-1 hidden size-3 shrink-0 rounded-full border-2 sm:block', st === 'live' ? 'border-[#ff4a3d] bg-[#ff4a3d]' : 'border-gold-300 bg-ink-950')}
                         aria-hidden
                       />
                       <div className="min-w-0 flex-1">
@@ -201,7 +200,7 @@ export default function SchedulePage() {
                           {st === 'live' && <span className="animate-pulse rounded-full bg-[#ff4a3d]/15 px-2.5 py-0.5 text-[0.6rem] font-semibold tracking-[0.18em] text-[#ff8a7a] uppercase">● Live now</span>}
                           {s.id === nextToday && st !== 'live' && <span className="rounded-full bg-gold-400/15 px-2.5 py-0.5 text-[0.6rem] font-semibold tracking-[0.18em] text-gold-200 uppercase">Up next</span>}
                         </div>
-                        <p className="mt-1.5 truncate font-display text-[1.15rem] leading-snug tracking-[0.03em] text-parchment-50 transition group-hover:text-gold-100">{s.title}</p>
+                        <p className="mt-1.5 break-words font-display text-[1.15rem] leading-snug tracking-[0.03em] text-parchment-50 transition group-hover:text-gold-100">{s.title}</p>
                         <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-xs text-parchment-400">
                           <span className="inline-flex items-center gap-1.5">
                             <MapPin className="size-3.5 text-gold-400/80" aria-hidden /> {s.venue}
@@ -232,8 +231,8 @@ export default function SchedulePage() {
                         <Link
                           to={`/events?e=${s.eventId}`}
                           className={cn(
-                            'group flex items-start gap-4 rounded-2xl border bg-gradient-to-br px-4 py-3.5 transition duration-300 hover:-translate-y-0.5 sm:px-5',
-                            st === 'live' ? 'border-[#ff4a3d]/50 from-[#2a0c0a] to-ink-950' : 'border-blood-700/40 from-ink-900/90 to-ink-950 hover:border-blood-500/70 hover:shadow-[0_10px_30px_-15px_rgb(224_178_92/.45)]',
+                            'group flex items-start gap-4 rounded-xl border px-4 py-4 transition-colors sm:px-5',
+                            st === 'live' ? 'border-blood-400/60 bg-blood-900/40' : 'border-parchment-400/20 bg-ink-900/60 hover:border-blood-400/60',
                           )}
                         >
                           {row}

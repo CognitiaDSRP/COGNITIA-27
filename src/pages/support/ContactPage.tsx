@@ -49,7 +49,7 @@ ${v.regId ? `Event: ${v.regId}
 
   return (
     <>
-      <PageHeader crumbs={[{ label: 'Contact & Support' }]} eyebrow="Send a raven" title="Contact & Support" intro="We usually reply within one working day. During the fest, visit the help desk at the Royal Gate." />
+      <PageHeader crumbs={[{ label: 'Contact & Support' }]} title="Contact & Support" intro="We usually reply within one working day. During the fest, visit the help desk at the Royal Gate." />
       <div className="container-x grid gap-10 py-12 lg:grid-cols-[1fr_1.3fr]">
         <div className="space-y-4">
           {help.map(([Icon, t, b]) => (
@@ -73,7 +73,7 @@ ${v.regId ? `Event: ${v.regId}
           {ticket ? (
             <div className="py-10 text-center" role="status">
               <CheckCircle2 className="mx-auto size-14 text-emerald-300" aria-hidden />
-              <h2 className="mt-4 text-2xl font-normal">Your raven is ready</h2>
+              <h2 className="mt-4 text-2xl font-normal">Your email is ready</h2>
               <p className="mt-2 text-parchment-300">Your mail app opened with the message filled in. Press send there, and we'll reply to <strong className="text-parchment-50">{ticket}</strong>.</p>
               <button onClick={() => setTicket(null)} className="btn btn-ghost mt-6">Send another message</button>
             </div>
