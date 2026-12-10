@@ -36,7 +36,8 @@ export default function ContactPage() {
 
 ${v.regId ? `Event: ${v.regId}
 ` : ''}From: ${v.name} <${v.email}>${user ? ` (participant #${user.id})` : ''}`
-    window.location.href = `mailto:${FEST.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    const recipient = v.topic === 'sponsorship' ? FEST.contact.sponsorEmail : FEST.contact.email
+    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
     setTicket(v.email)
     reset()
   })

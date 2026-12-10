@@ -255,20 +255,20 @@ export default function CartPage() {
             {ready.map(({ item, event: e }) => (
               <motion.div key={e.event_id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -30 }}>
                 <Panel className="!p-4 sm:!p-5">
-                  <div className="flex gap-4">
-                    <img src={eventImage(e)} alt="" className="size-20 shrink-0 rounded-xl object-cover sm:size-24" />
+                  <div className="flex gap-3 sm:gap-4">
+                    <img src={eventImage(e)} alt="" className="aspect-video w-16 shrink-0 self-start rounded-lg object-cover sm:size-24 sm:rounded-xl" />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap sm:gap-3">
                         <div className="min-w-0">
-                          <p className="font-display text-[1.1rem] leading-tight tracking-[0.03em] text-parchment-50 uppercase">{e.name}</p>
+                          <p className="font-display text-[1.1rem] leading-tight tracking-[0.03em] wrap-anywhere text-parchment-50 uppercase">{e.name}</p>
                           <p className="mt-1 text-sm text-parchment-400">
                             {e.start_time ? fmtDateTime(e.start_time) : 'Date to be announced'} · {e.venue}
                           </p>
                           <p className="mt-1 text-xs text-parchment-300">{isTeamEvent(e) ? `Teams of ${teamRange(e)}` : 'Solo'}</p>
                         </div>
-                        <div className="flex shrink-0 flex-col items-end gap-2">
+                        <div className="ml-auto flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
                           <span className={cn('font-display text-xl', fee(e) && !(isTeamEvent(e) && item.team.mode === 'join') ? 'text-gold-100' : 'text-emerald-300')}>{isTeamEvent(e) && item.team.mode === 'join' && fee(e) ? 'Covered' : rupees(fee(e))}</span>
-                          <button type="button" onClick={() => cart.remove(e.event_id)} className="text-parchment-400 hover:text-blood-300" aria-label={`Remove ${e.name} from the cart`}>
+                          <button type="button" onClick={() => cart.remove(e.event_id)} className="grid size-11 place-items-center text-parchment-400 hover:text-blood-300 sm:size-auto" aria-label={`Remove ${e.name} from the cart`}>
                             <Trash2 className="size-4" />
                           </button>
                         </div>
@@ -400,7 +400,7 @@ function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: Car
             role="radio"
             aria-checked={team.mode === m}
             onClick={() => onChange({ mode: m })}
-            className={cn('flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition', team.mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-white/10 bg-ink-950/60 text-parchment-300 hover:border-blood-500/40')}
+            className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition sm:min-h-0 sm:px-3 [&>svg]:shrink-0', team.mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-white/10 bg-ink-950/60 text-parchment-300 hover:border-blood-500/40')}
           >
             <Icon className="size-4" aria-hidden /> {t}
           </button>

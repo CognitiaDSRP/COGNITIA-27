@@ -414,15 +414,15 @@ const RDF_CSS = `
 }
 .rdf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-width: 760px) {
-  .rdf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 36px; }
-  .rdf-brand { grid-column: 1 / -1; }
-  .rdf-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+@media (max-width: 767.98px) {
+  .rdf-top { grid-template-columns: minmax(0, 1fr); row-gap: 36px; text-align: center; }
+  .rdf-brand, .rdf-bar { align-items: center; }
+  .rdf-social { justify-content: center; flex-wrap: wrap; margin: 0; }
+  .rdf-col ul { justify-items: center; }
+  .rdf-link { justify-content: center; }
+  .rdf-link:hover { transform: none; }
+  .rdf-bar { flex-direction: column; gap: 6px; text-align: center; }
   .rdf-scene { margin-top: -40px; }
-}
-@media (max-width: 520px) {
-  .rdf-top { grid-template-columns: minmax(0, 1fr); }
-  .rdf-col:nth-child(2) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .rdf-r, .rdf-link, .rdf-link::before, .rdf-social a, .rdf-mark rect { transition: none; }

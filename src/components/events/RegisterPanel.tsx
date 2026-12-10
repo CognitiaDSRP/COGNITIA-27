@@ -127,7 +127,7 @@ export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boole
   }
 
   return (
-    <aside className={cn(inline ? 'rounded-xl border border-blood-700/40 bg-ink-950/60 p-5' : 'frame bg-ink-900/90 p-6 lg:sticky lg:top-28')} aria-label="Registration">
+    <aside className={cn(inline ? 'rounded-xl border border-blood-700/40 bg-ink-950/60 p-4 sm:p-5' : 'frame bg-ink-900/90 p-4 sm:p-6 lg:sticky lg:top-28')} aria-label="Registration">
       <WindowChip window={w} className="mb-4" />
       <p className="chapter-label">Entry</p>
       <p className="mt-1 font-display text-3xl text-parchment-50">{rupees(price)}</p>
@@ -373,7 +373,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
       >
         <fieldset>
           <legend className="label">Teams of {teamRange(event)} members</legend>
-          <div className="grid grid-cols-2 gap-3" role="radiogroup">
+          <div className="grid gap-3 min-[420px]:grid-cols-2" role="radiogroup">
             {(
               [
                 ['create', Users, 'Create a team', 'You lead it and get a code to share'],
@@ -466,7 +466,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
                 Edit details
               </Link>
             </div>
-            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
               {rows.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-parchment-400">{k}</dt>
@@ -507,7 +507,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
             {err}
           </p>
         )}
-        <div className="mt-6 flex gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           {team && (
             <button type="button" className="btn btn-ghost" onClick={() => setStep('team')}>
               Back

@@ -104,11 +104,11 @@ function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefOb
 
   return (
     <>
-      <div className="relative aspect-[16/8] overflow-hidden bg-ink-950">
+      <div className="relative aspect-video overflow-hidden bg-ink-950 sm:aspect-[16/8]">
         <motion.img layoutId={`event-img-${e.event_id}`} src={eventImage(e, 'full')} alt="" className="h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/10 to-transparent" aria-hidden />
       </div>
-      <div className="relative -mt-14 px-5 pb-6 sm:px-8 sm:pb-8">
+      <div className="relative -mt-10 px-4 pb-6 sm:-mt-14 sm:px-8 sm:pb-8">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-blood-500/40 bg-ink-950/85 px-3 py-1 text-[0.62rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase">
           {crest ? <img src={crest} alt="" className="-my-1.5 h-6 w-auto" /> : <meta.icon className="size-3" aria-hidden />} {meta.label}
         </span>
@@ -117,11 +117,11 @@ function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefOb
 
         <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {facts.map(([Icon, label, value]) => (
-            <div key={label} className="rounded-lg border border-blood-700/35 bg-ink-950/50 p-3">
+            <div key={label} className="min-w-0 rounded-lg border border-blood-700/35 bg-ink-950/50 p-2.5 sm:p-3">
               <dt className="flex items-center gap-1.5 text-[0.6rem] font-semibold tracking-[0.2em] text-parchment-400 uppercase [&>svg]:text-blood-400/85">
                 <Icon className="size-3" aria-hidden /> {label}
               </dt>
-              <dd className="mt-1 text-sm text-parchment-100">{value}</dd>
+              <dd className="mt-1 text-sm wrap-anywhere text-parchment-100">{value}</dd>
             </div>
           ))}
         </dl>
@@ -140,7 +140,7 @@ function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefOb
             {links.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-2">
                 {links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-blood-500/45 px-4 py-2 text-[0.66rem] font-semibold tracking-[0.16em] text-parchment-100 uppercase transition hover:border-blood-300 hover:bg-blood-900/50">
+                  <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-blood-500/45 px-4 py-2 text-[0.66rem] font-semibold tracking-[0.16em] text-parchment-100 uppercase transition hover:border-blood-300 hover:bg-blood-900/50 sm:min-h-0">
                     <l.icon className="size-3.5" aria-hidden /> {l.label}
                   </a>
                 ))}

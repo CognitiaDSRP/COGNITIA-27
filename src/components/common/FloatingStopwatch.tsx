@@ -232,7 +232,7 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.97 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute left-0 bottom-full mb-3 max-h-[70dvh] w-[min(calc(100vw-2rem),360px)] overflow-y-auto md:right-0 md:left-auto origin-bottom-right overflow-x-hidden rounded-2xl border border-gold-400/25 bg-ink-950/97 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]"
+      className="absolute bottom-full left-1/2 mb-3 max-h-[70dvh] w-[min(calc(100vw-2rem),360px)] origin-bottom -translate-x-1/2 overflow-x-hidden overflow-y-auto rounded-2xl border border-gold-400/25 bg-ink-950/97 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] md:right-0 md:left-auto md:origin-bottom-right md:translate-x-0"
     >
       <div className="relative px-5 pt-5 pb-4">
         <button onClick={onClose} className="absolute top-3 right-3 grid size-8 place-items-center rounded-full text-parchment-400 hover:bg-white/5 hover:text-parchment-50" aria-label="Close">

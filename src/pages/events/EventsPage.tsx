@@ -132,7 +132,7 @@ export default function EventsPage() {
         </div>
       </header>
 
-      <div className="container-x grid gap-8 pb-16 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
+      <div className="container-x grid gap-5 pb-16 md:gap-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
         {/* filters: a sticky column on the left on desktop, a toggled panel on phones */}
         <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <label className="relative block">
@@ -148,20 +148,24 @@ export default function EventsPage() {
           </label>
           {/* phones: the fests as a row of chips under the search, like the reference */}
           {categories.length > 1 && (
-            <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:hidden" role="group" aria-label="Fest">
-              {[['all', 'All Events'] as [string, string], ...categories.map((c) => [c, categoryMeta(c).label] as [string, string])].map(([v, l]) => (
-                <button key={v} type="button" onClick={() => set('category', v)} aria-pressed={cat === v} className={cn(chip(cat === v), 'h-9')}>
-                  {l}
-                </button>
-              ))}
+            <div className="mt-3 flex flex-wrap gap-2 md:hidden" role="group" aria-label="Fest">
+              {[['all', 'All Events'] as [string, string], ...categories.map((c) => [c, categoryMeta(c).label] as [string, string])].map(([v, l]) => {
+                const crest = houseOf(v)?.crestSm
+                return (
+                  <button key={v} type="button" onClick={() => set('category', v)} aria-pressed={cat === v} className={chip(cat === v)}>
+                    {crest && <img src={crest} alt="" className="h-5 w-4 object-contain" />}
+                    {l}
+                  </button>
+                )
+              })}
             </div>
           )}
-          <button type="button" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} className={cn(chip(activeCount > 0), 'mt-3 h-10 lg:hidden')}>
+          <button type="button" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} aria-controls="event-filters" className={cn(chip(activeCount > 0), 'mt-3 lg:hidden')}>
             <SlidersHorizontal className="size-3.5" aria-hidden /> Filters{activeCount ? ` · ${activeCount}` : ''}
           </button>
-          <div className={cn('mt-4 space-y-6 rounded-2xl border border-blood-700/35 bg-ink-900/50 p-5', showFilters ? 'block' : 'hidden lg:block')}>
+          <div id="event-filters" className={cn('mt-4 space-y-6 rounded-2xl border border-blood-700/35 bg-ink-900/50 p-4 sm:p-5', showFilters ? 'block' : 'hidden lg:block')}>
             {categories.length > 1 && (
-              <fieldset>
+              <fieldset className="hidden md:block">
                 <legend className="mb-2.5 text-sm font-semibold text-parchment-200">Fest</legend>
                 <div className="flex flex-col gap-1">
                   {[['all', 'All events'] as [string, string], ...categories.map((c) => [c, categoryMeta(c).label] as [string, string])].map(([v, l]) => {
@@ -253,12 +257,12 @@ export default function EventsPage() {
           const house = cat === 'all' ? null : houseOf(cat)
           if (!house) return null
           return (
-            <motion.div key={house.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="relative mb-5 flex items-center gap-5 overflow-hidden rounded-xl border border-blood-700/45 bg-gradient-to-r from-blood-900/80 via-ink-900/90 to-ink-950 p-4 pr-6 shadow-[inset_0_1px_0_rgb(255_107_118/.12)] sm:gap-7 sm:p-5">
+            <motion.div key={house.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="relative mb-5 flex items-center gap-3 overflow-hidden rounded-xl border border-blood-700/45 bg-gradient-to-r from-blood-900/80 via-ink-900/90 to-ink-950 p-3 shadow-[inset_0_1px_0_rgb(255_107_118/.12)] sm:gap-7 sm:p-5">
               <div className="pointer-events-none absolute -left-10 top-1/2 size-56 -translate-y-1/2 rounded-full bg-blood-500/20 blur-3xl" aria-hidden />
-              <img src={house.crest} alt={`House ${house.name} crest`} className="relative h-24 w-auto shrink-0 drop-shadow-[0_8px_20px_rgb(0_0_0/.7)] sm:h-32" />
+              <img src={house.crestSm} srcSet={`${house.crestSm} 1x, ${house.crest} 3x`} alt="" className="relative h-16 w-14 shrink-0 object-contain drop-shadow-[0_8px_20px_rgb(0_0_0/.7)] sm:h-32 sm:w-28" />
               <div className="relative min-w-0">
                 <p className="text-[0.62rem] font-semibold tracking-[0.3em] text-blood-300 uppercase">House</p>
-                <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] leading-none tracking-[0.06em] text-parchment-50 uppercase">{house.name}</h2>
+                <h2 className="font-display text-[clamp(1.2rem,4vw,2.2rem)] leading-none tracking-[0.06em] text-parchment-50 uppercase sm:text-[clamp(1.5rem,3vw,2.2rem)]">{house.name}</h2>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-parchment-300 italic">{house.blurb}</p>
               </div>
             </motion.div>
