@@ -19,6 +19,7 @@ export const FEST = {
   registrationDeadline: '2027-02-15T23:59:00+05:30',
   venue: 'Lovely Professional University, Phagwara, Punjab',
   mapLink: 'https://maps.google.com/?q=Lovely+Professional+University',
+  brochureUrl: 'https://drive.google.com/file/d/1t0iuPcgtnul1jJXwrs27UEdEaZtpVv-h/view?usp=sharing',
   // The phone is the brochure's first contact (Mr. Mandeep Singh).
   contact: {
     email: 'contact@cognitia.co.in',

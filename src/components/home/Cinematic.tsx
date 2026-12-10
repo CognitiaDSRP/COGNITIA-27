@@ -451,8 +451,8 @@ export function Cinematic() {
       <section className="relative min-h-dvh bg-ink-950">
         <img src={FILM.posterLast} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
         <Hud />
-        <div className="relative flex min-h-dvh flex-col items-center justify-center px-5 pt-20 pb-6 text-center">
-          <EmblemIntro className="w-[min(88vw,64dvh,720px)]" />
+        <div className="relative flex min-h-dvh flex-col items-center justify-center px-5 py-[min(4rem,12dvh)] text-center md:pt-20 md:pb-6">
+          <EmblemIntro className="w-[min(100%,54dvh,460px)] md:w-[min(88vw,64dvh,720px)]" />
           <FinaleButtons />
         </div>
       </section>
@@ -518,9 +518,19 @@ export function Cinematic() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className={cn('absolute inset-0 z-20 flex flex-col items-center px-5 text-center', wide ? 'justify-center pt-10 pr-[3vw] pl-[56vw]' : 'justify-end pb-[10svh]')}
+              className={cn(
+                'absolute inset-0 z-20 flex flex-col items-center px-5 text-center max-md:justify-center max-md:py-[min(4rem,12dvh)]',
+                wide ? 'md:justify-center md:pt-10 md:pr-[3vw] md:pl-[56vw]' : 'md:justify-end md:pb-[10svh]',
+              )}
             >
-              <EmblemIntro className={wide ? 'w-[min(38vw,68dvh,580px)]' : 'w-[min(88vw,54dvh,460px)]'} play={finale} soft />
+              <EmblemIntro
+                className={cn(
+                  'max-md:w-[min(100%,54dvh,460px)]',
+                  wide ? 'md:w-[min(38vw,68dvh,580px)]' : 'md:w-[min(88vw,54dvh,460px)]',
+                )}
+                play={finale}
+                soft
+              />
               <FinaleButtons />
             </motion.div>
           )}
@@ -659,10 +669,10 @@ function FinaleButtons() {
         {fmtOrdinalDay(FEST.startDate)} to {fmtOrdinalDay(FEST.endDate)} {fmtDate(FEST.endDate, { month: 'long', year: 'numeric' })}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
-        <Link to="/events" className="btn-ornate is-solid !px-6 !py-3 text-[0.8rem]">
+        <Link to="/events" className="btn-ornate is-solid !px-4 !py-3 text-[0.8rem] sm:!px-6">
           Explore events <ArrowRight className="size-3.5" aria-hidden />
         </Link>
-        <Link to={user ? '/events' : '/signup'} className="btn-ornate !px-6 !py-3 text-[0.8rem] !bg-ink-950/70 backdrop-blur-sm">
+        <Link to={user ? '/events' : '/signup'} className="btn-ornate !px-4 !py-3 text-[0.8rem] !bg-ink-950/70 backdrop-blur-sm sm:!px-6">
           Register
         </Link>
       </div>

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CalendarX2, Code2, Cpu, Search, SearchX, SlidersHorizontal, Sparkles, X, type LucideIcon } from 'lucide-react'
+import { CalendarX2, Code2, Cpu, FileText, Search, SearchX, SlidersHorizontal, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { categoryMeta } from '../../config/categories'
+import { FEST } from '../../config/fest'
 import { houseOf } from '../../data/houses'
 import { useEvents } from '../../hooks/queries'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
@@ -56,7 +57,7 @@ export default function EventsPage() {
   const categories = useMemo(() => [...new Set(data?.map((e) => e.category) ?? [])].sort(), [data])
   const tracks = useMemo(() => [...new Set(data?.map((e) => e.track).filter(Boolean) ?? [])].sort(), [data])
   const days = useMemo(() => [...new Set(data?.map((e) => dayKey(e.start_time)) ?? [])].sort(), [data])
-  // a filter is shown only when it can split the events (today every event is a 1-5 team at the same fee)
+  // Show a filter only when it can split the events.
   const splits = useMemo(() => {
     const all = data ?? []
     const has = (f: (e: FestEvent) => boolean) => all.some(f) && !all.every(f)
@@ -105,13 +106,20 @@ export default function EventsPage() {
       active ? 'border-blood-400/70 bg-blood-800 text-parchment-50' : 'border-blood-700/40 text-parchment-300 hover:border-blood-500/50 hover:text-parchment-50',
     )
 
+  const brochureLink = (
+    <a href={FEST.brochureUrl} target="_blank" rel="noreferrer" className="btn-ornate">
+      <FileText className="size-4" aria-hidden /> Fest brochure
+    </a>
+  )
+
   return (
     <>
-      <PhoneHero title="Events" />
+      <PhoneHero title="Events">{brochureLink}</PhoneHero>
       <header className="relative hidden pt-28 pb-6 sm:pt-32 md:block">
         <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
-          <div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <h1 className="page-title">Events</h1>
+            {brochureLink}
           </div>
           {data && data.length > 0 && (
             <dl className="flex gap-7 sm:gap-10">
