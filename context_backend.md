@@ -9,7 +9,7 @@ This document summarizes the backend contract currently implemented in `backend/
 - Hosted Supabase profile: `docker compose --profile supabase up --build backend-supabase`.
 - Both expose port `8000`; base URL is usually `http://localhost:8000` in local development.
 - `GET /` is a public health response: `{ "message": "Catalyst API is running" }`.
-- Swagger UI: `/docs`; OpenAPI JSON: `/openapi.json`.
+- Swagger UI: `/docs`; OpenAPI JSON: `/openapi.json` (only when `ENABLE_API_DOCS=true`; off in production).
 - CORS origins come from comma-separated `CORS_ORIGINS` in the selected backend env file.
 
 ## Authentication

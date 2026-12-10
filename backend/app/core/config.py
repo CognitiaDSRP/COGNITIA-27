@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 10080
     SERVICE_API_KEY: str | None = None
     CORS_ORIGINS: str = ""
+    # Swagger UI (/docs, /redoc) and /openapi.json are off unless this is true (set it in a local .env for development)
+    ENABLE_API_DOCS: bool = False
     GOOGLE_SERVICE_ACCOUNT_FILE: str = "service_account.json"
     GOOGLE_OAUTH_CLIENT_FILE: str = "client_secret.json"
     GOOGLE_OAUTH_TOKEN_FILE: str = "google_oauth_token.json"
