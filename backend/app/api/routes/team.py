@@ -13,7 +13,7 @@ from app.models.user import User
 from app.models.admin_audit import AdminAuditLog
 from app.schemas.team import AdminTeamCreate, AdminTeamMemberAdd, TeamCreate, TeamJoin, TeamLeaderUpdate, TeamResponse, TeamUpdate
 from app.schemas.team_info import TeamInfoCreate
-from app.services.team import create_team, ensure_team_editable, join_team, serialize_team
+from app.services.team import create_team, ensure_team_editable, join_team, release_member_registration, serialize_team
 from app.repositories.team_info import TeamInfoRepository
 
 router = APIRouter(prefix="/teams", tags=["Teams"])
@@ -164,6 +164,7 @@ def remove_member(team_id: int, user_id: UUID, db: Session = Depends(get_db), cu
         if count - 1 < event.min_team_size: raise HTTPException(400, "Removal would put the team below its minimum size")
         if current.role == "admin": _audit_team(db, current, team, "admin_team_member_removed", ["members"])
         db.delete(member)
+        release_member_registration(db, user_id, team.event_id)
     db.commit()
     return Response(status_code=204)
 
@@ -188,6 +189,8 @@ def delete_team(team_id: int, db: Session = Depends(get_db), user: User = Depend
     if team is None: raise HTTPException(404, "Team not found")
     if team.leader_id != user.user_id and user.role != "admin": raise HTTPException(403, "Team leader or admin required")
     if user.role == "admin": _audit_team(db, user, team, "admin_team_deleted", [])
+    members = [m for m in db.scalars(select(Team_Info.user_id).where(Team_Info.team_id == team_id)).all() if m != team.leader_id]
     db.delete(team)
+    for member_id in members: release_member_registration(db, member_id, team.event_id)
     db.commit()
     return Response(status_code=204)
