@@ -1,11 +1,12 @@
 import { lazy } from 'react'
-import { createBrowserRouter, Navigate, RouterProvider, useParams, useRouteError } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider, useParams, useRouteError, type LoaderFunctionArgs } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'framer-motion'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './context/ToastContext'
 import { CartProvider } from './context/CartContext'
 import { Layout } from './components/common/Layout'
+import { EVENTS } from './data/events'
 import HomePage from './pages/home/HomePage'
 import NotFoundPage from './pages/status/NotFoundPage'
 import { MaintenancePage, OfflinePage, RegistrationClosedPage, ServerErrorPage, UnauthorizedPage } from './pages/status/StatusPages'
@@ -34,6 +35,14 @@ function EventLink() {
   return <Navigate to={`/events?e=${encodeURIComponent(id ?? '')}`} replace />
 }
 
+function checkEventLink({ params, request }: LoaderFunctionArgs) {
+  const id = params.id ?? new URL(request.url).searchParams.get('e')
+  if (id !== null && !EVENTS.some((event) => String(event.event_id) === id)) {
+    throw new Response(null, { status: 404 })
+  }
+  return null
+}
+
 function RouteError() {
   const err = useRouteError() as { status?: number }
   return err?.status === 404 ? <NotFoundPage /> : <ServerErrorPage />
@@ -49,8 +58,8 @@ const router = createBrowserRouter([
       ? [{ path: '*', element: <MaintenancePage /> }]
       : [
           { index: true, element: <HomePage /> },
-          { path: 'events', element: <EventsPage /> },
-          { path: 'events/:id', element: <EventLink /> },
+          { path: 'events', loader: checkEventLink, element: <EventsPage /> },
+          { path: 'events/:id', loader: checkEventLink, element: <EventLink /> },
           { path: 'schedule', element: <SchedulePage /> },
           { path: 'stay', element: <StayPage /> },
           { path: 'gallery', element: <GalleryPage /> },

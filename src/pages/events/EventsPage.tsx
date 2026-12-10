@@ -86,8 +86,8 @@ export default function EventsPage() {
   const filtered = (data ?? []).filter((e) => matches(e)).sort((a, b) => (a.start_time ?? '9').localeCompare(b.start_time ?? '9') || a.name.localeCompare(b.name))
 
   // the popup is in the URL (?e=ID) so an event can be linked to directly
-  const openId = Number(params.get('e'))
-  const current = data?.find((e) => e.event_id === openId) ?? null
+  const openId = params.get('e')
+  const current = data?.find((e) => String(e.event_id) === openId) ?? null
   const openEvent = (e: FestEvent, register = false) => {
     setToRegister(register)
     const next = new URLSearchParams(params)
