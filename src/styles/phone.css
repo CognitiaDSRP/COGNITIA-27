@@ -118,8 +118,17 @@
   }
 }
 
+.page-scroll-locked, .page-scroll-locked body { overflow: hidden; }
+
+@media (max-width: 767.98px), (pointer: coarse) {
+  .field, .event-search { font-size: 1rem; }
+}
+
 @media (max-width: 767.98px) {
   html, body { overflow-x: clip; }
+  html:has(.has-tabbar) {
+    scroll-padding-block: 4rem calc(4.25rem + env(safe-area-inset-bottom));
+  }
 
   /* profile sections as a row of pills, the open one filled gold like the site's chips */
   .ph-pill {
@@ -145,6 +154,6 @@
   }
 
   /* room for the tab bar under the footer and the floating bits */
-  .has-tabbar footer { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  .has-tabbar .site-footer { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
   .has-tabbar .ph-lift { bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important; }
 }

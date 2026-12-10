@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion, type MotionProps } from 'framer-motion'
 import { IMG } from '../../config/images'
 
 /** Seconds from mount until the sword hits the emblem. Other hero elements wait for this. */
@@ -50,9 +50,9 @@ function crackPath(deg: number, len: number, seed: number) {
  *    slams into place with a recoil, and the shockwave and screen-shake roll outward,
  * 4. a gold sheen sweeps across the emblem and it settles into a slow ember glow.
  */
-/** Decode the emblem and sword ahead of time, so the impact never waits on image decoding. */
+/** Decode the finale logos and sword before the impact. */
 export function preloadEmblem() {
-  for (const src of [IMG.brand.emblem, IMG.brand.swordLayer]) {
+  for (const src of [IMG.brand.emblem, IMG.brand.universityLogo, IMG.brand.swordLayer]) {
     const im = new Image()
     im.src = src
     im.decode?.().catch(() => {})
@@ -80,9 +80,20 @@ export function EmblemIntro({ className, play = true, soft = false }: { classNam
   }, [reduce, play])
 
   const falling = !reduce && play && !landed
+  const logoMotion: Pick<MotionProps, 'initial' | 'animate' | 'transition'> = {
+    initial: reduce ? false : { opacity: 0.004, scale: soft ? 1.16 : 1.35, filter: soft ? 'blur(6px)' : 'blur(0px)' },
+    animate: reduce
+      ? { opacity: 1 }
+      : landed
+        ? soft
+          ? { opacity: [0.004, 1, 1, 1], scale: [1.16, 0.975, 1.008, 1], filter: ['blur(6px)', 'blur(0px)', 'blur(0px)', 'blur(0px)'] }
+          : { opacity: [0.004, 1, 1, 1], scale: [1.35, 0.94, 1.02, 1] }
+        : { opacity: 0.004 },
+    transition: { duration: soft ? 1.4 : 0.9, times: [0, 0.35, 0.7, 1], ease: [0.16, 1, 0.3, 1] },
+  }
 
-  return (
-    <div ref={box} className={className} style={{ position: 'relative', aspectRatio: '1881 / 836' }}>
+  const emblem = (
+    <div ref={box} className="relative aspect-[1881/836]">
       {/* anticipation: a glint where the blade will come from */}
       {falling && (
         <motion.span
@@ -100,31 +111,17 @@ export function EmblemIntro({ className, play = true, soft = false }: { classNam
       )}
 
       {/* ember glow that lives behind the emblem once it has landed */}
-      {landed && !reduce && (
-        <motion.div
-          aria-hidden
-          className="will-change-transform pointer-events-none absolute -inset-[18%] -z-10 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(214,18,31,.4),rgba(130,10,22,.12)_45%,transparent_70%)]"
-          initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: [0, 1, 0.6, 0.9], scale: [0.6, 1.06, 1, 1.03] }}
-          transition={{ duration: 5, times: [0, 0.1, 0.55, 1], repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
-        />
-      )}
+      {landed && !reduce && <EmblemGlow />}
 
       {/* the emblem: slammed into place by the impact, with a little recoil */}
-      <motion.img
-        src={IMG.brand.emblem}
-        alt="Cognitia"
-        className="absolute inset-0 h-full w-full object-contain will-change-transform"
-        initial={reduce ? false : { opacity: 0.004, scale: soft ? 1.16 : 1.35, filter: soft ? 'blur(6px)' : 'blur(0px)' }}
-        animate={
-          landed
-            ? soft
-              ? { opacity: [0.004, 1, 1, 1], scale: [1.16, 0.975, 1.008, 1], filter: ['blur(6px)', 'blur(0px)', 'blur(0px)', 'blur(0px)'] }
-              : { opacity: [0.004, 1, 1, 1], scale: [1.35, 0.94, 1.02, 1] }
-            : { opacity: 0.004 }
-        }
-        transition={{ duration: soft ? 1.4 : 0.9, times: [0, 0.35, 0.7, 1], ease: [0.16, 1, 0.3, 1] }}
-      />
+      <h1 className="absolute inset-0">
+        <motion.img
+          {...logoMotion}
+          src={IMG.brand.emblem}
+          alt="Cognitia"
+          className="block h-full w-full object-contain will-change-transform"
+        />
+      </h1>
 
       {/* a star glint that flares on the sword every few seconds once the emblem has landed */}
       {landed && !reduce && (
@@ -219,6 +216,39 @@ export function EmblemIntro({ className, play = true, soft = false }: { classNam
         </>
       )}
     </div>
+  )
+
+  return (
+    <div className={className}>
+      <div className="relative isolate mx-auto w-[clamp(7rem,38%,13rem)]">
+        {(landed || reduce) && <EmblemGlow shadow still={!!reduce} />}
+        <motion.img
+          {...logoMotion}
+          src={IMG.brand.universityLogo}
+          alt="Lovely Professional University"
+          width={1920}
+          height={1080}
+          className="block h-auto w-full drop-shadow-[0_2px_10px_rgba(0,0,0,.75)]"
+        />
+      </div>
+      {emblem}
+    </div>
+  )
+}
+
+function EmblemGlow({ shadow = false, still = false }: { shadow?: boolean; still?: boolean }) {
+  const glow = 'radial-gradient(ellipse at center, rgba(214,18,31,.4), rgba(130,10,22,.12) 45%, transparent 70%)'
+  const shade = 'radial-gradient(ellipse at center, rgba(8,5,5,.8), rgba(8,5,5,.4) 45%, transparent 72%)'
+
+  return (
+    <motion.div
+      aria-hidden
+      className="pointer-events-none absolute -inset-[18%] -z-10 rounded-full will-change-transform"
+      style={{ backgroundImage: shadow ? `${glow}, ${shade}` : glow }}
+      initial={still ? false : { opacity: 0, scale: 0.6 }}
+      animate={still ? { opacity: 0.9 } : { opacity: [0, 1, 0.6, 0.9], scale: [0.6, 1.06, 1, 1.03] }}
+      transition={still ? { duration: 0 } : { duration: 5, times: [0, 0.1, 0.55, 1], repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
+    />
   )
 }
 

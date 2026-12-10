@@ -101,7 +101,7 @@ export default function EventsPage() {
 
   const chip = (active: boolean) =>
     cn(
-      'inline-flex shrink-0 items-center gap-1.5 min-h-9 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
+      'inline-flex shrink-0 items-center gap-1.5 min-h-11 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors md:min-h-9',
       active ? 'border-blood-400/70 bg-blood-800 text-parchment-50' : 'border-blood-700/40 text-parchment-300 hover:border-blood-500/50 hover:text-parchment-50',
     )
 
@@ -143,7 +143,7 @@ export default function EventsPage() {
               value={q}
               onChange={(e) => set('q', e.target.value)}
               placeholder="Search events or venues"
-              className="h-11 w-full rounded-md border border-blood-700/40 bg-ink-900/80 pr-4 pl-10 text-sm text-parchment-50 placeholder:text-parchment-500 focus:border-gold-400/60 focus:outline-none"
+              className="event-search h-11 w-full rounded-md border border-blood-700/40 bg-ink-900/80 pr-4 pl-10 text-sm text-parchment-50 placeholder:text-parchment-500 focus:border-gold-400/60 focus:outline-none"
             />
           </label>
           {/* phones: the fests as a row of chips under the search, like the reference */}

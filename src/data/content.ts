@@ -1,8 +1,13 @@
+import { FEST } from '../config/fest'
 import type { Announcement, Ceremony, FAQ, LeaderboardEntry, Sponsor } from '../types'
 
 // Content the Catalyst backend doesn't serve (yet). Edit here.
 
-const t = (day: number, time: string) => `2027-02-${String(17 + day).padStart(2, '0')}T${time}:00+05:30`
+const t = (day: number, time: string) => {
+  const date = new Date(`${FEST.startDate.slice(0, 10)}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + day - 1)
+  return `${date.toISOString().slice(0, 10)}T${time}:00+05:30`
+}
 
 /** Fest moments that aren't competitions, shown on the schedule beside the events. TO CONFIRM: times. */
 export const CEREMONIES: Ceremony[] = [

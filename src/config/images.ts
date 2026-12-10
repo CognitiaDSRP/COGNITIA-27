@@ -1,6 +1,8 @@
 /** The only images the site uses: the Cognitia emblem (landing strike), and the share card. */
 export const IMG = {
   brand: {
+    webLogo: '/images/brand/cognitiawebhead.webp',
+    universityLogo: '/images/brand/lpulogo.webp',
     /** Official emblem (gold dragon, sword through the T) and its sword cut out as a separate layer. */
     emblem: '/images/brand/cognitia-emblem.webp',
     /** the silver dragon emblem embossed on the sliding page-transition doors */

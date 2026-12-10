@@ -4,9 +4,10 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { ArrowRight, ChevronsRight, Menu, User, X } from 'lucide-react'
 import { FEST } from '../../config/fest'
 import { useAuth } from '../../context/AuthContext'
-import { cn, fmtDate } from '../../utils/format'
+import { cn, fmtDate, fmtOrdinalDay } from '../../utils/format'
+import { lockPageScroll } from '../../utils/scrollLock'
 import { IMG } from '../../config/images'
-import { HeaderLogo } from '../common/Logo'
+import { BrandLogo } from '../common/Logo'
 import { Embers } from '../common/Ornaments'
 import { CartButton } from '../cart/Cart'
 import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './EmblemIntro'
@@ -160,14 +161,16 @@ class FrameEngine {
 }
 
 /** Downloads every frame (coarse-to-fine) into the engine and reports progress. */
-function useFrameEngine(base: string, cap: number) {
+function useFrameEngine(base: string, cap: number, enabled: boolean) {
   const engine = useRef<FrameEngine | null>(null)
   if (!engine.current) engine.current = new FrameEngine(FILM.count, cap)
   const [loaded, setLoaded] = useState(0)
   const [firstPass, setFirstPass] = useState(false)
   useEffect(() => {
+    if (!enabled) return
     const e = engine.current!
-    let cancelled = false
+    const controller = new AbortController()
+    const { signal } = controller
     const order: number[] = []
     const seen = new Set<number>()
     for (const step of [16, 8, 4, 2, 1]) {
@@ -182,16 +185,16 @@ function useFrameEngine(base: string, cap: number) {
     let next = 0
     let done = 0
     const worker = async () => {
-      while (!cancelled && next < order.length) {
+      while (!signal.aborted && next < order.length) {
         const i = order[next++]
         try {
-          const res = await fetch(frameUrl(base, i))
+          const res = await fetch(frameUrl(base, i), { signal })
           if (res.ok) e.blobs[i] = await res.blob()
         } catch {
           /* a missing frame falls back to its neighbours */
         }
         done++
-        if (!cancelled) {
+        if (!signal.aborted) {
           if (i === 0) e.want([0])
           if (done % 4 === 0 || done === order.length) setLoaded(done)
           if (done >= firstPassSize) setFirstPass(true)
@@ -199,10 +202,8 @@ function useFrameEngine(base: string, cap: number) {
       }
     }
     for (let w = 0; w < 6; w++) worker()
-    return () => {
-      cancelled = true
-    }
-  }, [base])
+    return () => controller.abort()
+  }, [base, enabled])
   useEffect(() => () => engine.current?.dispose(), [])
   return { engine, loaded, firstPass }
 }
@@ -227,7 +228,7 @@ export function Cinematic() {
   // how many decoded frames to keep around the playhead (≈2.4 MB each at 1024px, ≈8 MB at 1080p,
   // ≈15 MB at 1440p); phones and laptops with little memory keep fewer, so the tab never runs out
   const [lowMem] = useState(() => ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4)
-  const { engine, loaded, firstPass } = useFrameEngine(base, base === FILM.qhd ? 26 : base === FILM.hd ? (lowMem ? 24 : 40) : lowMem ? 36 : 64)
+  const { engine, loaded, firstPass } = useFrameEngine(base, base === FILM.qhd ? 26 : base === FILM.hd ? (lowMem ? 24 : 40) : lowMem ? 36 : 64, !reduce)
   const [minIntro, setMinIntro] = useState(true)
   const [finale, setFinale] = useState(false)
   // landscape screens: the trophy scene on the left, the logo on the right; tall ones stack them
@@ -447,13 +448,11 @@ export function Cinematic() {
 
   if (reduce) {
     return (
-      <section className="relative h-[100svh] overflow-clip bg-ink-950">
+      <section className="relative min-h-dvh bg-ink-950">
         <img src={FILM.posterLast} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
         <Hud />
-        <div className="relative flex h-full flex-col items-center justify-center px-5 text-center">
-          <h1 className="w-[min(92vw,720px)]">
-            <EmblemIntro />
-          </h1>
+        <div className="relative flex min-h-dvh flex-col items-center justify-center px-5 pt-20 pb-6 text-center">
+          <EmblemIntro className="w-[min(88vw,64dvh,720px)]" />
           <FinaleButtons />
         </div>
       </section>
@@ -466,7 +465,7 @@ export function Cinematic() {
 
   return (
     <div ref={wrap} className="relative h-[720vh] bg-ink-950">
-      <section ref={stage} aria-label="The Legend of Cognitia" data-loaded={loaded} data-finale={finale} className="sticky top-0 h-[100svh] overflow-clip bg-ink-950 select-none">
+      <section ref={stage} aria-label="The Legend of Cognitia" data-loaded={loaded} data-finale={finale} className="sticky top-0 h-dvh overflow-clip bg-ink-950 select-none">
         {/* the film: it never moves; at the end the logo comes to it */}
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
 
@@ -521,9 +520,7 @@ export function Cinematic() {
               transition={{ duration: 0.5, delay: 0.2 }}
               className={cn('absolute inset-0 z-20 flex flex-col items-center px-5 text-center', wide ? 'justify-center pt-10 pr-[3vw] pl-[56vw]' : 'justify-end pb-[10svh]')}
             >
-              <h1 className={cn('relative', wide ? 'w-[min(38vw,580px)]' : 'w-[min(88vw,460px)]')}>
-                <EmblemIntro play={finale} soft />
-              </h1>
+              <EmblemIntro className={wide ? 'w-[min(38vw,68dvh,580px)]' : 'w-[min(88vw,54dvh,460px)]'} play={finale} soft />
               <FinaleButtons />
             </motion.div>
           )}
@@ -563,7 +560,7 @@ export function Cinematic() {
                 {FEST.institution}
               </motion.p>
               <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 1 }} className="relative mt-2 font-serif text-lg text-parchment-300 italic">
-                &amp; {FEST.organiser} present
+                presents
               </motion.p>
               <motion.img
                 src={IMG.brand.emblem}
@@ -571,7 +568,7 @@ export function Cinematic() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                className="relative mt-7 w-[min(78vw,500px)]"
+                className="relative mt-7 w-[min(78vw,75dvh,500px)]"
               />
               <p className="relative mt-8 font-display text-[clamp(2rem,4vw,2.8rem)] leading-none text-gold-100 tabular-nums" aria-live="off">
                 {Math.round(loadPct)}
@@ -594,10 +591,25 @@ export function Cinematic() {
 function Hud() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const unlock = lockPageScroll()
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false) }
+    const closeOnEscape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    desktop.addEventListener('change', closeOnDesktop)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      unlock()
+      desktop.removeEventListener('change', closeOnDesktop)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
+
   return (
-    <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-5 pt-5 sm:px-10">
-      <Link to="/" aria-label="Cognitia home" className="flex items-center gap-3">
-        <HeaderLogo />
+    <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between px-3 pt-3 sm:px-10 sm:pt-5">
+      <Link to="/" aria-label="Cognitia home" className="flex min-w-0 items-center gap-3">
+        <BrandLogo />
       </Link>
       <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
         {NAV.map(([l, to]) => (
@@ -606,24 +618,24 @@ function Hud() {
           </Link>
         ))}
       </nav>
-      <div className="flex items-center gap-4">
-        <CartButton className="size-9 border-transparent bg-black/20 backdrop-blur-sm" />
-        <Link to={user ? '/profile' : '/login'} aria-label={user ? 'Your profile' : 'Sign in'} className="text-parchment-100 hover:text-blood-400">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-4">
+        <CartButton className="border-transparent bg-black/20 backdrop-blur-sm" />
+        <Link to={user ? '/profile' : '/login'} aria-label={user ? 'Your profile' : 'Sign in'} className="grid size-11 place-items-center text-parchment-100 hover:text-blood-400">
           <User className="size-5" />
         </Link>
-        <button onClick={() => setOpen(true)} className="text-parchment-50 lg:hidden" aria-label="Open menu">
+        <button onClick={() => setOpen(true)} className="grid size-11 place-items-center text-parchment-50 lg:hidden" aria-label="Open menu" aria-expanded={open} aria-controls="home-menu">
           <Menu className="size-6" />
         </button>
       </div>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] flex flex-col bg-ink-950/97 p-6">
-            <button onClick={() => setOpen(false)} className="self-end text-parchment-50" aria-label="Close menu">
+          <motion.div id="home-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-x-0 top-0 z-[60] flex h-dvh flex-col bg-ink-950/97 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <button onClick={() => setOpen(false)} className="grid size-11 shrink-0 place-items-center self-end text-parchment-50" aria-label="Close menu">
               <X className="size-7" />
             </button>
-            <nav className="mt-10 flex flex-col gap-5" aria-label="Menu">
-              {[...NAV, ['Results', '/results'], ['Contact', '/contact'], [user ? 'My profile' : 'Sign in', user ? '/profile' : '/login']].map(([l, to]) => (
-                <Link key={to} to={to} className="stamp text-5xl" onClick={() => setOpen(false)}>
+            <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-1" aria-label="Menu">
+              {[...NAV, ['Stay & Services', '/stay'], ['Announcements', '/announcements'], ['Results', '/results'], ['Contact', '/contact'], [user ? 'My profile' : 'Sign in', user ? '/profile' : '/login']].map(([l, to]) => (
+                <Link key={to} to={to} className="stamp flex min-h-11 items-center text-[clamp(1.45rem,6vw,2.5rem)]" onClick={() => setOpen(false)}>
                   {l}
                 </Link>
               ))}
@@ -635,13 +647,16 @@ function Hud() {
   )
 }
 
-/** Under the logo: the dates and two small buttons, Events and Register, in the site's own style. */
+/** The fest details and action buttons below the logo. */
 function FinaleButtons() {
   const { user } = useAuth()
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.5, duration: 0.8, ease: [0.22, 1, 0.36, 1] }} className="relative mt-3 flex flex-col items-center">
-      <p className="font-display text-[0.7rem] tracking-[0.38em] text-gold-200 uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,.9)]">
-        {fmtDate(FEST.startDate, { day: 'numeric' })}–{fmtDate(FEST.endDate, { day: 'numeric', month: 'short', year: 'numeric' })} · {FEST.shortInstitution}
+      <p className="font-display text-xs tracking-[0.16em] text-gold-100 drop-shadow-[0_2px_10px_rgba(0,0,0,.9)] sm:text-sm">
+        LPU's Inter School Techfest
+      </p>
+      <p className="mt-2 font-display text-[0.7rem] tracking-[0.16em] text-gold-200 drop-shadow-[0_2px_10px_rgba(0,0,0,.9)]">
+        {fmtOrdinalDay(FEST.startDate)} to {fmtOrdinalDay(FEST.endDate)} {fmtDate(FEST.endDate, { month: 'long', year: 'numeric' })}
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Link to="/events" className="btn-ornate is-solid !px-6 !py-3 text-[0.8rem]">

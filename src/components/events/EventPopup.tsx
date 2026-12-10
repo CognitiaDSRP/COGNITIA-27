@@ -6,6 +6,7 @@ import { categoryMeta } from '../../config/categories'
 import { houseOf } from '../../data/houses'
 import { fee, isTeamEvent, teamRange } from '../../services/account'
 import { fmtDateTime, fmtDay, fmtTime, rupees } from '../../utils/format'
+import { lockPageScroll } from '../../utils/scrollLock'
 import { eventImage } from './EventCard'
 import { eventDownload, type FestEvent } from '../../data/events'
 import { RegisterPanel } from './RegisterPanel'
@@ -17,6 +18,7 @@ import { RegisterPanel } from './RegisterPanel'
  */
 export function EventPopup({ event, toRegister, onClose }: { event: FestEvent | null; toRegister?: boolean; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
   const reg = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   useEffect(() => {
@@ -32,18 +34,18 @@ export function EventPopup({ event, toRegister, onClose }: { event: FestEvent | 
       if (e.key === 'Escape' && document.querySelectorAll('[role="dialog"]').length === 1) closeRef.current()
     }
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    const unlock = lockPageScroll()
     const t = setTimeout(() => {
-      panel.current?.focus()
-      const p = panel.current
+      panel.current?.focus({ preventScroll: true })
+      const p = content.current
       const r = reg.current
       if (toRegister && p && r) p.scrollTo({ top: p.scrollTop + r.getBoundingClientRect().top - p.getBoundingClientRect().top - 24, behavior: 'smooth' })
     }, 380)
     return () => {
       clearTimeout(t)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-      prev?.focus()
+      unlock()
+      prev?.focus({ preventScroll: true })
     }
   }, [id, toRegister])
 
@@ -62,11 +64,13 @@ export function EventPopup({ event, toRegister, onClose }: { event: FestEvent | 
             animate={{ y: 0, opacity: 1, scale: 1 }}
             exit={{ y: 30, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-blood-700/40 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl"
+            className="relative flex max-h-[min(92dvh,calc(100dvh-1rem))] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-blood-700/40 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl"
           >
-            <PopupBody event={event} regRef={reg} />
-            <button onClick={onClose} className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-ink-950/80 text-parchment-200 hover:text-parchment-50" aria-label="Close">
-              <X className="size-4" />
+            <div ref={content} className="min-h-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+              <PopupBody event={event} regRef={reg} />
+            </div>
+            <button onClick={onClose} className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-ink-950/90 text-parchment-200 hover:text-parchment-50" aria-label="Close">
+              <X className="size-5" />
             </button>
           </motion.div>
         </motion.div>

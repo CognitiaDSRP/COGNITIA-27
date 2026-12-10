@@ -113,7 +113,7 @@ export default function SchedulePage() {
                   role="tab"
                   aria-selected={d === day}
                   onClick={() => pick(d)}
-                  className={cn('flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-blood-800 font-semibold text-parchment-50' : 'text-parchment-200 hover:bg-blood-900/50')}
+                  className={cn('flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-blood-800 font-semibold text-parchment-50' : 'text-parchment-200 hover:bg-blood-900/50')}
                 >
                   <span className={cn('font-display lg:w-9 text-xs tracking-[0.15em]', d === day ? 'text-parchment-200' : 'text-gold-400')}>{ROMAN[i] ?? i + 1}</span>
                   <span className="flex-1">

@@ -5,7 +5,8 @@ import { Menu, UserRound, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { displayName, isAdmin } from '../../services/account'
 import { cn } from '../../utils/format'
-import { HeaderLogo } from './Logo'
+import { lockPageScroll } from '../../utils/scrollLock'
+import { BrandLogo } from './Logo'
 import { CartButton } from '../cart/Cart'
 
 /** The only pages in the bar, in this order. The logo (top left) is the way back to the landing page. */
@@ -17,8 +18,8 @@ const NAV_LINKS = [
   { to: '/about', label: 'About' },
 ]
 
-/** extra pages in the phone menu (Home, Events, Schedule, Cart and Profile are in the tab bar) */
-const PHONE_MORE = [
+/** Extra pages available from the compact navigation menu. */
+const MORE_LINKS = [
   { to: '/stay', label: 'Stay & Services' },
   { to: '/announcements', label: 'Announcements' },
   { to: '/results', label: 'Results' },
@@ -77,13 +78,27 @@ export function Navbar() {
   }
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    const unlock = lockPageScroll()
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false) }
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) setOpen(false)
+    }
+    desktop.addEventListener('change', closeOnDesktop)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      unlock()
+      desktop.removeEventListener('change', closeOnDesktop)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
   }, [open])
 
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-colors duration-300',
+        'fixed inset-x-0 top-0 transition-colors duration-300',
+        open ? 'z-[65]' : 'z-50',
         // the gallery keeps its picture behind the bar: only a soft shade at the very top, never a solid bar
         overPicture ? cn(open ? 'bg-ink-950' : 'bg-gradient-to-b from-black/70 via-black/30 to-transparent', '[text-shadow:0_1px_6px_rgba(0,0,0,.9)]') : scrolled || open ? 'border-b border-blood-700/35 bg-ink-950/95' : 'bg-gradient-to-b from-ink-950/80 to-transparent',
       )}
@@ -94,7 +109,7 @@ export function Navbar() {
       {/* phones: menu on the left, the gold emblem in the middle, the cart on the right */}
       <nav className={cn('relative grid h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center px-3 md:hidden', !open && 'border-b border-blood-700/35 bg-ink-950/95')} aria-label="Main">
         <button
-          className="grid size-10 place-items-center rounded-full border border-blood-700/50 text-gold-200"
+          className="grid size-11 place-items-center rounded-full border border-blood-700/50 text-gold-200"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-nav"
@@ -103,13 +118,13 @@ export function Navbar() {
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
         <Link to="/" aria-label="Cognitia: back to the opening" className="flex justify-center">
-          <HeaderLogo />
+          <BrandLogo />
         </Link>
         <CartButton className="justify-self-end" />
       </nav>
       <nav className="mx-auto hidden h-16 w-full max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-8 md:grid" aria-label="Main">
         <Link to="/" aria-label="Cognitia: back to the opening" className="flex shrink-0 items-center justify-self-start">
-          <HeaderLogo />
+          <BrandLogo />
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -149,24 +164,24 @@ export function Navbar() {
 
       <AnimatePresence>
         {open && (
-          <motion.div id="mobile-nav" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: '100dvh' }} exit={{ opacity: 0, height: 0 }} className="overflow-y-auto bg-ink-950 lg:hidden">
-            <ul className="flex flex-col px-6 py-6">
+          <motion.nav id="mobile-nav" aria-label="More pages" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="h-[calc(100dvh-3.5rem-1px)] overflow-y-auto overscroll-contain bg-ink-950 md:h-[calc(100dvh-4rem-1px)] lg:hidden">
+            <ul className="flex flex-col px-6 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               {NAV_LINKS.map((l, i) => (
                 <motion.li key={l.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
-                  <NavLink to={l.to} className={({ isActive }) => cn('block border-b border-blood-700/30 py-4 font-display text-xl tracking-[0.12em] uppercase', isActive ? 'text-gold-300' : 'text-parchment-200')}>
+                  <NavLink to={l.to} onClick={() => setOpen(false)} className={({ isActive }) => cn('block border-b border-blood-700/30 py-4 font-display text-xl tracking-[0.12em] uppercase', isActive ? 'text-gold-300' : 'text-parchment-200')}>
                     {l.label}
                   </NavLink>
                 </motion.li>
               ))}
-              {PHONE_MORE.map((l, i) => (
-                <motion.li key={l.to} className="md:hidden" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + i) * 0.04 }}>
-                  <NavLink to={l.to} className={({ isActive }) => cn('block border-b border-blood-700/30 py-4 font-display text-xl tracking-[0.12em] uppercase', isActive ? 'text-gold-300' : 'text-parchment-200')}>
+              {MORE_LINKS.map((l, i) => (
+                <motion.li key={l.to} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: (NAV_LINKS.length + i) * 0.04 }}>
+                  <NavLink to={l.to} onClick={() => setOpen(false)} className={({ isActive }) => cn('block border-b border-blood-700/30 py-4 font-display text-xl tracking-[0.12em] uppercase', isActive ? 'text-gold-300' : 'text-parchment-200')}>
                     {l.label}
                   </NavLink>
                 </motion.li>
               ))}
             </ul>
-                      </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>

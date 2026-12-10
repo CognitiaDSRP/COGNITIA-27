@@ -80,8 +80,8 @@ export function FloatingStopwatch() {
           <Watch sec={sec} min={min} gear={gear} />
         </span>
         <span className="rounded-md border border-parchment-400/25 bg-ink-950 px-3 py-1 text-left group-hover:border-parchment-300">
-          <span className="block text-[0.55rem] font-bold tracking-[0.24em] text-gold-400 uppercase">{before ? 'Cognitia in' : during ? 'Live · ends in' : 'Cognitia'}</span>
-          <span className="block font-display text-sm text-parchment-50 tabular-nums">{before || during ? `${c.d}d ${pad(c.h)}h ${pad(c.m)}m ${pad(c.s)}s` : 'See you next year'}</span>
+          <span className="block text-[0.65rem] font-bold tracking-[0.2em] text-gold-400 uppercase">{before ? 'Cognitia in' : during ? 'Live · ends in' : 'Cognitia'}</span>
+          <span className="block font-display text-base text-parchment-50 tabular-nums">{before || during ? `${c.d}d ${pad(c.h)}h ${pad(c.m)}m ${pad(c.s)}s` : 'See you next year'}</span>
         </span>
       </button>
     </div>

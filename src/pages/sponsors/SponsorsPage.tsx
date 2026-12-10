@@ -59,12 +59,12 @@ export default function SponsorsPage() {
 
       <section className="relative -mb-16 border-t border-gold-400/20 bg-ink-950 pt-20 pb-36 shadow-[0_-30px_60px_-20px_rgba(0,0,0,.8)]">
         <div className="container-x">
-        <div className="mx-auto grid max-w-5xl items-center gap-10 rounded-3xl border border-gold-400/20 bg-ink-900 p-8 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
-          <div>
+        <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] items-center gap-7 rounded-3xl border border-gold-400/20 bg-ink-900 p-5 sm:gap-10 sm:p-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <div className="min-w-0">
             <h2 className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.2rem)] tracking-[0.05em] uppercase">Partner with Cognitia</h2>
             <p className="mt-3 max-w-xl text-parchment-300">Contact the organising team about title, event and media partnerships.</p>
-            <a href={`mailto:${FEST.contact.sponsorEmail}?subject=Cognitia sponsorship enquiry`} className="btn-ornate is-solid mt-7">
-              <Mail className="size-4" aria-hidden /> {FEST.contact.sponsorEmail}
+            <a href={`mailto:${FEST.contact.sponsorEmail}?subject=Cognitia sponsorship enquiry`} className="btn-ornate is-solid mt-7 max-w-full !px-4 text-center">
+              <Mail className="size-4 shrink-0" aria-hidden /> <span className="wrap-anywhere">{FEST.contact.sponsorEmail}</span>
             </a>
           </div>
           <ul className="grid gap-3 text-left">

@@ -8,6 +8,7 @@ import { HouseGallery } from '../../components/about/HouseGallery'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { CountUp } from '../../components/common/Motion'
 import { ParticleLogo } from '../../components/about/ParticleLogo'
+import { PatronsSection } from '../../components/about/PatronsSection'
 import { teamRange } from '../../services/account'
 import type { FestEvent } from '../../data/events'
 import { cn } from '../../utils/format'
@@ -28,7 +29,7 @@ const dayOf = (e: FestEvent) => (e.start_time ? e.start_time.slice(0, 10) : null
 
 /** About: the Cognitia logo in particles as the opening, then the story with the key numbers, the three days, the four houses with their events, and questions. */
 export default function AboutPage() {
-  useDocumentMeta('About', 'About Cognitia, the inter-school techfest of Lovely Professional University organised by DSRP: four houses, twenty events, 18 to 20 February.')
+  useDocumentMeta('About', 'Meet the patrons and organizing committee of Cognitia, the inter-school techfest of Lovely Professional University.')
   const { data: events } = useEvents()
   const all = events ?? []
   // the houses, days and numbers all come from src/data/events.json
@@ -145,6 +146,8 @@ export default function AboutPage() {
       )}
 
       <HouseGallery houses={houses} />
+
+      <PatronsSection />
 
       {/* questions, and who to ask */}
       <section id="faqs" className="container-x scroll-mt-28 pb-28">
