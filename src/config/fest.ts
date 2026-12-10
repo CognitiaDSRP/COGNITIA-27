@@ -28,6 +28,7 @@ export const FEST = {
   },
   social: {
     instagram: 'https://instagram.com/',
+    whatsapp: 'https://chat.whatsapp.com/LXkJRCKhM5G8jp8Fg3qtF1',
     linkedin: 'https://linkedin.com/',
     youtube: 'https://youtube.com/',
   },

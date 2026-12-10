@@ -27,6 +27,7 @@ const columns: RidgelineColumn[] = [
 
 const socials: RidgelineSocial[] = [
   { icon: 'instagram', href: FEST.social.instagram, label: 'Cognitia on Instagram' },
+  { icon: 'whatsapp', href: FEST.social.whatsapp, label: 'Join the Cognitia WhatsApp group' },
   { icon: 'linkedin', href: FEST.social.linkedin, label: 'Cognitia on LinkedIn' },
   { icon: 'youtube', href: FEST.social.youtube, label: 'Cognitia on YouTube' },
 ]

@@ -53,7 +53,7 @@ export interface RidgelineColumn {
   links: RidgelineLink[]
 }
 
-export type RidgelineSocialIcon = "x" | "instagram" | "linkedin" | "github" | "youtube"
+export type RidgelineSocialIcon = "x" | "instagram" | "linkedin" | "github" | "youtube" | "whatsapp"
 
 export interface RidgelineSocial {
   icon: RidgelineSocialIcon
@@ -177,6 +177,7 @@ const DEFAULT_SOCIALS: RidgelineSocial[] = [
 const SOCIAL_NAMES: RidgelineSocialNameMap = {
   x: "X",
   instagram: "Instagram",
+  whatsapp: "WhatsApp",
   linkedin: "LinkedIn",
   github: "GitHub",
   youtube: "YouTube",
@@ -958,6 +959,18 @@ function SocialIcon({ icon }: { icon: RidgelineSocialIcon }) {
         <rect x="3" y="3" width="18" height="18" rx="5" />
         <circle cx="12" cy="12" r="4.2" />
         <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    )
+  }
+  if (icon === "whatsapp") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+        <path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.45L3.5 20.5l1.4-4.15A8.5 8.5 0 1 1 20.5 11.7z" />
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M9.2 7.6c.2-.4.5-.4.8-.4h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6 0l.7-.6c.2-.2.5-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .3 0 .6-.4.8-.6.4-1.3.6-2 .5-3.1-.5-5.6-3-6.1-6.1-.1-.7.1-1.4.5-2z"
+        />
       </svg>
     )
   }
