@@ -86,23 +86,37 @@ export function GoogleSignIn({ onToken, busy }: { onToken: (idToken: string) => 
   useEffect(() => {
     if (!clientId) return
     let gone = false
+    let observer: ResizeObserver | undefined
     loadGsi()
       .then(() => {
-        if (gone || !box.current || !window.google) return
-        window.google.accounts.id.initialize({ client_id: clientId, callback: (r) => cb.current(r.credential) })
-        window.google.accounts.id.renderButton(box.current, {
-          type: 'standard',
-          theme: 'filled_black',
-          size: 'large',
-          shape: 'rectangular',
-          text: 'continue_with',
-          logo_alignment: 'left',
-          width: Math.min(400, box.current.clientWidth || 360),
-        })
+        const target = box.current
+        const google = window.google?.accounts.id
+        if (gone || !target || !google) return
+        google.initialize({ client_id: clientId, callback: (r) => cb.current(r.credential) })
+        let renderedWidth = 0
+        const render = () => {
+          const width = Math.min(400, target.clientWidth)
+          if (!width || width === renderedWidth) return
+          renderedWidth = width
+          target.replaceChildren()
+          google.renderButton(target, {
+            type: 'standard',
+            theme: 'filled_black',
+            size: 'large',
+            shape: 'rectangular',
+            text: 'continue_with',
+            logo_alignment: 'left',
+            width,
+          })
+        }
+        render()
+        observer = new ResizeObserver(render)
+        observer.observe(target)
       })
-      .catch(() => setFailed(true))
+      .catch(() => { if (!gone) setFailed(true) })
     return () => {
       gone = true
+      observer?.disconnect()
     }
   }, [clientId])
 
@@ -117,7 +131,7 @@ export function GoogleSignIn({ onToken, busy }: { onToken: (idToken: string) => 
   if (clientId && !failed) {
     return (
       <div className="relative">
-        <div ref={box} className="flex min-h-11 justify-center [color-scheme:light]" />
+        <div ref={box} className="flex min-h-11 min-w-0 w-full justify-center [color-scheme:light]" />
         {busy && (
           <div className="absolute inset-0 grid place-items-center bg-ink-950/80">
             <Spinner />

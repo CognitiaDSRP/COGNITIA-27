@@ -9,6 +9,7 @@ import { useEvents, useMyEntries } from '../../hooks/queries'
 import { fee, isTeamEvent, registrationWindow, teamRange, WINDOW_META } from '../../services/account'
 import type { CEvent } from '../../services/catalyst'
 import { cn, fmtDateTime, rupees } from '../../utils/format'
+import { lockPageScroll } from '../../utils/scrollLock'
 import { eventImage } from '../events/EventCard'
 
 /** Why an event in the cart can't be checked out right now (or null when it can). */
@@ -42,7 +43,7 @@ export function AddToCart({ event, compact, className }: { event: CEvent; compac
         aria-label={inCart ? `Remove ${event.name} from the cart` : `Add ${event.name} to the cart`}
         title={inCart ? 'In your cart' : 'Add to cart'}
         className={cn(
-          'relative z-10 grid size-9 shrink-0 place-items-center rounded-full border transition',
+          'relative z-10 grid size-11 shrink-0 place-items-center rounded-full border transition md:size-9',
           inCart ? 'border-emerald-400/60 bg-emerald-400/15 text-emerald-200' : 'border-blood-500/45 text-gold-200 hover:border-blood-500/70 hover:bg-blood-900/50',
           className,
         )}
@@ -66,7 +67,7 @@ export function CartButton({ className }: { className?: string }) {
       type="button"
       onClick={() => setOpen(true)}
       aria-label={count ? `Your cart: ${count} event${count === 1 ? '' : 's'}` : 'Your cart is empty'}
-      className={cn('relative grid size-10 place-items-center rounded-full border border-blood-700/50 text-gold-200 transition hover:border-blood-500/70 hover:bg-blood-900/50', className)}
+      className={cn('relative grid size-11 place-items-center rounded-full border border-blood-700/50 text-gold-200 transition hover:border-blood-500/70 hover:bg-blood-900/50 md:size-10', className)}
     >
       <ShoppingBag className="size-[18px]" aria-hidden />
       <AnimatePresence>
@@ -98,10 +99,10 @@ export function CartDrawer() {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    const unlock = lockPageScroll()
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      unlock()
     }
   }, [open, setOpen])
 
@@ -127,19 +128,19 @@ export function CartDrawer() {
             className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-blood-700/45 bg-[linear-gradient(180deg,#1a0b0c,#0d0707)] shadow-[-30px_0_80px_-20px_rgba(0,0,0,.9)]"
           >
             <div className="h-px bg-gradient-to-r from-transparent via-gold-300/70 to-transparent" aria-hidden />
-            <header className="flex items-center justify-between px-6 pt-6 pb-4">
+            <header className="flex shrink-0 items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-6 sm:pt-6 sm:pb-4">
               <div>
                 <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-400 uppercase">Your cart</p>
                 <h2 className="font-display text-2xl tracking-[0.04em] text-parchment-50 uppercase">
                   {lines.length} event{lines.length === 1 ? '' : 's'}
                 </h2>
               </div>
-              <button onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full border border-white/10 text-parchment-200 hover:text-parchment-50" aria-label="Close the cart">
+              <button onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full border border-white/10 text-parchment-200 hover:text-parchment-50" aria-label="Close the cart">
                 <X className="size-4" />
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-6">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6">
               {lines.length === 0 ? (
                 <div className="grid h-full place-items-center pb-16 text-center">
                   <div>
@@ -173,7 +174,7 @@ export function CartDrawer() {
                           </div>
                           <div className="flex flex-col items-end justify-between">
                             <span className={cn('font-display', fee(e) ? 'text-gold-100' : 'text-emerald-300')}>{rupees(fee(e))}</span>
-                            <button onClick={() => cart.remove(e.event_id)} className="text-parchment-400 hover:text-blood-300" aria-label={`Remove ${e.name}`}>
+                            <button onClick={() => cart.remove(e.event_id)} className="grid size-11 place-items-center text-parchment-400 hover:text-blood-300" aria-label={`Remove ${e.name}`}>
                               <Trash2 className="size-4" />
                             </button>
                           </div>
@@ -186,7 +187,7 @@ export function CartDrawer() {
             </div>
 
             {lines.length > 0 && (
-              <footer className="border-t border-blood-700/40 px-6 pt-4 pb-6">
+              <footer className="shrink-0 border-t border-blood-700/40 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4">
                 <div className="flex items-baseline justify-between">
                   <span className="text-sm text-parchment-300">
                     Total · {ready.length} event{ready.length === 1 ? '' : 's'}

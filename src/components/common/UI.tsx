@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, Home, X, type LucideIcon } from 'lucide-react'
 import { cn } from '../../utils/format'
+import { lockPageScroll } from '../../utils/scrollLock'
 import { WINDOW_META, type Window } from '../../services/account'
 import { Divider } from './Ornaments'
 import { PhoneHero } from './Phone'
@@ -145,9 +146,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     if (!open) return
     const prev = document.activeElement as HTMLElement | null
     const onKey = (e: KeyboardEvent) => {
+      if (ref.current !== Array.from(document.querySelectorAll('[aria-modal="true"]')).at(-1)) return
       if (e.key === 'Escape') closeRef.current()
       if (e.key === 'Tab' && ref.current) {
-        const f = ref.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        const f = Array.from(ref.current.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter((el) => el.getClientRects().length > 0 && !el.matches(':disabled'))
         if (!f.length) return
         const first = f[0]
         const last = f[f.length - 1]
@@ -161,12 +163,13 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       }
     }
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    setTimeout(() => ref.current?.querySelector<HTMLElement>('input, button')?.focus(), 50)
+    const unlock = lockPageScroll()
+    const focus = setTimeout(() => ref.current?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true }), 50)
     return () => {
+      clearTimeout(focus)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-      prev?.focus()
+      unlock()
+      prev?.focus({ preventScroll: true })
     }
   }, [open])
 
@@ -184,15 +187,17 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 30, opacity: 0 }}
-            className={cn('panel relative max-h-[92vh] w-full overflow-y-auto rounded-b-none p-6 sm:rounded-xl sm:p-8', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+            className={cn('panel relative flex max-h-[min(92dvh,calc(100dvh-1rem))] w-full flex-col overflow-hidden rounded-b-none sm:rounded-xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
           >
-            <div className="mb-5 flex items-start justify-between gap-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-2 sm:px-8 sm:pt-7">
               <h2 className="text-lg leading-snug font-normal tracking-[0.05em] uppercase">{title}</h2>
-              <button onClick={onClose} className="rounded p-1 text-parchment-400 hover:text-parchment-50" aria-label="Close dialog">
+              <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded text-parchment-400 hover:text-parchment-50" aria-label="Close dialog">
                 <X className="size-5" />
               </button>
             </div>
-            {children}
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-8">
+              {children}
+            </div>
           </motion.div>
         </motion.div>
       )}
@@ -223,7 +228,7 @@ export function ConfirmDialog({
   return (
     <Modal open={open} onClose={onCancel} title={title}>
       <div className="text-parchment-300">{body}</div>
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-6 flex flex-wrap justify-end gap-3">
         <button onClick={onCancel} className="btn btn-ghost">
           Go back
         </button>

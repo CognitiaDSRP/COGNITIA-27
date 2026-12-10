@@ -3,6 +3,14 @@ const tz = 'Asia/Kolkata'
 export const fmtDate = (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) =>
   new Intl.DateTimeFormat('en-IN', { timeZone: tz, ...opts }).format(new Date(iso))
 
+const ordinalRules = new Intl.PluralRules('en', { type: 'ordinal' })
+const ordinalSuffixes = { one: 'st', two: 'nd', few: 'rd', other: 'th', zero: 'th', many: 'th' }
+
+export const fmtOrdinalDay = (iso: string) => {
+  const day = fmtDate(iso, { day: 'numeric' })
+  return `${day}${ordinalSuffixes[ordinalRules.select(Number(day))]}`
+}
+
 export const fmtTime = (iso: string) =>
   new Intl.DateTimeFormat('en-IN', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso))
 

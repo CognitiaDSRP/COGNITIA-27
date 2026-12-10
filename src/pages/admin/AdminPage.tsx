@@ -253,7 +253,7 @@ function Registrations({ byId }: { byId: Map<string, CUser> }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <select aria-label="Event" className="field w-auto" value={eventId} onChange={(e) => setEventId(Number(e.target.value))}>
+        <select aria-label="Event" className="field w-auto max-w-full" value={eventId} onChange={(e) => setEventId(Number(e.target.value))}>
           <option value={0}>All events</option>
           {events.data?.map((e) => (
             <option key={e.event_id} value={e.event_id}>

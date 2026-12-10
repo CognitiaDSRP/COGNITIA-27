@@ -1,8 +1,8 @@
 import { IMG } from '../../config/images'
 import { cn } from '../../utils/format'
 
-export function HeaderLogo() {
-  return <img src={IMG.brand.emblem} alt="Cognitia" width={1300} height={578} className="block h-12 w-auto object-contain md:h-14" />
+export function BrandLogo({ className = 'w-40 sm:w-52 md:w-60' }: { className?: string }) {
+  return <img src={IMG.brand.webLogo} alt="Cognitia" width={1920} height={348} className={cn('block h-auto max-w-full', className)} />
 }
 
 /** The "O" of the wordmark: a thin ring pierced by a four-point star. */
@@ -39,7 +39,7 @@ export function Wordmark({ className }: { className?: string }) {
   )
 }
 
-/** Compact wordmark for the footer and sign-in form. */
+/** Compact wordmark for the sign-in form. */
 export function Logo({ size = 'md', className }: { size?: 'sm' | 'md' | 'lg' | 'xl'; className?: string }) {
   const text = { sm: 'text-xl', md: 'text-2xl', lg: 'text-4xl', xl: 'text-[clamp(3rem,9vw,7.5rem)]' }[size]
   return (

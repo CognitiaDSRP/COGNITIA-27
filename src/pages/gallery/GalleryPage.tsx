@@ -6,6 +6,7 @@ import { GALLERY, type GalleryItem } from '../../data/gallery'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { IMG } from '../../config/images'
 import { cn } from '../../utils/format'
+import { lockPageScroll } from '../../utils/scrollLock'
 import { Globe } from '../../components/gallery/Globe'
 
 /** the sphere looks fuller with more tiles than photos: repeat the set (fewer tiles on small screens) */
@@ -229,6 +230,7 @@ export default function GalleryPage() {
  * step through the photos. On phones it rises from the bottom and the text scrolls under the photo.
  */
 function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: number | null) => void }) {
+  const reduce = useReducedMotion()
   const panel = useRef<HTMLDivElement>(null)
   const change = useRef(onChange)
   useEffect(() => {
@@ -249,14 +251,13 @@ function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: 
       else if (e.key === 'ArrowLeft') change.current(((idx.current ?? 0) - 1 + n) % n)
     }
     document.addEventListener('keydown', onKey)
-    const overflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const t = setTimeout(() => panel.current?.focus(), 50)
+    const unlock = lockPageScroll()
+    const t = setTimeout(() => panel.current?.focus({ preventScroll: true }), 50)
     return () => {
       clearTimeout(t)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = overflow
-      prev?.focus()
+      unlock()
+      prev?.focus({ preventScroll: true })
     }
   }, [isOpen])
 
@@ -267,7 +268,7 @@ function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: 
   return createPortal(
     <AnimatePresence>
       {g && (
-        <motion.div key="photo-window" className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+        <motion.div key="photo-window" className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-6" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0 }} transition={{ duration: 0.25 }}>
           <div className="absolute inset-0 bg-black/80 backdrop-blur-[2px]" onClick={close} aria-hidden />
           <motion.div
             ref={panel}
@@ -275,34 +276,31 @@ function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: 
             role="dialog"
             aria-modal="true"
             aria-label={g.title}
-            initial={{ y: 40, opacity: 0, scale: 0.97 }}
+            initial={reduce ? false : { y: 40, opacity: 0, scale: 0.97 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 30, opacity: 0, scale: 0.98 }}
+            exit={reduce ? undefined : { y: 30, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex max-h-[92svh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-blood-700/45 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl md:grid md:grid-cols-[1.6fr_1fr]"
+            className="relative flex h-[min(92dvh,36rem)] max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-blood-700/45 bg-gradient-to-b from-ink-900 to-ink-950 shadow-[0_40px_120px_-30px_rgba(0,0,0,.9)] outline-none sm:rounded-2xl md:grid md:h-auto md:grid-cols-[1.6fr_1fr]"
           >
-            <div className="relative shrink-0 bg-black">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.img
-                  key={g.id}
-                  src={g.full}
-                  alt={g.caption}
-                  decoding="async"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="aspect-video w-full object-cover md:h-full md:max-h-[80svh]"
-                />
-              </AnimatePresence>
-              <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="absolute top-1/2 left-2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-ink-950/75 text-parchment-100 hover:bg-ink-950 focus-visible:outline-2 focus-visible:outline-gold-300">
+            <div className="relative h-[min(56.25vw,48dvh)] shrink-0 bg-black md:h-auto">
+              <motion.img
+                key={g.id}
+                src={g.full}
+                alt={g.caption}
+                decoding="async"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
+                className="h-full w-full object-contain md:max-h-[80dvh] md:object-cover"
+              />
+              <button type="button" onClick={() => step(-1)} aria-label="Previous photo" className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-ink-950/75 text-parchment-100 hover:bg-ink-950 focus-visible:outline-2 focus-visible:outline-gold-300">
                 <ChevronLeft className="size-5" aria-hidden />
               </button>
-              <button type="button" onClick={() => step(1)} aria-label="Next photo" className="absolute top-1/2 right-2 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-ink-950/75 text-parchment-100 hover:bg-ink-950 focus-visible:outline-2 focus-visible:outline-gold-300">
+              <button type="button" onClick={() => step(1)} aria-label="Next photo" className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-ink-950/75 text-parchment-100 hover:bg-ink-950 focus-visible:outline-2 focus-visible:outline-gold-300">
                 <ChevronRight className="size-5" aria-hidden />
               </button>
             </div>
-            <div className="min-h-0 overflow-y-auto p-5 sm:p-7">
+            <div className="min-h-0 overflow-y-auto overscroll-contain p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-7">
               <p className="text-sm font-medium text-parchment-300">{g.chapter}</p>
               <h2 className="mt-2 font-display text-2xl leading-tight tracking-[0.05em] text-white uppercase sm:text-3xl">{g.title}</h2>
               <p className="mt-2 text-slate-200">{g.caption}</p>
@@ -311,7 +309,7 @@ function PhotoWindow({ index, onChange }: { index: number | null; onChange: (i: 
                 {index! + 1} / {GALLERY.length}
               </p>
             </div>
-            <button type="button" onClick={close} aria-label="Close" className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-ink-950/80 text-parchment-200 hover:text-parchment-50 focus-visible:outline-2 focus-visible:outline-gold-300">
+            <button type="button" onClick={close} aria-label="Close" className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-ink-950/80 text-parchment-200 hover:text-parchment-50 focus-visible:outline-2 focus-visible:outline-gold-300">
               <X className="size-4" aria-hidden />
             </button>
           </motion.div>

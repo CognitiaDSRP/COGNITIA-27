@@ -95,6 +95,7 @@ function useDoorTransition() {
     }
     if (reduce) {
       setShown(latest.current)
+      window.scrollTo({ top: 0, behavior: 'instant' })
       return
     }
     if (phase === 'idle') setPhase('closing')
@@ -103,7 +104,7 @@ function useDoorTransition() {
 
   const onClosed = () => {
     setShown(latest.current)
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
     setTimeout(() => setPhase('opening'), 320)
   }
   const onOpened = () => setPhase('idle')
