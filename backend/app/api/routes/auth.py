@@ -22,7 +22,8 @@ def auth_config():
 
 def _private(user: User) -> dict:
     return {"id": user.user_id, "uid": user.uid, "email": user.email, "first_name": user.first_name,
-            "last_name": user.last_name, "phone_number": user.phone, "school_name": user.school_name, "university_id": user.university_id,
+            "last_name": user.last_name, "phone_number": user.phone, "school_name": user.school_name,
+            "university_id": user.university_id, "year_of_study": user.year_of_study,
             "role": user.role, "account_status": user.account_status}
 
 

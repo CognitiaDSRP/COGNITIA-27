@@ -15,7 +15,8 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 def _private(user: User) -> dict:
     return {"id": user.user_id, "uid": user.uid, "email": user.email, "first_name": user.first_name,
-            "last_name": user.last_name, "phone_number": user.phone, "school_name": user.school_name, "university_id": user.university_id,
+            "last_name": user.last_name, "phone_number": user.phone, "school_name": user.school_name,
+            "university_id": user.university_id, "year_of_study": user.year_of_study,
             "role": user.role, "account_status": user.account_status}
 
 
@@ -62,11 +63,12 @@ def update_profile(data: UserUpdate, db: Session = Depends(get_db), user: User =
 def create_user(data: UserCreate, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     user = User(user_id=data.user_id, uid=data.uid, email=str(data.email).lower(),
                 first_name=data.first_name.strip(), last_name=data.last_name.strip(), phone=data.phone,
-                university_id=data.university_id, school_name=data.school_name, role="user", account_status="active")
+                university_id=data.university_id, school_name=data.school_name, year_of_study=data.year_of_study,
+                role="user", account_status="active")
     try:
         db.add(user)
         db.flush()
-        _audit(db, admin, user, "user_created", ["first_name", "last_name", "email", "phone", "university_id", "school_name"])
+        _audit(db, admin, user, "user_created", ["first_name", "last_name", "email", "phone", "university_id", "school_name", "year_of_study"])
         db.commit()
         db.refresh(user)
         return _private(user)
