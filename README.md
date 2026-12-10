@@ -56,7 +56,7 @@ Browsing (events, schedule, sponsors, gallery) makes no backend calls. A signed-
 
 ## Deploying
 
-`npm run build` outputs a static site in `dist/`. Any static host works; the app is a single-page app, so unknown paths must fall back to `index.html`. `vercel.json` (Vercel) and `public/_redirects` with `public/_headers` (Netlify, Cloudflare Pages) already set this up, along with long-lived caching for hashed assets and the film frames.
+`npm run build` outputs a static site in `dist/`. Client-side routes fall back to `index.html` through `vercel.json` on Vercel, `netlify.toml` on Netlify, and `wrangler.jsonc` on Cloudflare Workers. Cloudflare Pages uses its default single-page app routing. `public/_headers` provides cache rules for Netlify and Cloudflare, and `vercel.json` provides the Vercel cache rules.
 
 Before going live:
 
