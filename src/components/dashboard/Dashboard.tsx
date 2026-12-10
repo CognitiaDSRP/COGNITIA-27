@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { CEREMONIES as SCHEDULE_CEREMONIES } from '../../data/content'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BedDouble, University, CalendarDays, Check, ChevronRight, Copy, Crown, Flame, GraduationCap, Hourglass, IdCard, Link2, Pencil, Plus, ReceiptText, Ticket, Trophy, Users, X } from 'lucide-react'
@@ -203,11 +204,13 @@ function Road({ points, width, height }: { points: [number, number][]; width: nu
   )
 }
 
-/** The two ceremonies every participant's road starts and ends with (not in the events data; times chosen to
- *  sit before the first event on Day 1 and after the last one on Day 3: change them here when they're announced). */
+/** The two ceremonies every participant's road starts and ends with. Their times come from the fest schedule
+ *  (src/data/content.ts, which follows FEST.startDate), so they move when the fest dates change. */
+const FEST_OPENING = SCHEDULE_CEREMONIES.find((c) => c.id === 's1')!
+const FEST_CLOSING = SCHEDULE_CEREMONIES.find((c) => c.id === 's4')!
 export const CEREMONIES = {
-  open: { name: 'Inauguration Ceremony', note: 'Day 1 · Cognitia ’27 opens', start_time: '2027-02-18T09:00:00+05:30', end_time: null as string | null },
-  close: { name: 'Closing Ceremony', note: 'Day 3 · results and farewell', start_time: '2027-02-20T16:00:00+05:30', end_time: null as string | null },
+  open: { name: 'Inauguration Ceremony', note: 'Day 1 · Cognitia ’27 opens', start_time: FEST_OPENING.start, end_time: null as string | null },
+  close: { name: 'Closing Ceremony', note: 'Day 3 · results and farewell', start_time: FEST_CLOSING.start, end_time: null as string | null },
 }
 
 type Stop = { type: 'ceremony'; c: (typeof CEREMONIES)['open']; icon: typeof Users } | { type: 'event'; entry: MyEntry } | { type: 'add' }

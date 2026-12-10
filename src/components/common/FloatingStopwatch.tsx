@@ -79,8 +79,8 @@ export function FloatingStopwatch() {
         <span className="block w-9 md:w-12">
           <Watch sec={sec} min={min} gear={gear} />
         </span>
-        <span className="rounded-md border border-parchment-400/25 bg-ink-950 px-3 py-1 text-left group-hover:border-parchment-300">
-          <span className="block text-[0.65rem] font-bold tracking-[0.2em] text-gold-400 uppercase">{before ? 'Cognitia in' : during ? 'Live · ends in' : 'Cognitia'}</span>
+        <span className="rounded-lg border border-[#b54953] bg-[#0b0506] px-3 py-1 text-left group-hover:bg-blood-800">
+          <span className="block text-[0.65rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">{before ? 'Cognitia in' : during ? 'Live · ends in' : 'Cognitia'}</span>
           <span className="block font-display text-base text-parchment-50 tabular-nums">{before || during ? `${c.d}d ${pad(c.h)}h ${pad(c.m)}m ${pad(c.s)}s` : 'See you next year'}</span>
         </span>
       </button>
@@ -232,13 +232,14 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.97 }}
       transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="absolute bottom-full left-1/2 mb-3 max-h-[70dvh] w-[min(calc(100vw-2rem),360px)] origin-bottom -translate-x-1/2 overflow-x-hidden overflow-y-auto rounded-2xl border border-gold-400/25 bg-ink-950/97 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] md:right-0 md:left-auto md:origin-bottom-right md:translate-x-0"
+      className="clock-card absolute bottom-full left-1/2 mb-3 max-h-[70dvh] w-[min(calc(100vw-2rem),360px)] origin-bottom -translate-x-1/2 overflow-x-hidden overflow-y-auto rounded-2xl border border-[#66343a] bg-[#100708] text-parchment-50 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9),inset_0_1px_0_rgb(255_163_169/.08)] md:right-0 md:left-auto md:origin-bottom-right md:translate-x-0"
     >
       <div className="relative px-5 pt-5 pb-4">
-        <button onClick={onClose} className="absolute top-3 right-3 grid size-8 place-items-center rounded-full text-parchment-400 hover:bg-white/5 hover:text-parchment-50" aria-label="Close">
+        <button onClick={onClose} className="absolute top-3 right-3 grid size-8 place-items-center rounded-full border border-[#b54953] bg-[#0b0506] text-parchment-100 hover:bg-blood-800" aria-label="Close">
           <X className="size-4" />
         </button>
-        <p className="text-[0.6rem] font-bold tracking-[0.3em] text-gold-400 uppercase">{before ? 'The gates open in' : during ? `Day ${day} of 3 · ends in` : 'Cognitia 2027'}</p>
+        <h2 className="pr-10 font-deco text-2xl leading-tight text-gold-300 drop-shadow-[0_0_14px_rgb(240_200_115/.25)]">The Fest Clock</h2>
+        <p className="mt-2 pr-10 text-[0.68rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">{before ? 'The gates open in' : during ? `Day ${day} of 3 · ends in` : 'Cognitia 2027'}</p>
         {before || during ? (
           <div className="mt-3 grid grid-cols-4 gap-2 text-center">
             {(
@@ -249,20 +250,20 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
                 [c.s, 'Secs'],
               ] as const
             ).map(([v, l]) => (
-              <div key={l} className="rounded-xl border border-gold-400/15 bg-ink-900/70 py-2.5">
+              <div key={l} className="rounded-xl border border-[#8e3942]/70 bg-[#080404] py-2.5">
                 <p className="font-display text-2xl text-parchment-50 tabular-nums">{l === 'Days' ? v : pad(v)}</p>
-                <p className="text-[0.52rem] font-bold tracking-[0.22em] text-gold-400/80 uppercase">{l}</p>
+                <p className="text-[0.55rem] font-bold tracking-[0.16em] text-[#ffa3a9]/85 uppercase">{l}</p>
               </div>
             ))}
           </div>
         ) : (
-          <p className="mt-2 font-display text-xl text-parchment-50">The realm has closed its gates. See you next year.</p>
+          <p className="mt-2 font-deco text-xl text-parchment-50">The realm has closed its gates. See you next year.</p>
         )}
       </div>
 
-      <dl className="space-y-3 border-t border-gold-400/10 px-5 py-4 text-sm">
+      <dl className="space-y-3 border-t border-[#a33744]/40 px-5 py-4 text-sm">
         <div className="flex items-start gap-3">
-          <CalendarDays className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
+          <CalendarDays className="mt-0.5 size-4 shrink-0 text-[#ffa3a9]" aria-hidden />
           <div>
             <dt className="sr-only">Dates</dt>
             <dd className="text-parchment-100">
@@ -274,15 +275,15 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
           </div>
         </div>
         <div className="flex items-start gap-3">
-          <MapPin className="mt-0.5 size-4 shrink-0 text-gold-400" aria-hidden />
+          <MapPin className="mt-0.5 size-4 shrink-0 text-[#ffa3a9]" aria-hidden />
           <div>
             <dt className="sr-only">Venue</dt>
             <dd className="text-parchment-100">{FEST.venue}</dd>
           </div>
         </div>
         {REG > now && (
-          <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 px-3 py-2.5">
-            <dt className="text-[0.58rem] font-bold tracking-[0.24em] text-amber-300 uppercase">Registrations close in</dt>
+          <div className="rounded-xl border border-[#b54953]/60 bg-blood-900/25 px-3 py-2.5">
+            <dt className="text-[0.6rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">Registrations close in</dt>
             <dd className="mt-0.5 font-display text-parchment-50 tabular-nums">
               {reg.d}d {pad(reg.h)}h {pad(reg.m)}m · {fmtDate(FEST.registrationDeadline, { day: 'numeric', month: 'short' })}, {fmtTime(FEST.registrationDeadline)}
             </dd>
@@ -291,7 +292,7 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
       </dl>
 
       {(live.length > 0 || next) && (
-        <div className="space-y-3 border-t border-gold-400/10 px-5 py-4">
+        <div className="space-y-3 border-t border-[#a33744]/40 px-5 py-4">
           {live.length > 0 && (
             <div>
               <p className="flex items-center gap-1.5 text-[0.58rem] font-bold tracking-[0.24em] text-[#ff7a6d] uppercase">
@@ -301,7 +302,7 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
                 {live.slice(0, 3).map((s) => (
                   <li key={s.id} className="truncate text-sm text-parchment-100">
                     {s.to ? (
-                      <Link to={s.to} onClick={onClose} className="hover:text-gold-200">
+                      <Link to={s.to} onClick={onClose} className="hover:text-[#ffa3a9]">
                         {s.title}
                       </Link>
                     ) : (
@@ -315,10 +316,10 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
           )}
           {next && (
             <div>
-              <p className="text-[0.58rem] font-bold tracking-[0.24em] text-gold-400 uppercase">Up next · in {n.d > 0 ? `${n.d}d ${n.h}h` : `${n.h}h ${pad(n.m)}m`}</p>
+              <p className="text-[0.6rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">Up next · in {n.d > 0 ? `${n.d}d ${n.h}h` : `${n.h}h ${pad(n.m)}m`}</p>
               <p className="mt-1 text-sm text-parchment-100">
                 {next.to ? (
-                  <Link to={next.to} onClick={onClose} className="hover:text-gold-200">
+                  <Link to={next.to} onClick={onClose} className="hover:text-[#ffa3a9]">
                     {next.title}
                   </Link>
                 ) : (
@@ -333,11 +334,11 @@ function Card({ now, onClose }: { now: number; onClose: () => void }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2 border-t border-gold-400/10 p-3">
-        <Link to="/schedule" onClick={onClose} className="rounded-full border border-gold-400/30 py-2 text-center text-[0.66rem] font-bold tracking-[0.2em] text-parchment-100 uppercase hover:border-gold-300">
+      <div className="grid grid-cols-2 gap-2 border-t border-[#94323f]/55 bg-[#080404] p-3">
+        <Link to="/schedule" onClick={onClose} className="grid min-h-10 place-items-center rounded-full border border-[#8e3942] text-sm font-semibold text-parchment-100 hover:bg-[#48151c]">
           Full schedule
         </Link>
-        <Link to="/events" onClick={onClose} className="rounded-full bg-gold-400 py-2 text-center text-[0.66rem] font-bold tracking-[0.2em] text-[#2a1606] uppercase hover:bg-gold-300">
+        <Link to="/events" onClick={onClose} className="btn-crimson grid min-h-10 place-items-center rounded-full text-sm font-semibold">
           Register
         </Link>
       </div>
