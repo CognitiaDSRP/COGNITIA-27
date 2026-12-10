@@ -106,7 +106,7 @@ ${v.regId ? `Event: ${v.regId}
                 </div>
                 <div>
                   <label htmlFor="c-reg" className="label">Event <span className="font-normal text-parchment-400">(optional)</span></label>
-                  <input id="c-reg" className="field" placeholder="e.g. Iron Throne Hackathon" {...register('regId')} />
+                  <input id="c-reg" className="field" placeholder="e.g. Resurgence (hackathon)" {...register('regId')} />
                 </div>
               </div>
               <div>

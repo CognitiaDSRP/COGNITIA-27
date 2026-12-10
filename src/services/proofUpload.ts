@@ -52,7 +52,8 @@ export async function uploadProof(f: File, orderId: string): Promise<string> {
   if (SUPABASE_URL && SUPABASE_KEY && BUCKET) {
     const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${name}`, {
       method: 'POST',
-      headers: { apikey: SUPABASE_KEY, 'Content-Type': type, 'x-upsert': 'false' },
+      // Supabase Storage rejects a request without Authorization (400), even with the apikey header
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': type, 'x-upsert': 'false' },
       body: blob,
     })
     if (!r.ok) throw new Error('The screenshot could not be uploaded. Check your connection and try again.')

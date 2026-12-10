@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, BedDouble, University, CalendarDays, Check, ChevronRight, Copy, Crown, GraduationCap, Hourglass, IdCard, Link2, Pencil, Plus, ReceiptText, Ticket, Users, X } from 'lucide-react'
+import { ArrowRight, BedDouble, University, CalendarDays, Check, ChevronRight, Copy, Crown, Flame, GraduationCap, Hourglass, IdCard, Link2, Pencil, Plus, ReceiptText, Ticket, Trophy, Users, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useFacilities, useMyPayments, useMyStays } from '../../hooks/queries'
 import { usePhone } from '../../hooks/usePhone'
@@ -94,14 +94,14 @@ export function nextAction(entry: MyEntry): Action | null {
 
 const sameDay = (a: string, b: string) => new Date(a).toDateString() === new Date(b).toDateString()
 const dayMonth = (iso: string) => fmtDate(iso, { day: 'numeric', month: 'short' })
-export function when(e: MyEntry['event']) {
+export function when(e: { start_time: string | null; end_time: string | null }) {
   if (!e.start_time) return 'Date to be announced'
   const start = `${dayMonth(e.start_time)} · ${fmtTime(e.start_time)}`
   if (!e.end_time) return start
   return sameDay(e.start_time, e.end_time) ? `${start} – ${fmtTime(e.end_time)}` : `${start} – ${dayMonth(e.end_time)}, ${fmtTime(e.end_time)}`
 }
 
-type Kind = 'live' | 'pending' | 'past' | 'finale'
+type Kind = 'live' | 'pending' | 'past' | 'finale' | 'ceremony'
 
 /** A hanging banner on a crossbar, with the event's icon and a glowing waypoint under its tip. */
 export function Pennant({ icon: Icon, kind, small, className }: { icon: typeof Users; kind: Kind; small?: boolean; className?: string }) {
@@ -118,6 +118,12 @@ export function Pennant({ icon: Icon, kind, small, className }: { icon: typeof U
               <>
                 <stop offset="0" stopColor="#2a1512" />
                 <stop offset="1" stopColor="#0b0606" />
+              </>
+            ) : kind === 'ceremony' ? (
+              <>
+                <stop offset="0" stopColor="#5a3a16" />
+                <stop offset=".6" stopColor="#2a1512" />
+                <stop offset="1" stopColor="#140a09" />
               </>
             ) : (
               <>
@@ -161,7 +167,7 @@ function Road({ points, width, height }: { points: [number, number][]; width: nu
   const k = 44
   const tan = (i: number) => (i % 2 ? -1 : 1) * 120
   const [x0, y0] = points[0]
-  let d = `M ${x0 + 70} ${Math.max(y0 - 90, -10)} C ${x0 + 90} ${y0 - 40}, ${x0 - tan(0)} ${y0 - k}, ${x0} ${y0}`
+  let d = `M ${x0 + 34} ${y0 - 46} C ${x0 + 30} ${y0 - 30}, ${x0 - tan(0) * 0.3} ${y0 - 14}, ${x0} ${y0}`
   for (let i = 0; i < points.length - 1; i++) {
     const [ax, ay] = points[i]
     const [bx, by] = points[i + 1]
@@ -169,14 +175,14 @@ function Road({ points, width, height }: { points: [number, number][]; width: nu
   }
   const [xl, yl] = points[points.length - 1]
   const tl = tan(points.length - 1)
-  d += ` C ${xl + tl} ${yl + k}, ${xl + tl * 0.4} ${yl + 70}, ${xl - tl * 0.3} ${yl + 110}`
+  d += ` C ${xl + tl * 0.3} ${yl + 14}, ${xl + tl * 0.3} ${yl + 30}, ${xl + tl * 0.28} ${yl + 46}`
   return (
     <svg className="pointer-events-none absolute top-0 left-0 overflow-visible" width={width} height={height} aria-hidden>
       <defs>
-        <linearGradient id={`f${id}`} x1="0" y1="0" x2="0" y2={height} gradientUnits="userSpaceOnUse">
+        <linearGradient id={`f${id}`} x1="0" y1={points[0][1] - 50} x2="0" y2={points[points.length - 1][1] + 50} gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset={Math.min(60 / height, 0.3)} stopColor="#fff" stopOpacity="1" />
-          <stop offset={Math.max(1 - 40 / height, 0.7)} stopColor="#fff" stopOpacity="1" />
+          <stop offset={Math.min(14 / height, 0.1)} stopColor="#fff" stopOpacity="1" />
+          <stop offset={Math.max(1 - 14 / height, 0.9)} stopColor="#fff" stopOpacity="1" />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <mask id={`m${id}`} maskUnits="userSpaceOnUse" x="-200" y="-50" width={width + 400} height={height + 200}>
@@ -197,7 +203,17 @@ function Road({ points, width, height }: { points: [number, number][]; width: nu
   )
 }
 
-/** "Your Cognitia Journey": every event you registered for, in date order, as a stop on the road. */
+/** The two ceremonies every participant's road starts and ends with (not in the events data; times chosen to
+ *  sit before the first event on Day 1 and after the last one on Day 3: change them here when they're announced). */
+export const CEREMONIES = {
+  open: { name: 'Inauguration Ceremony', note: 'Day 1 · Cognitia ’27 opens', start_time: '2027-02-18T09:00:00+05:30', end_time: null as string | null },
+  close: { name: 'Closing Ceremony', note: 'Day 3 · results and farewell', start_time: '2027-02-20T16:00:00+05:30', end_time: null as string | null },
+}
+
+type Stop = { type: 'ceremony'; c: (typeof CEREMONIES)['open']; icon: typeof Users } | { type: 'event'; entry: MyEntry } | { type: 'add' }
+
+/** "Your Cognitia Journey": Inauguration, then every event you registered for in date order, then Closing,
+ *  one banner per stop at an even spacing, with the road running through all of them. */
 export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[]; loading?: boolean; hot?: number | null; onOpen: (id: number) => void }) {
   const phone = usePhone()
   const ROW = 140
@@ -205,10 +221,17 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
   const PH = (phone ? 64 : 84) + 18
   const offsets = phone ? [30, 4, 38, 12] : [120, 36, 140, 60]
   const now = Date.now()
-  const sorted = [...entries].sort((a, b) => (a.event.start_time ? Date.parse(a.event.start_time) : Infinity) - (b.event.start_time ? Date.parse(b.event.start_time) : Infinity))
-  const rows = sorted.length + 1 // the last stop is "add another event"
+  const time = (e: MyEntry) => (e.event.start_time ? Date.parse(e.event.start_time) : Infinity)
+  const sorted = [...entries].sort((a, b) => time(a) - time(b))
+  const stops: Stop[] = [
+    { type: 'ceremony', c: CEREMONIES.open, icon: Flame },
+    ...(sorted.length ? sorted.map((entry) => ({ type: 'event' as const, entry })) : [{ type: 'add' as const }]),
+    { type: 'ceremony', c: CEREMONIES.close, icon: Trophy },
+  ]
   const pennantTop = (ROW - PH) / 2
-  const points: [number, number][] = Array.from({ length: rows }, (_, i) => [offsets[i % 4] + PW / 2, i * ROW + pennantTop + PH - 6])
+  const points: [number, number][] = stops.map((_, i) => [offsets[i % 4] + PW / 2, i * ROW + pennantTop + PH - 6])
+  const cardCls = 'group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-lg border px-3.5 py-2.5 text-left shadow-[0_14px_30px_-18px_rgb(0_0_0/.9)] backdrop-blur-[2px] transition sm:max-w-[25rem] sm:px-4 sm:py-3'
+  const titleCls = 'line-clamp-2 font-display text-[0.92rem] leading-tight tracking-[0.04em] uppercase sm:text-[1.02rem]'
 
   return (
     <div>
@@ -227,72 +250,108 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
           <div className="skeleton h-24 rounded-xl" />
         </div>
       ) : (
-        <ol className="relative mt-6" style={{ height: rows * ROW }}>
-          <Road points={points} width={offsets.reduce((a, b) => Math.max(a, b)) + PW + 80} height={rows * ROW} />
-          {sorted.map((entry, i) => {
-            const e = entry.event
-            const status = entry.registration.registration_status
-            const past = !!e.start_time && Date.parse(e.end_time || e.start_time) < now
-            const act = nextAction(entry)
-            const kind: Kind = past ? 'past' : status === 'verified' && !act ? 'live' : 'pending'
-            const meta = categoryMeta(e.category)
-            const code = entry.team?.join_code
-            return (
-              <li key={e.event_id} id={`event-card-${e.event_id}`} className="relative flex scroll-mt-32 items-center" style={{ height: ROW }}>
-                <span className="shrink-0" style={{ width: offsets[i % 4] }} aria-hidden />
-                <Pennant icon={meta.icon} kind={kind} small={phone} className="relative z-20" />
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onOpen(e.event_id)}
-                  onKeyDown={(k) => k.target === k.currentTarget && (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), onOpen(e.event_id))}
-                  className={cn(
-                    'cursor-pointer',
-                    'group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-lg border bg-gradient-to-r from-ink-900/95 via-ink-950/90 to-ink-950/70 px-3.5 py-2.5 text-left shadow-[0_14px_30px_-18px_rgb(0_0_0/.9)] backdrop-blur-[2px] transition sm:max-w-[25rem] sm:px-4 sm:py-3',
-                    hot === e.event_id ? 'border-gold-300/70 shadow-[0_0_0_3px_rgb(240_200_115/.15)]' : 'border-blood-700/50 hover:border-gold-400/50',
-                  )}
-                  aria-label={`${e.name}: open team and details`}
-                >
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="min-w-0">
-                      <span className="line-clamp-2 font-display text-[0.92rem] leading-tight tracking-[0.04em] text-parchment-50 uppercase sm:text-[1.02rem]">{e.name}</span>
-                      <span className="mt-0.5 block truncate text-[0.78rem] text-parchment-400">
-                        {meta.label}
-                        {entry.team ? ` · ${isDefaultTeamName(entry.team.name) ? 'unnamed team' : entry.team.name} ${entry.team.members_count}/${entry.team.max_team_size}` : ' · solo'}
+        <>
+          <ol className="relative mt-6" style={{ height: stops.length * ROW }}>
+            <Road points={points} width={offsets.reduce((a, b) => Math.max(a, b)) + PW + 80} height={stops.length * ROW} />
+            {stops.map((stop, i) => {
+              const spacer = <span className="shrink-0" style={{ width: offsets[i % 4] }} aria-hidden />
+
+              if (stop.type === 'ceremony') {
+                const c = stop.c
+                const past = Date.parse(c.start_time) + 3 * 3600e3 < now
+                return (
+                  <li key={c.name} className="relative flex items-center" style={{ height: ROW }}>
+                    {spacer}
+                    <Pennant icon={stop.icon} kind={past ? 'past' : 'ceremony'} small={phone} className="relative z-20" />
+                    <Link to="/schedule" className={cn(cardCls, 'border-gold-500/40 bg-gradient-to-r from-[#2a1a0e]/95 via-ink-950/90 to-ink-950/70 hover:border-gold-300/70')}>
+                      <span className={cn(titleCls, 'text-gold-100')}>{c.name}</span>
+                      <span className="mt-0.5 block truncate text-[0.78rem] text-parchment-400">{c.note}</span>
+                      <span className="mt-1.5 flex items-center gap-2 border-t border-gold-500/20 pt-1.5 text-[0.78rem] text-parchment-200">
+                        <CalendarDays className="size-3.5 shrink-0 text-gold-400/80" aria-hidden />
+                        <span className="truncate">{when(c)}</span>
+                        <ChevronRight className="ml-auto size-3.5 shrink-0 text-parchment-500 transition group-hover:translate-x-0.5 group-hover:text-gold-300" aria-hidden />
                       </span>
-                    </span>
-                    {code && (
-                      <span className="hidden shrink-0 sm:block">
-                        <CopyCode code={code} />
+                    </Link>
+                  </li>
+                )
+              }
+
+              if (stop.type === 'add') {
+                return (
+                  <li key="add" className="relative flex items-center" style={{ height: ROW }}>
+                    {spacer}
+                    <Pennant icon={Plus} kind="finale" small={phone} className="relative z-20" />
+                    <Link to="/events" className={cn(cardCls, 'border-dashed border-gold-400/40 bg-ink-950/70 hover:border-gold-300')}>
+                      <span className={cn(titleCls, 'text-gold-200')}>Pick your first event</span>
+                      <span className="mt-0.5 flex items-center gap-1 text-[0.78rem] text-parchment-400">
+                        It joins your road here, by its date
+                        <ArrowRight className="size-3 transition group-hover:translate-x-0.5" aria-hidden />
                       </span>
+                    </Link>
+                  </li>
+                )
+              }
+
+              const entry = stop.entry
+              const e = entry.event
+              const status = entry.registration.registration_status
+              const past = !!e.start_time && Date.parse(e.end_time || e.start_time) < now
+              const act = nextAction(entry)
+              const kind: Kind = past ? 'past' : status === 'verified' && !act ? 'live' : 'pending'
+              const meta = categoryMeta(e.category)
+              const code = entry.team?.join_code
+              return (
+                <li key={e.event_id} id={`event-card-${e.event_id}`} className="relative flex scroll-mt-32 items-center" style={{ height: ROW }}>
+                  {spacer}
+                  <Pennant icon={meta.icon} kind={kind} small={phone} className="relative z-20" />
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onOpen(e.event_id)}
+                    onKeyDown={(k) => k.target === k.currentTarget && (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), onOpen(e.event_id))}
+                    className={cn(
+                      cardCls,
+                      'cursor-pointer bg-gradient-to-r from-ink-900/95 via-ink-950/90 to-ink-950/70',
+                      hot === e.event_id ? 'border-gold-300/70 shadow-[0_0_0_3px_rgb(240_200_115/.15)]' : 'border-blood-700/50 hover:border-gold-400/50',
                     )}
-                  </span>
-                  <span className="mt-1.5 flex items-center gap-2 border-t border-blood-700/30 pt-1.5 text-[0.78rem] text-parchment-200">
-                    <CalendarDays className="size-3.5 shrink-0 text-gold-400/80" aria-hidden />
-                    <span className="truncate">{when(e)}</span>
-                  </span>
-                  <span className={cn('mt-1 flex items-center gap-1.5 text-[0.72rem]', act ? 'text-amber-300' : past ? 'text-parchment-500' : status === 'verified' ? 'text-emerald-300' : 'text-amber-300')}>
-                    <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />
-                    <span className="truncate">{act ? act.label : past ? 'Done' : status === 'verified' ? 'Confirmed' : 'Payment being verified'}</span>
-                    <ChevronRight className="ml-auto size-3.5 shrink-0 text-parchment-500 transition group-hover:translate-x-0.5 group-hover:text-gold-300" aria-hidden />
-                  </span>
-                </div>
-              </li>
-            )
-          })}
-          {/* the road goes on: add another event */}
-          <li className="relative flex items-center" style={{ height: ROW }}>
-            <span className="shrink-0" style={{ width: offsets[sorted.length % 4] }} aria-hidden />
-            <Pennant icon={sorted.length ? Plus : Crown} kind="finale" small={phone} className="relative z-20" />
-            <Link to="/events" className="group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-lg border border-dashed border-gold-400/40 bg-ink-950/70 px-3.5 py-2.5 transition hover:border-gold-300 sm:max-w-[25rem] sm:px-4 sm:py-3">
-              <span className="block font-display text-[0.92rem] tracking-[0.04em] text-gold-200 uppercase sm:text-[1.02rem]">{sorted.length ? 'Add another event' : 'Start your journey'}</span>
-              <span className="mt-0.5 flex items-center gap-1 text-[0.78rem] text-parchment-400">
-                {sorted.length ? 'Twenty events across four fests' : 'Pick your first event and press Register'}
-                <ArrowRight className="size-3 transition group-hover:translate-x-0.5" aria-hidden />
-              </span>
-            </Link>
-          </li>
-        </ol>
+                    aria-label={`${e.name}: open team and details`}
+                  >
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="min-w-0">
+                        <span className={cn(titleCls, 'text-parchment-50')}>{e.name}</span>
+                        <span className="mt-0.5 block truncate text-[0.78rem] text-parchment-400">
+                          {meta.label}
+                          {entry.team ? ` · ${isDefaultTeamName(entry.team.name) ? 'unnamed team' : entry.team.name} ${entry.team.members_count}/${entry.team.max_team_size}` : ' · solo'}
+                        </span>
+                      </span>
+                      {code && (
+                        <span className="hidden shrink-0 sm:block">
+                          <CopyCode code={code} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1.5 flex items-center gap-2 border-t border-blood-700/30 pt-1.5 text-[0.78rem] text-parchment-200">
+                      <CalendarDays className="size-3.5 shrink-0 text-gold-400/80" aria-hidden />
+                      <span className="truncate">{when(e)}</span>
+                    </span>
+                    <span className={cn('mt-1 flex items-center gap-1.5 text-[0.72rem]', act ? 'text-amber-300' : past ? 'text-parchment-500' : status === 'verified' ? 'text-emerald-300' : 'text-amber-300')}>
+                      <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />
+                      <span className="truncate">{act ? act.label : past ? 'Done' : status === 'verified' ? 'Confirmed' : 'Payment being verified'}</span>
+                      <ChevronRight className="ml-auto size-3.5 shrink-0 text-parchment-500 transition group-hover:translate-x-0.5 group-hover:text-gold-300" aria-hidden />
+                    </span>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+          {sorted.length > 0 && (
+            <div className="mt-4 flex justify-center lg:pr-8">
+              <Link to="/events" className={cn(btnGoldLine, '!min-h-9 !px-4')}>
+                <Plus className="size-3.5" aria-hidden /> Add another event
+              </Link>
+            </div>
+          )}
+        </>
       )}
     </div>
   )
@@ -353,7 +412,7 @@ export function InfoTiles() {
   const u = user!
   const tiles: [typeof Users, string, string, string | null][] = [
     [University, 'Institution', 'LPU', u.year_of_study ? yearLabel(u.year_of_study) : null],
-    [GraduationCap, 'Branch', u.school_name ? 'CSE' : '—', u.school_name ? schoolShort(u.school_name) : null],
+    [GraduationCap, 'School', u.school_name ? schoolShort(u.school_name) : '—', null],
     [IdCard, 'Roll no', u.university_id || '—', u.phone_number || null],
   ]
   return (
@@ -363,7 +422,7 @@ export function InfoTiles() {
           <Icon className="size-7 shrink-0 text-gold-300/85 max-sm:size-5" strokeWidth={1.25} aria-hidden />
           <div className="min-w-0">
             <p className={cn(tinyLabel, 'max-sm:text-[0.5rem] max-sm:tracking-[0.14em]')}>{label}</p>
-            <p className="truncate font-display text-[1.05rem] tracking-[0.03em] text-parchment-50 max-sm:text-[0.9rem]">{value}</p>
+            <p title={value} className={cn('text-parchment-50', value.length > 14 ? 'line-clamp-2 pt-0.5 text-[0.86rem] leading-snug max-sm:text-[0.74rem]' : 'truncate font-display text-[1.05rem] tracking-[0.03em] max-sm:text-[0.9rem]')}>{value}</p>
             {sub && <p className="truncate text-[0.7rem] text-parchment-400">{sub}</p>}
           </div>
         </div>
@@ -491,9 +550,7 @@ function JoinForm() {
     onError: (e) => {
       const m = e instanceof ApiError ? e.message : 'Could not join.'
       setErr(
-        /register/i.test(m)
-          ? 'Register for that event first (on its event page), then join with the code.'
-          : /another team|already/i.test(m)
+        /another team|already/i.test(m)
             ? 'You already have your own team for that event. Withdraw it from that event, then try again.'
             : m,
       )
@@ -511,7 +568,7 @@ function JoinForm() {
       }}
     >
       <label htmlFor="join-code" className="text-[0.78rem] text-parchment-300">
-        Enter the code your team leader shared.
+        Enter the code your team leader shared. No payment: the leader's entry covers the team.
       </label>
       <div className="mt-2 flex gap-2">
         <input

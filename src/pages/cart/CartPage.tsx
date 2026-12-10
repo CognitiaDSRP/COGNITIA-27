@@ -88,8 +88,10 @@ export default function CartPage() {
   const ready = all.filter((x) => !cartBlock(x.event, registered.has(x.event.event_id)))
   const blocked = all.filter((x) => cartBlock(x.event, registered.has(x.event.event_id)))
   const lines: CartLine[] = ready.map((x) => ({ event: x.event, choice: choiceOf(x.event, x.item.team) }))
-  const paid = lines.filter((l) => fee(l.event) > 0)
-  const free = lines.filter((l) => fee(l.event) === 0)
+  // the entry fee is paid once per team, by its leader: joining a team with a code is never charged
+  const charged = (l: CartLine) => fee(l.event) > 0 && l.choice.kind !== 'join'
+  const paid = lines.filter(charged)
+  const free = lines.filter((l) => !charged(l))
   const total = paid.reduce((t, l) => t + fee(l.event), 0)
   // the lines of an order already opened (they may have left the cart meanwhile)
   const pendingLines: CartLine[] = (pending?.lines ?? []).map((l) => ({ event: byId.get(l.eventId)!, choice: l.choice })).filter((l) => !!l.event)
@@ -242,7 +244,7 @@ export default function CartPage() {
       ['Name', displayName(user)],
       ['Email', user.email],
       ...(user.university_id ? ([['University ID', user.university_id]] as [string, string][]) : []),
-      ['School', user.school_name ? `CSE · ${schoolShort(user.school_name)}` : '—'],
+      ['School', user.school_name ? schoolShort(user.school_name) : '—'],
       ...(user.year_of_study ? ([['Year', yearLabel(user.year_of_study)]] as [string, string][]) : []),
       ['Phone', user.phone_number ?? '—'],
     ]
@@ -265,7 +267,7 @@ export default function CartPage() {
                           <p className="mt-1 text-xs text-parchment-300">{isTeamEvent(e) ? `Teams of ${teamRange(e)}` : 'Solo'}</p>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-2">
-                          <span className={cn('font-display text-xl', fee(e) ? 'text-gold-100' : 'text-emerald-300')}>{rupees(fee(e))}</span>
+                          <span className={cn('font-display text-xl', fee(e) && !(isTeamEvent(e) && item.team.mode === 'join') ? 'text-gold-100' : 'text-emerald-300')}>{isTeamEvent(e) && item.team.mode === 'join' && fee(e) ? 'Covered' : rupees(fee(e))}</span>
                           <button type="button" onClick={() => cart.remove(e.event_id)} className="text-parchment-400 hover:text-blood-300" aria-label={`Remove ${e.name} from the cart`}>
                             <Trash2 className="size-4" />
                           </button>
@@ -332,8 +334,8 @@ export default function CartPage() {
               </div>
               {free.length > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-parchment-300">Free events · {free.length}</dt>
-                  <dd className="text-emerald-300">Free</dd>
+                  <dt className="text-parchment-300">Free or joining a team · {free.length}</dt>
+                  <dd className="text-emerald-300">No charge</dd>
                 </div>
               )}
               <div className="flex items-baseline justify-between border-t border-blood-700/35 pt-3">
@@ -419,7 +421,7 @@ function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: Car
             value={team.code}
             onChange={(e) => onChange({ code: e.target.value.toUpperCase() })}
           />
-          <p className="mt-1.5 text-xs text-parchment-400">You register and pay your own entry, then join your leader's team with this code.</p>
+          <p className="mt-1.5 text-xs text-parchment-400">{fee(event) > 0 ? "No charge for you: your leader's payment covers the whole team." : 'Enter the code your leader shared.'}</p>
         </>
       )}
       {error && <p className="mt-1.5 text-sm text-blood-300">{error}</p>}
@@ -453,7 +455,7 @@ function DoneView({ results, onProfile }: { results: (LineResult & { pendingPaym
                       </p>
                       {leader && r.team.members_count < r.team.max_team_size && (
                         <div className="mt-2">
-                          <p className="mb-1.5 text-xs text-parchment-400">Teammates register for this event and join with:</p>
+                          <p className="mb-1.5 text-xs text-parchment-400">Teammates join with this code (no payment for them):</p>
                           <JoinCode code={r.team.join_code} />
                         </div>
                       )}

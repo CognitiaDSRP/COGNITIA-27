@@ -11,6 +11,7 @@ import {
   isProfileComplete,
   isTeamEvent,
   REG_STATUS,
+  joinWithCode,
   registerFree,
   registrationWindow,
   schoolShort,
@@ -130,7 +131,7 @@ export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boole
       <WindowChip window={w} className="mb-4" />
       <p className="chapter-label">Entry</p>
       <p className="mt-1 font-display text-3xl text-parchment-50">{rupees(price)}</p>
-      {price > 0 && <p className="text-sm text-parchment-400">per participant · UPI</p>}
+      {price > 0 && <p className="text-sm text-parchment-400">{isTeamEvent(event) ? 'per team · paid once by the leader · UPI' : 'per participant · UPI'}</p>}
       <dl className="my-6 space-y-2.5 border-y border-blood-700/45 py-5 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-parchment-400">Format</dt>
@@ -169,7 +170,7 @@ function loadPending(key: string): Pending | null {
 const savePending = (key: string, p: Pending) => sessionStorage.setItem(key, JSON.stringify(p))
 const clearPending = (key: string) => sessionStorage.removeItem(key)
 
-type Done = { status: 'verified' | 'awaiting_verification'; team?: CTeam; teamError?: string }
+type Done = { status: 'verified' | 'awaiting_verification'; team?: CTeam; teamError?: string; joined?: boolean }
 type Step = 'team' | 'review' | 'pay' | 'done'
 
 /** The steps of one event registration, shown as a numbered track at the top of the dialog. */
@@ -215,11 +216,14 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
   const [done, setDone] = useState<Done | null>(null)
   const [leaving, setLeaving] = useState(false)
 
+  // the entry fee is paid once per team, by the leader: joining a team with its code costs nothing
+  const joining = team && mode === 'join'
+  const payable = price > 0 && !joining
   const steps: { id: Step; label: string }[] = [
     ...(team ? [{ id: 'team' as const, label: 'Team' }] : []),
     { id: 'review', label: 'Review' },
-    ...(price > 0 ? [{ id: 'pay' as const, label: 'Payment' }] : []),
-    { id: 'done', label: price > 0 ? 'Submitted' : 'Confirmed' },
+    ...(payable ? [{ id: 'pay' as const, label: 'Payment' }] : []),
+    { id: 'done', label: payable ? 'Submitted' : joining ? 'Joined' : 'Confirmed' },
   ]
 
   // after registering: a moment on the confirmation, then on to the person's events (the timeline),
@@ -237,11 +241,19 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
 
   const go = useMutation({
     mutationFn: async () => {
+      if (joining) {
+        const t = await joinWithCode(code)
+        const mine = await catalyst.registrations.mine().catch(() => [])
+        const status: Done['status'] = mine.find((r) => r.event_id === event.event_id)?.registration_status === 'verified' ? 'verified' : 'awaiting_verification'
+        return { kind: 'joined' as const, team: t, status }
+      }
       if (price > 0) return { kind: 'paid' as const, order: await startCheckout(event, choice()) }
       return { kind: 'free' as const, team: await registerFree(event, user!, choice()) }
     },
     onSuccess: (r) => {
-      if (r.kind === 'paid') {
+      if (r.kind === 'joined') {
+        finish({ status: r.status, team: r.team, joined: true })
+      } else if (r.kind === 'paid') {
         setOrder(r.order)
         savePending(pKey, { order: r.order, mode, code, teamName })
         setStep('pay')
@@ -287,7 +299,12 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
       <div className="text-center">
         {done.status === 'verified' ? <CheckCircle2 className="mx-auto size-14 text-emerald-300" aria-hidden /> : <Hourglass className="mx-auto size-14 text-amber-300" aria-hidden />}
         <p className="mt-4 text-parchment-200">
-          {done.status === 'verified' ? (
+          {done.joined ? (
+            <>
+              You joined the team for <strong className="text-parchment-50">{event.name}</strong>.{' '}
+              {price > 0 && (done.status === 'verified' ? 'Your leader has paid the entry for the whole team.' : "Your leader's payment covers your entry; you're confirmed as soon as it is verified.")}
+            </>
+          ) : done.status === 'verified' ? (
             <>
               You are registered for <strong className="text-parchment-50">{event.name}</strong>.
             </>
@@ -307,7 +324,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
             </p>
             {leader && done.team.members_count < done.team.max_team_size && (
               <>
-                <p className="mt-4 mb-2 text-sm text-parchment-300">Teammates register for this event and join with this code:</p>
+                <p className="mt-4 mb-2 text-sm text-parchment-300">Teammates join with this code{price > 0 ? ' (your payment covers them)' : ''}:</p>
                 <JoinCode code={done.team.join_code} />
               </>
             )}
@@ -403,7 +420,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
                 aria-invalid={!!teamErr}
                 aria-describedby="team-err"
               />
-              <p className="mt-1.5 text-xs text-parchment-400">You register for the event yourself{price > 0 ? ' (and pay your own entry)' : ''}, then join their team.</p>
+              <p className="mt-1.5 text-xs text-parchment-400">{price > 0 ? `No payment for you: the team's ${rupees(price)} entry is paid once, by your leader. ` : ''}Your leader shares this code after registering.</p>
             </div>
           )}
           <FieldError id="team-err" message={teamErr ?? undefined} />
@@ -418,7 +435,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
       ['Name', displayName(user!)],
       ['Email', user!.email],
       ...(user!.university_id ? ([['University ID', user!.university_id]] as [string, string][]) : []),
-      ['School', user!.school_name ? `CSE · ${schoolShort(user!.school_name)}` : '—'],
+      ['School', user!.school_name ? schoolShort(user!.school_name) : '—'],
       ...(user!.year_of_study ? ([['Year', yearLabel(user!.year_of_study)]] as [string, string][]) : []),
       ['Phone', user!.phone_number ?? '—'],
     ]
@@ -439,7 +456,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
               {event.start_time ? fmtDateTime(event.start_time) : 'Date to be announced'} · {event.venue}
             </p>
             <p className="mt-2 text-sm text-parchment-200">
-              {!team ? 'Solo entry' : mode === 'join' ? `Joining team ${code.toUpperCase()}` : `New team${teamName.trim() ? `: ${teamName.trim()}` : ''}`} · {price > 0 ? `${rupees(price)} by UPI` : 'Free'}
+              {!team ? 'Solo entry' : mode === 'join' ? `Joining team ${code.toUpperCase()}` : `New team${teamName.trim() ? `: ${teamName.trim()}` : ''}`} · {joining ? (price > 0 ? 'Covered by your leader' : 'Free') : price > 0 ? `${rupees(price)} by UPI${team ? ' for the team' : ''}` : 'Free'}
             </p>
           </div>
           <div className="border-t border-blood-700/35 p-4">
@@ -497,7 +514,7 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
             </button>
           )}
           <button type="submit" disabled={go.isPending} className="btn-ornate is-solid flex-1">
-            {go.isPending && <Spinner />} {price > 0 ? `Continue to payment · ${rupees(price)}` : 'Confirm registration'}
+            {go.isPending && <Spinner />} {joining ? 'Join team' : price > 0 ? `Continue to payment · ${rupees(price)}` : 'Confirm registration'}
           </button>
         </div>
       </form>

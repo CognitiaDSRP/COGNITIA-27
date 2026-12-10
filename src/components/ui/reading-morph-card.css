@@ -92,3 +92,67 @@
 @media (prefers-reduced-motion: reduce) {
   .morph-frame, .morph-frame::after, .morph-reveal { transition: none; }
 }
+
+/* phones: compact row card (poster left, details right), same art as .morph-card */
+.morph-compact {
+  position: relative; display: flex; gap: .75rem; padding: .6rem;
+  border: 1px solid #66343a; border-radius: 16px; background: #231619; box-shadow: 0 8px 28px -16px #000;
+  color: var(--color-parchment-50);
+}
+.morph-compact-art { position: relative; flex: none; width: 6.4rem; align-self: stretch; min-height: 8.5rem; overflow: hidden; border-radius: 10px; background: var(--color-ink-900); }
+.morph-compact-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.morph-compact-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, #140a0be8 92%); pointer-events: none; }
+.morph-compact-crest { position: absolute; z-index: 1; left: .3rem; bottom: .3rem; max-width: calc(100% - .6rem); padding: .1rem .45rem .1rem .15rem; font-size: .55rem; gap: .25rem; }
+.morph-compact-crest img { width: 18px; height: 21px; object-fit: contain; }
+.morph-compact-crest svg { width: 11px; height: 11px; color: var(--color-blood-300); }
+.morph-compact-body { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.morph-compact .morph-track { font-size: .6rem; }
+.morph-compact-title { margin-top: .15rem; }
+.morph-compact-title button { text-align: left; font: 400 1.08rem/1.25 var(--font-deco); letter-spacing: .01em; overflow-wrap: anywhere; }
+.morph-compact-title button::after { content: ''; position: absolute; inset: 0; }
+.morph-compact-title button:focus-visible { outline: none; }
+.morph-compact:focus-within { outline: 2px solid var(--color-blood-300); outline-offset: 2px; }
+.morph-compact-facts { display: grid; gap: .2rem; margin-top: .4rem; padding-top: .4rem; border-top: 1px solid #a337445f; font-size: .76rem; color: var(--color-parchment-200); }
+.morph-compact-facts > span { display: flex; min-width: 0; align-items: center; gap: .35rem; }
+.morph-compact-facts svg { flex: none; width: 13px; height: 13px; color: #ffa3a9; }
+.morph-compact-actions { position: relative; z-index: 1; display: flex; align-items: center; justify-content: flex-end; gap: .4rem; margin-top: auto; padding-top: .55rem; }
+.morph-compact-actions a { margin-right: auto; display: inline-flex; align-items: center; gap: .3rem; min-height: 2rem; padding-inline: .55rem; border: 1px solid #8e3942; border-radius: 999px; font-size: .68rem; font-weight: 600; }
+.morph-compact-actions a svg { width: 13px; height: 13px; }
+.morph-compact-actions .morph-register { min-height: 2rem; padding: 0 .85rem; font-size: .74rem; }
+.morph-compact-actions button[aria-pressed] { border-color: #a9434f; color: #ffa3a9; }
+.morph-compact-actions button[aria-pressed=true] { color: #fff6ed; background: var(--color-blood-700); }
+
+/* desktop: the earlier card layout (poster on top, date seal, name, summary, facts, action bar) in the same art */
+.morph-classic {
+  position: relative; display: flex; height: 100%; flex-direction: column; overflow: hidden;
+  border: 1px solid #66343a; border-radius: 16px; background: #231619; box-shadow: 0 8px 28px -16px #000;
+  color: var(--color-parchment-50); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.morph-classic:hover { transform: translateY(-4px); border-color: #b54953; box-shadow: 0 24px 55px -26px rgb(214 18 31 / .55); }
+.morph-classic:focus-within { outline: 2px solid var(--color-blood-300); outline-offset: 2px; }
+.morph-classic-art { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-ink-900); }
+.morph-classic-art > img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s ease; }
+.morph-classic:hover .morph-classic-art > img { transform: scale(1.05); }
+.morph-classic-art::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #100a0b55, transparent 30%, #140a0b99 80%, #231619); }
+.morph-classic-crest { position: absolute; z-index: 1; top: .8rem; left: .8rem; }
+.morph-classic-crest img { width: 26px; height: 30px; object-fit: contain; }
+.morph-classic-crest svg { width: 14px; height: 14px; color: var(--color-blood-300); }
+.morph-classic-seal {
+  position: absolute; z-index: 1; top: .8rem; right: .8rem; display: grid; place-items: center; min-width: 3rem; padding: .3rem .45rem;
+  border: 1px solid #b54953; border-radius: 10px; background: #210c10ee; line-height: 1; backdrop-filter: blur(6px);
+}
+.morph-classic-seal-day { font: 400 1.25rem/1 var(--font-deco); }
+.morph-classic-seal-month { margin-top: .15rem; font-size: .58rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #ffa3a9; }
+.morph-classic-body { display: flex; flex: 1; flex-direction: column; padding: .75rem 1.15rem 1rem; }
+.morph-classic-title { margin-top: .25rem; }
+.morph-classic-title button { text-align: left; font: 400 1.3rem/1.25 var(--font-deco); letter-spacing: .01em; text-wrap: balance; overflow-wrap: anywhere; }
+.morph-classic-title button::after { content: ''; position: absolute; inset: 0; }
+.morph-classic-title button:focus-visible { outline: none; }
+.morph-classic-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: .4rem; font-size: .9rem; line-height: 1.45; color: var(--color-parchment-300); }
+.morph-classic-facts {
+  display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin-top: auto; padding-top: .7rem;
+  border-top: 1px solid #a337445f; font-size: .84rem; color: var(--color-parchment-200);
+}
+.morph-classic-summary + .morph-classic-facts { margin-top: .8rem; }
+.morph-classic-facts > span { display: flex; min-width: 0; align-items: center; gap: .35rem; }
+.morph-classic-facts svg { flex: none; width: 14px; height: 14px; color: #ffa3a9; }

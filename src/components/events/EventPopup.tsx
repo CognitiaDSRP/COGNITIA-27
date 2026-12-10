@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CalendarDays, ExternalLink, FileText, IndianRupee, MapPin, Users, X } from 'lucide-react'
 import { categoryMeta } from '../../config/categories'
+import { houseOf } from '../../data/houses'
 import { fee, isTeamEvent, teamRange } from '../../services/account'
 import { fmtDateTime, fmtDay, fmtTime, rupees } from '../../utils/format'
 import { eventImage } from './EventCard'
@@ -77,6 +78,7 @@ export function EventPopup({ event, toRegister, onClose }: { event: FestEvent | 
 
 function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefObject<HTMLDivElement | null> }) {
   const meta = categoryMeta(e.category)
+  const crest = houseOf(e.fest)?.crestSm
   const when =
     e.start_time && e.end_time
       ? `${fmtDateTime(e.start_time)} – ${fmtDay(e.start_time) === fmtDay(e.end_time) ? fmtTime(e.end_time) : fmtDateTime(e.end_time)}`
@@ -87,7 +89,7 @@ function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefOb
     [CalendarDays, 'When', e.time_is_tentative ? `${when} (time to be confirmed)` : when],
     [MapPin, 'Where', e.venue],
     [Users, 'Team size', isTeamEvent(e) ? `Team (${teamRange(e)})` : 'Solo'],
-    [IndianRupee, 'Entry fee', rupees(fee(e))],
+    [IndianRupee, 'Entry fee', fee(e) && e.max_team_size > 1 ? `${rupees(fee(e))} per team · teammates join free` : rupees(fee(e))],
   ] as const
   const download = eventDownload(e)
   const links = [
@@ -104,7 +106,7 @@ function PopupBody({ event: e, regRef }: { event: FestEvent; regRef: React.RefOb
       </div>
       <div className="relative -mt-14 px-5 pb-6 sm:px-8 sm:pb-8">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-blood-500/40 bg-ink-950/85 px-3 py-1 text-[0.62rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase">
-          <meta.icon className="size-3" aria-hidden /> {meta.label}
+          {crest ? <img src={crest} alt="" className="-my-1.5 h-6 w-auto" /> : <meta.icon className="size-3" aria-hidden />} {meta.label}
         </span>
         <h2 className="page-title mt-3 text-[clamp(1.4rem,3.8vw,2.2rem)]">{e.name}</h2>
         {e.short_description && <p className="mt-1 text-parchment-300 italic">{e.short_description}</p>}
