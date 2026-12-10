@@ -49,7 +49,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
 export const SPONSORS: Sponsor[] = [
   // TO CONFIRM: approved sponsors and their tiers. Only tiers present here are shown.
   { id: 'title-sponsor', name: 'Title Sponsor', tier: 'title', description: 'Title sponsor of Cognitia 2027.', website: 'https://example.com' },
-  { id: 'powered-by', name: 'Powered-by Partner', tier: 'powered-by', description: 'Powering the Iron Throne Hackathon.', website: 'https://example.com' },
+  { id: 'powered-by', name: 'Powered-by Partner', tier: 'powered-by', description: 'Powering the Resurgence hackathon.', website: 'https://example.com' },
   { id: 'gold-1', name: 'Gold Partner', tier: 'gold', description: 'Gold partner.', website: 'https://example.com' },
   { id: 'gold-2', name: 'Gold Partner II', tier: 'gold', description: 'Gold partner.', website: 'https://example.com' },
   { id: 'media-1', name: 'Media Partner', tier: 'media', description: 'Official media partner.', website: 'https://example.com' },
