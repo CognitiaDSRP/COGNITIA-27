@@ -76,7 +76,7 @@ export default function SchedulePage() {
     <>
       {/* ── header: the same scale as the Events page ─────────────────── */}
       <PhoneHero eyebrow="Three days in the realm · IST" title="Schedule" />
-      <header className="relative hidden pt-28 pb-6 sm:pt-32 md:block">
+      <header className="relative hidden pt-[5.5rem] pb-5 sm:pt-24 md:block">
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_60%_90%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
         <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>

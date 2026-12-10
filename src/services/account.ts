@@ -160,11 +160,26 @@ async function settleTeam(event: CEvent, _me: CUser, choice: TeamChoice): Promis
 
 /** Free event: register, then create/rename or join a team. */
 export async function registerFree(event: CEvent, me: CUser, choice: TeamChoice) {
+  // joining a team registers the member on the leader's entry (no separate registration, no payment)
+  if (isTeamEvent(event) && choice.kind === 'join') return joinWithCode(choice.code)
   await catalyst.registrations.create(event.event_id).catch((e) => {
     if (e instanceof ApiError && e.status === 409 && /already/i.test(e.message)) throw new ApiError(409, 'You are already registered for this event.')
     throw e
   })
   return settleTeam(event, me, choice)
+}
+
+/**
+ * Join a teammate's team with their code. The entry fee is paid once per team, by the leader, so a member
+ * doesn't register or pay: the backend registers them on the leader's entry (same status as the leader's).
+ */
+export async function joinWithCode(code: string): Promise<CTeam> {
+  try {
+    return await catalyst.teams.join(code.trim().toUpperCase())
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 404) throw new ApiError(404, "That join code doesn't match any team. Check it with your team leader.")
+    throw e
+  }
 }
 
 /** Paid event, step 1: open an order for this event. */

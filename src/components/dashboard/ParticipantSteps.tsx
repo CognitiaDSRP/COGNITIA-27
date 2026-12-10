@@ -58,7 +58,7 @@ export function participantSteps(user: CUser, entries: MyEntry[], payments: CTra
         : pending
           ? `An organiser is checking your payment for ${pending.event.name}. You will see it confirmed here.`
           : waitingTeam
-            ? `${waitingTeam.event.name} needs at least ${waitingTeam.event.min_team_size} members to compete. ${waitingTeam.isLeader ? `Share your join code ${waitingTeam.team?.join_code ?? ''} with your teammates; they register and enter it.` : 'Ask your leader to bring in the rest.'}`
+            ? `${waitingTeam.event.name} needs at least ${waitingTeam.event.min_team_size} members to compete. ${waitingTeam.isLeader ? `Share your join code ${waitingTeam.team?.join_code ?? ''} with your teammates; they join with it from the event page or their profile, at no charge.` : 'Ask your leader to bring in the rest.'}`
             : 'Once confirmed, your pass is ready and the event’s WhatsApp group opens up.',
       cta: rejected
         ? { label: 'Contact the team', to: '/contact' }

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, CalendarDays, Clock, Download, MapPin, Users } from 'lucide-react'
 import { categoryMeta } from '../../config/categories'
+import { houseOf } from '../../data/houses'
 import { eventDownload, type FestEvent } from '../../data/events'
 import { isTeamEvent, registrationWindow, teamRange, WINDOW_META } from '../../services/account'
 import { fmtTime } from '../../utils/format'
@@ -24,6 +25,7 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
   const w = registrationWindow(event)
   const meta = categoryMeta(event.category)
   const Icon = meta.icon
+  const crest = houseOf(event.fest)?.crestSm
   const canRegister = WINDOW_META[w].canRegister
   const download = eventDownload(event)
   const phone = usePhone()
@@ -34,7 +36,7 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
         <div className="relative w-[6.4rem] shrink-0 self-stretch overflow-hidden rounded-lg bg-blood-900">
           <motion.img layoutId={`event-img-${event.event_id}`} src={eventImage(event)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-gradient-to-t from-black/90 to-transparent pt-4 pb-1 text-[0.55rem] font-semibold tracking-[0.16em] text-parchment-100 uppercase">
-            <Icon className="size-2.5" aria-hidden /> {meta.label}
+            {crest ? <img src={crest} alt="" className="-my-1 h-5 w-auto" /> : <Icon className="size-2.5" aria-hidden />} {meta.label}
           </span>
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -93,7 +95,7 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
         <div className="absolute inset-0 bg-gradient-to-t from-blood-900/90 via-blood-900/5 to-transparent" aria-hidden />
         <div className="absolute inset-0 shadow-[inset_0_0_40px_rgb(11_6_6/.65)]" aria-hidden />
         <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-blood-500/40 bg-ink-950/85 px-2.5 py-1 text-[0.62rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase backdrop-blur-sm">
-          <Icon className="size-3" aria-hidden /> {meta.label}
+          {crest ? <img src={crest} alt="" className="-my-1.5 h-6 w-auto" /> : <Icon className="size-3" aria-hidden />} {meta.label}
         </span>
         {/* date seal */}
         {event.start_time ? (

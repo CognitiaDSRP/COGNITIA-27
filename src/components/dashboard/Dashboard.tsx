@@ -550,9 +550,7 @@ function JoinForm() {
     onError: (e) => {
       const m = e instanceof ApiError ? e.message : 'Could not join.'
       setErr(
-        /register/i.test(m)
-          ? 'Register for that event first (on its event page), then join with the code.'
-          : /another team|already/i.test(m)
+        /another team|already/i.test(m)
             ? 'You already have your own team for that event. Withdraw it from that event, then try again.'
             : m,
       )
@@ -570,7 +568,7 @@ function JoinForm() {
       }}
     >
       <label htmlFor="join-code" className="text-[0.78rem] text-parchment-300">
-        Enter the code your team leader shared.
+        Enter the code your team leader shared. No payment: the leader's entry covers the team.
       </label>
       <div className="mt-2 flex gap-2">
         <input

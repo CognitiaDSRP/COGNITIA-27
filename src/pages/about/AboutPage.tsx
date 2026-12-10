@@ -1,16 +1,16 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Mail, MapPin, Shield, Swords, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Globe, MapPin, Phone, Shield, Swords, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { FEST } from '../../config/fest'
 import { GENERAL_FAQS } from '../../data/content'
 import { useEvents } from '../../hooks/queries'
-import { categoryMeta } from '../../config/categories'
+import { houseOf } from '../../data/houses'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { CountUp } from '../../components/common/Motion'
 import { ParticleLogo } from '../../components/about/ParticleLogo'
 import { teamRange } from '../../services/account'
 import type { FestEvent } from '../../data/events'
-import { cn } from '../../utils/format'
+import { cn, fmtTime } from '../../utils/format'
 import { useEffect, useState } from 'react'
 
 const rise = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } }
@@ -26,28 +26,43 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   return <p className="text-[0.68rem] font-semibold tracking-[0.32em] text-blood-300 uppercase">{children}</p>
 }
 
-/** One line on what each house covers. Houses without a line here still show their events. */
-const HOUSE_LINE: Record<string, string> = {
-  aerion: 'Aeromodelling, drones, hovercraft and rocketry.',
-  aurelia: 'Fashion, film, painting, photography and food.',
-  cognis: 'Security, hacking, design and ideas.',
-  mechatron: 'Robots built to follow, race, score and fight.',
+function Heading({ children }: { children: React.ReactNode }) {
+  return <h2 className="mt-3 font-display text-[clamp(1.5rem,2.4vw,2rem)] tracking-[0.05em] text-parchment-50 uppercase">{children}</h2>
 }
+
+/** From the Cognitia 2027 brochure: who to call, and where to register. */
+const CONTACTS = [
+  { name: 'Mr. Mandeep Singh', role: 'Assistant Professor & Dy. Dean, LPU', phone: '+91-98881-21794' },
+  { name: 'Mr. Ruhul Choudhary', role: 'Senior Innovation Officer, LPU', phone: '+91-62846-26764' },
+]
+const ADDRESS = 'Jalandhar-Delhi G.T. Road, Phagwara, Punjab (India) 144411'
+const REGISTRATION_SITE = 'cognitia.co.in'
+
+/** Photos from the last edition, as in the brochure: public/images/about/edition-1..6.webp. */
+const EDITION_PHOTOS = [
+  ['/images/about/edition-1.webp', 'Guests in costume at the Cognitia opening'],
+  ['/images/about/edition-2.webp', 'The throne on the main stage'],
+  ['/images/about/edition-3.webp', 'The procession on the red carpet'],
+  ['/images/about/edition-4.webp', 'The organising team at the Cognitia gate'],
+  ['/images/about/edition-5.webp', 'A line-following robot on the Cognitia track'],
+  ['/images/about/edition-6.webp', 'The dragon sculpture on campus'],
+] as const
 
 const ist = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', ...o }).format(new Date(iso))
 const dayOf = (e: FestEvent) => (e.start_time ? e.start_time.slice(0, 10) : null)
 
-/** About: the Cognitia logo in particles as the opening, then the story with the key numbers, the three days, the four houses with their events, and questions. */
+/** About: the Cognitia logo in particles, then (after the brochure) the story, the houses of the realm, the three days, photos from the last edition, and registration, contacts and questions. */
 export default function AboutPage() {
-  useDocumentMeta('About', 'About Cognitia, the inter-school techfest of Lovely Professional University organised by DSRP: four houses, twenty events, 18 to 20 February.')
+  useDocumentMeta('About', "About Cognitia 2027, LPU's inter-school techfest organised by DSRP: four houses, twenty events, 18 to 20 February.")
   const { data: events } = useEvents()
   const all = events ?? []
   // the houses, days and numbers all come from src/data/events.json
-  const houses = [...new Set(all.map((e) => e.fest))].map((name) => ({ name, events: all.filter((e) => e.fest === name) }))
-  const days = [...new Set(all.flatMap((e) => dayOf(e) ?? []))].sort().map((d) => ({ d, events: all.filter((e) => dayOf(e) === d) }))
-  const first = all.find((e) => e.start_time)
-  const last = [...all].reverse().find((e) => e.start_time)
-  const range = first?.start_time && last?.start_time ? `${ist(first.start_time, { day: 'numeric' })}–${ist(last.start_time, { day: 'numeric', month: 'long' })}` : 'February'
+  const houses = [...new Set(all.map((e) => e.fest))].map((name) => ({ name, house: houseOf(name), events: all.filter((e) => e.fest === name) }))
+  const byTime = (a: FestEvent, b: FestEvent) => (a.start_time ?? '').localeCompare(b.start_time ?? '')
+  const days = [...new Set(all.flatMap((e) => dayOf(e) ?? []))].sort().map((d) => ({ d, events: all.filter((e) => dayOf(e) === d).sort(byTime) }))
+  const first = days[0]?.d
+  const last = days[days.length - 1]?.d
+  const range = first && last ? `${ist(`${first}T12:00:00+05:30`, { day: 'numeric' })}–${ist(`${last}T12:00:00+05:30`, { day: 'numeric', month: 'long' })}` : '18–20 February'
   const team = all[0] ? teamRange(all[0]) : ''
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024)
   useEffect(() => {
@@ -78,18 +93,18 @@ export default function AboutPage() {
           </motion.div>
         </div>
       </section>
-      {/* the story and the key numbers */}
+      {/* the story (from the brochure) and the key numbers */}
       <section className="container-x relative pt-14 pb-16 sm:pt-20">
         <motion.div {...rise} className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
           <div>
-            <Eyebrow>About Cognitia</Eyebrow>
-            <h2 className="mt-3 font-display text-[clamp(1.7rem,3vw,2.6rem)] leading-tight tracking-[0.04em] text-parchment-50 uppercase">
-              {houses.length || 4} houses. {all.length || 20} events. {days.length || 3} days.
-            </h2>
+            <Eyebrow>Cognitia 2027 · LPU&apos;s inter-school techfest</Eyebrow>
+            <h2 className="mt-3 font-display text-[clamp(1.8rem,3.2vw,2.8rem)] leading-tight tracking-[0.04em] text-parchment-50 uppercase">Innovation claims the throne</h2>
             <p className="mt-5 max-w-xl leading-relaxed text-parchment-200">
-              Cognitia is the inter-school techfest of {FEST.institution}, organised by {FEST.organiser}. From {range}, the campus splits into {houses.length || 4} houses, each with its own set of events: Aerion in the air, Aurelia on stage, Cognis on code and ideas, and Mechatron in the robot arena.
+              The realm has gathered. Across the grounds of {FEST.institution}, {houses.length || 4} great houses raise their banners, and thousands of young minds ride in to answer one call. This is no war of swords or crowns. It is a war of ideas, where the sharpest mind is the strongest weapon and the boldest innovation is the only throne worth claiming.
             </p>
-            <p className="mt-3 max-w-xl leading-relaxed text-parchment-400">Sign in with Google, register for an event, and share your team code so your teammates can join. Team names and members can be changed until the event day.</p>
+            <p className="mt-3 max-w-xl leading-relaxed text-parchment-400">
+              Cognitia is LPU&apos;s flagship inter-school techfest, forged by the {FEST.organiserFull.replace(/,.*$/, '')}. Here, power is not inherited. It is earned through strategy, leadership and relentless innovation, from {range}.
+            </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link to="/events" className={pillSolid}>
                 Explore events <ArrowRight className="size-3.5" aria-hidden />
@@ -116,38 +131,103 @@ export default function AboutPage() {
             ))}
             <a href={FEST.mapLink} target="_blank" rel="noreferrer" className={cn(card, 'group col-span-2 flex items-center justify-between gap-4 px-5 py-4 text-sm text-parchment-200 transition hover:border-blood-500/70 hover:text-parchment-50')}>
               <span className="flex items-center gap-3">
-                <MapPin className="size-4 text-blood-400" aria-hidden /> {FEST.venue}
+                <MapPin className="size-4 shrink-0 text-blood-400" aria-hidden /> {FEST.institution}, Phagwara, Punjab
               </span>
-              <ArrowUpRight className="size-4 text-blood-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+              <ArrowUpRight className="size-4 shrink-0 text-blood-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
             </a>
           </dl>
         </motion.div>
       </section>
 
-      {/* the three days */}
+      {/* houses of the realm: the four crests, what each house is about, and its events */}
+      {houses.length > 0 && (
+        <section className="container-x pb-16">
+          <motion.div {...rise} className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Eyebrow>Houses of the realm</Eyebrow>
+              <Heading>{houses.length} houses, one throne</Heading>
+            </div>
+            <p className="max-w-sm text-sm text-parchment-400">Every event belongs to one house. Tap an event to see its details, download the brochure and register.</p>
+          </motion.div>
+          <ul className="mt-6 grid gap-4 md:grid-cols-2">
+            {houses.map(({ name, house, events: list }, i) => (
+              <motion.li key={name} {...rise} transition={{ ...rise.transition, delay: i * 0.08 }} className={cn(card, 'group relative flex gap-5 overflow-hidden p-5 sm:gap-6 sm:p-6')}>
+                <div className="pointer-events-none absolute -top-16 -left-16 size-64 rounded-full bg-blood-500/15 blur-3xl transition duration-700 group-hover:bg-blood-500/25" aria-hidden />
+                {house && <img src={house.crest} alt={`House ${house.name} crest`} loading="lazy" decoding="async" className="relative h-32 w-auto shrink-0 self-start drop-shadow-[0_10px_24px_rgb(0_0_0/.7)] transition duration-700 group-hover:-translate-y-1 sm:h-40" />}
+                <div className="relative min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[0.6rem] font-semibold tracking-[0.3em] text-blood-300 uppercase">House</p>
+                      <h3 className="font-display text-2xl leading-none tracking-[0.06em] text-parchment-50 uppercase">{name}</h3>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-blood-500/40 bg-ink-950/70 px-2.5 py-1 text-[0.6rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase">{list.length} events</span>
+                  </div>
+                  {house && <p className="mt-3 text-sm leading-relaxed text-parchment-300 italic">{house.blurb}</p>}
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {list.map((e) => (
+                      <li key={e.event_id}>
+                        <Link
+                          to={`/events?category=${encodeURIComponent(e.category)}&e=${e.event_id}`}
+                          className="inline-flex rounded-full border border-blood-700/60 bg-ink-950/60 px-3 py-1.5 text-[0.76rem] text-parchment-200 transition hover:border-blood-400 hover:text-parchment-50"
+                        >
+                          {e.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to={`/events?category=${encodeURIComponent(name)}`} className="mt-4 inline-flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.18em] text-blood-300 uppercase hover:text-parchment-50">
+                    All {name} events <ArrowRight className="size-3.5" aria-hidden />
+                  </Link>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* schedule of the events, day by day, as in the brochure */}
       {days.length > 0 && (
         <section className="container-x pb-16">
-          <motion.div {...rise}>
-            <Eyebrow>When</Eyebrow>
-            <h2 className="mt-3 font-display text-[clamp(1.5rem,2.4vw,2rem)] tracking-[0.05em] text-parchment-50 uppercase">{range}</h2>
+          <motion.div {...rise} className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <Eyebrow>Schedule of the events</Eyebrow>
+              <Heading>{range}</Heading>
+            </div>
+            <Link to="/schedule" className={pillOutline}>
+              Full schedule <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
           </motion.div>
-          <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+          <ol className="mt-6 grid gap-4 lg:grid-cols-3">
             {days.map(({ d, events: list }, i) => {
               const iso = `${d}T12:00:00+05:30`
               return (
-                <motion.li key={d} {...rise} transition={{ ...rise.transition, delay: i * 0.08 }} className={cn(card, 'flex items-center gap-4 p-5')}>
-                  <span className="grid w-14 shrink-0 place-items-center rounded-lg border border-blood-500/50 bg-ink-950/80 py-2 leading-none">
-                    <span className="font-display text-2xl text-parchment-50">{ist(iso, { day: 'numeric' })}</span>
-                    <span className="mt-1 text-[0.55rem] font-semibold tracking-[0.2em] text-blood-300 uppercase">{ist(iso, { month: 'short' })}</span>
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[0.62rem] font-semibold tracking-[0.28em] text-parchment-400 uppercase">
-                      Day {i + 1} · {ist(iso, { weekday: 'long' })}
-                    </p>
-                    <p className="mt-1 text-parchment-100">
-                      {list.length} events · {[...new Set(list.map((e) => e.fest))].join(', ')}
-                    </p>
+                <motion.li key={d} {...rise} transition={{ ...rise.transition, delay: i * 0.08 }} className={cn(card, 'flex flex-col p-5')}>
+                  <div className="flex items-center gap-4 border-b border-blood-700/40 pb-4">
+                    <span className="grid w-14 shrink-0 place-items-center rounded-lg border border-blood-500/50 bg-ink-950/80 py-2 leading-none">
+                      <span className="font-display text-2xl text-parchment-50">{ist(iso, { day: 'numeric' })}</span>
+                      <span className="mt-1 text-[0.55rem] font-semibold tracking-[0.2em] text-blood-300 uppercase">{ist(iso, { month: 'short' })}</span>
+                    </span>
+                    <div>
+                      <p className="font-display text-xl tracking-[0.06em] text-parchment-50 uppercase">Day {i + 1}</p>
+                      <p className="text-[0.62rem] font-semibold tracking-[0.24em] text-parchment-400 uppercase">
+                        {ist(iso, { weekday: 'long' })} · {list.length} events
+                      </p>
+                    </div>
                   </div>
+                  <ul className="mt-3 divide-y divide-blood-700/25">
+                    {list.map((e) => {
+                      const h = houseOf(e.fest)
+                      return (
+                        <li key={e.event_id}>
+                          <Link to={`/events?category=${encodeURIComponent(e.category)}&e=${e.event_id}`} className="flex items-center gap-3 py-2.5 text-sm text-parchment-200 transition hover:text-parchment-50">
+                            {h ? <img src={h.crestSm} alt="" className="h-7 w-6 shrink-0 object-contain" /> : <span className="w-6" />}
+                            <span className="min-w-0 flex-1 truncate">{e.name}</span>
+                            <span className="shrink-0 text-xs text-parchment-500 tabular-nums">{e.start_time && !e.time_is_tentative ? fmtTime(e.start_time) : 'Time TBC'}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
                 </motion.li>
               )
             })}
@@ -155,80 +235,51 @@ export default function AboutPage() {
         </section>
       )}
 
-      {/* the four houses and their events */}
-      {houses.length > 0 && (
-        <section className="container-x pb-16">
-          <motion.div {...rise} className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <Eyebrow>The houses</Eyebrow>
-              <h2 className="mt-3 font-display text-[clamp(1.5rem,2.4vw,2rem)] tracking-[0.05em] text-parchment-50 uppercase">{houses.length} houses of Cognitia</h2>
-            </div>
-            <p className="max-w-sm text-sm text-parchment-400">Every event belongs to one house. Tap an event to see its details, download the brochure and register.</p>
-          </motion.div>
-          <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {houses.map((h, i) => {
-              const Icon = categoryMeta(h.name).icon
-              const cover = h.events[0]
-              return (
-                <motion.li key={h.name} {...rise} transition={{ ...rise.transition, delay: i * 0.08 }} className={cn(card, 'group flex flex-col overflow-hidden')}>
-                  <div className="relative h-36 overflow-hidden border-b border-blood-700/40 bg-blood-900">
-                    {cover && <img src={cover.poster_sm} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-80 transition duration-700 group-hover:scale-105" />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-blood-900 via-blood-900/40 to-transparent" aria-hidden />
-                    <div className="absolute inset-x-5 bottom-4 flex items-end justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="grid size-11 place-items-center rounded-full border border-blood-500/50 bg-ink-950/85 text-parchment-50 backdrop-blur-sm">
-                          <Icon className="size-5" aria-hidden />
-                        </span>
-                        <div>
-                          <p className="text-[0.6rem] font-semibold tracking-[0.3em] text-blood-300 uppercase">House of</p>
-                          <h3 className="font-display text-2xl leading-none tracking-[0.06em] text-parchment-50 uppercase">{h.name}</h3>
-                        </div>
-                      </div>
-                      <span className="rounded-full border border-blood-500/40 bg-ink-950/85 px-2.5 py-1 text-[0.6rem] font-semibold tracking-[0.18em] text-parchment-100 uppercase">{h.events.length} events</span>
-                    </div>
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    {HOUSE_LINE[h.name.toLowerCase()] && <p className="text-sm text-parchment-300 italic">{HOUSE_LINE[h.name.toLowerCase()]}</p>}
-                    <ul className="mt-4 flex flex-wrap gap-2">
-                      {h.events.map((e) => (
-                        <li key={e.event_id}>
-                          <Link
-                            to={`/events?category=${encodeURIComponent(e.category)}&e=${e.event_id}`}
-                            className="inline-flex rounded-full border border-blood-700/60 bg-ink-950/60 px-3 py-1.5 text-[0.78rem] text-parchment-200 transition hover:border-blood-400 hover:text-parchment-50"
-                          >
-                            {e.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link to={`/events?category=${encodeURIComponent(h.name)}`} className="mt-5 inline-flex items-center gap-1.5 self-start text-[0.66rem] font-semibold tracking-[0.18em] text-blood-300 uppercase hover:text-parchment-50">
-                      All {h.name} events <ArrowRight className="size-3.5" aria-hidden />
-                    </Link>
-                  </div>
-                </motion.li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
+      {/* photos from the last edition, as in the brochure */}
+      <section className="container-x pb-16">
+        <motion.div {...rise}>
+          <Eyebrow>From the last edition</Eyebrow>
+          <Heading>The realm, in pictures</Heading>
+        </motion.div>
+        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
+          {EDITION_PHOTOS.map(([src, alt], i) => (
+            <motion.li key={src} {...rise} transition={{ ...rise.transition, delay: (i % 3) * 0.08 }} className="group relative aspect-[3/2] overflow-hidden rounded-xl border border-blood-700/45 bg-blood-900">
+              <img src={src} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-blood-900/60 via-transparent to-transparent" aria-hidden />
+            </motion.li>
+          ))}
+        </ul>
+      </section>
 
-      {/* questions, and who to ask */}
+      {/* registration, contacts, and questions */}
       <section id="faqs" className="container-x scroll-mt-28 pb-28">
         <motion.div {...rise} className={cn(card, 'grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.6fr]')}>
           <div>
-            <Eyebrow>Questions</Eyebrow>
-            <h2 className="mt-3 font-display text-[clamp(1.5rem,2.4vw,2rem)] tracking-[0.05em] text-parchment-50 uppercase">Before you register</h2>
-            <p className="mt-4 text-parchment-300">
-              Organised by {FEST.organiser}, {FEST.organiserFull.replace(/^Department/, 'the Department')}.
+            <Eyebrow>Register &amp; contact</Eyebrow>
+            <Heading>Before you register</Heading>
+            <p className="mt-4 text-parchment-300">Organised by the {FEST.organiserFull}.</p>
+            <p className="mt-2 flex gap-2.5 text-sm text-parchment-400">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-blood-400" aria-hidden /> {FEST.institution}, {ADDRESS}
             </p>
-            <a href={`mailto:${FEST.contact.email}`} className="mt-5 flex items-center gap-3 text-parchment-100 hover:text-parchment-50">
-              <Mail className="size-4 text-blood-400" aria-hidden /> {FEST.contact.email}
+            <a href={`https://${REGISTRATION_SITE}/`} className="mt-2 flex items-center gap-2.5 text-sm text-parchment-200 hover:text-parchment-50">
+              <Globe className="size-4 text-blood-400" aria-hidden /> {REGISTRATION_SITE}
             </a>
-            <Link to="/contact" className={cn(pillOutline, 'mt-7')}>
+            <ul className="mt-6 space-y-3">
+              {CONTACTS.map((c) => (
+                <li key={c.phone} className="rounded-lg border border-blood-700/40 bg-ink-950/50 px-4 py-3">
+                  <p className="font-display text-[1.02rem] tracking-[0.03em] text-parchment-50">{c.name}</p>
+                  <p className="text-xs text-parchment-400">{c.role}</p>
+                  <a href={`tel:${c.phone.replace(/-/g, '')}`} className="mt-1.5 inline-flex items-center gap-2 text-sm text-parchment-200 hover:text-parchment-50">
+                    <Phone className="size-3.5 text-blood-400" aria-hidden /> {c.phone}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Link to="/contact" className={cn(pillOutline, 'mt-6')}>
               Contact the team
             </Link>
           </div>
-          <div className="divide-y divide-blood-700/40 border-y border-blood-700/40">
+          <div className="divide-y divide-blood-700/40 self-start border-y border-blood-700/40">
             {GENERAL_FAQS.map((f) => (
               <details key={f.q} className="group">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-[1.05rem] tracking-[0.03em] text-parchment-50 transition hover:text-parchment-100">

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CalendarX2, Code2, Cpu, Search, SearchX, SlidersHorizontal, Sparkles, X, type LucideIcon } from 'lucide-react'
 import { categoryMeta } from '../../config/categories'
+import { houseOf } from '../../data/houses'
 import { useEvents } from '../../hooks/queries'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { fee, isTeamEvent, registrationWindow, WINDOW_META } from '../../services/account'
@@ -107,7 +108,7 @@ export default function EventsPage() {
   return (
     <>
       <PhoneHero eyebrow="Build · Break · Reimagine" title="Events" />
-      <header className="relative hidden pt-28 pb-6 sm:pt-32 md:block">
+      <header className="relative hidden pt-[5.5rem] pb-5 sm:pt-24 md:block">
         <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-full bg-[radial-gradient(ellipse_60%_90%_at_20%_0%,rgba(224,178,92,.07),transparent_70%)]" aria-hidden />
         <div className="container-x flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
@@ -167,6 +168,7 @@ export default function EventsPage() {
                 <div className="flex flex-col gap-1">
                   {[['all', 'All events'] as [string, string], ...categories.map((c) => [c, categoryMeta(c).label] as [string, string])].map(([v, l]) => {
                     const Icon = v === 'all' ? null : categoryMeta(v).icon
+                    const crest = v === 'all' ? null : houseOf(v)?.crestSm
                     const n = count('category', (e) => v === 'all' || e.category === v)
                     return (
                       <button
@@ -176,7 +178,7 @@ export default function EventsPage() {
                         aria-pressed={cat === v}
                         className={cn('flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition', cat === v ? 'bg-gold-400 font-semibold text-[#2a1606]' : 'text-parchment-200 hover:bg-blood-900/50')}
                       >
-                        {Icon ? <Icon className="size-4" aria-hidden /> : <span className="size-4" />}
+                        {crest ? <img src={crest} alt="" className="-my-1.5 h-8 w-7 object-contain drop-shadow-[0_2px_6px_rgb(0_0_0/.6)]" /> : Icon ? <Icon className="size-4" aria-hidden /> : <span className="size-4" />}
                         <span className="flex-1">{l}</span>
                         <span className={cn('text-xs tabular-nums', cat === v ? 'text-[#2a1606]/70' : 'text-parchment-500')}>{n}</span>
                       </button>
@@ -249,6 +251,21 @@ export default function EventsPage() {
         </aside>
 
         <div className="min-w-0">
+        {(() => {
+          const house = cat === 'all' ? null : houseOf(cat)
+          if (!house) return null
+          return (
+            <motion.div key={house.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="relative mb-5 flex items-center gap-5 overflow-hidden rounded-xl border border-blood-700/45 bg-gradient-to-r from-blood-900/80 via-ink-900/90 to-ink-950 p-4 pr-6 shadow-[inset_0_1px_0_rgb(255_107_118/.12)] sm:gap-7 sm:p-5">
+              <div className="pointer-events-none absolute -left-10 top-1/2 size-56 -translate-y-1/2 rounded-full bg-blood-500/20 blur-3xl" aria-hidden />
+              <img src={house.crest} alt={`House ${house.name} crest`} className="relative h-24 w-auto shrink-0 drop-shadow-[0_8px_20px_rgb(0_0_0/.7)] sm:h-32" />
+              <div className="relative min-w-0">
+                <p className="text-[0.62rem] font-semibold tracking-[0.3em] text-blood-300 uppercase">House</p>
+                <h2 className="font-display text-[clamp(1.5rem,3vw,2.2rem)] leading-none tracking-[0.06em] text-parchment-50 uppercase">{house.name}</h2>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-parchment-300 italic">{house.blurb}</p>
+              </div>
+            </motion.div>
+          )
+        })()}
         <p className="mb-4 text-sm text-parchment-400" aria-live="polite">
           {isLoading ? 'Loading events…' : data?.length ? `${filtered.length} of ${data.length} events` : ''}
         </p>
