@@ -608,30 +608,45 @@ const PAY_STATE: Record<string, { label: string; tone: string; icon: typeof Chec
   awaiting_verification: { label: 'Being verified', tone: 'text-amber-300', icon: Hourglass },
 }
 
-/** Payments done: each paid event and its amount with a tick, and the full ledger (UTRs, proofs) a click away. */
+/** Payments: each paid event with its entry fee and where its payment stands (verified, being verified,
+ *  rejected); a teammate sees "Paid by leader" instead of the fee, since only the leader pays. The full
+ *  ledger (UTRs, proofs) of the person's own payments is a click away. */
 export function PaymentsCard({ entries }: { entries: MyEntry[] }) {
   const { data } = useMyPayments()
   const [ledger, setLedger] = useState(false)
   const pays = data ?? []
   const paid = entries.filter((e) => fee(e.event) > 0)
+  const allVerified = paid.length > 0 && paid.every((e) => e.registration.registration_status === 'verified')
   return (
     <Panel id="payments" className="flex flex-col">
-      <CardHead icon={ReceiptText} title="Payments done" note="Your transaction history for registered events." />
+      <CardHead
+        icon={ReceiptText}
+        title={allVerified ? 'Payments done' : 'Payments'}
+        note={allVerified ? 'Every entry fee is paid and verified.' : 'Your entry fees and where each payment stands.'}
+      />
       <div className="mx-4 mt-4 overflow-hidden rounded-lg border border-blood-700/40 bg-ink-950/50 sm:mx-5">
-        <div className="grid grid-cols-[1fr_auto_1.75rem] gap-3 border-b border-blood-700/35 bg-blood-900/20 px-3.5 py-2">
+        <div className="grid grid-cols-[1fr_auto_auto] gap-3 border-b border-blood-700/35 bg-blood-900/20 px-3.5 py-2">
           <span className={tinyLabel}>Event</span>
           <span className={cn(tinyLabel, 'text-right')}>Amount</span>
-          <span />
+          <span className={cn(tinyLabel, 'text-right')}>Status</span>
         </div>
         {paid.length ? (
           <ul className="divide-y divide-blood-700/25">
             {paid.map((e) => {
               const s = PAY_STATE[e.registration.registration_status] ?? PAY_STATE.pending
+              const byLeader = !!e.team && !e.isLeader
               return (
-                <li key={e.event.event_id} className="grid grid-cols-[1fr_auto_1.75rem] items-center gap-3 px-3.5 py-2.5 text-sm">
+                <li key={e.event.event_id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 px-3.5 py-2.5 text-sm">
                   <span className="truncate text-parchment-100">{e.event.name}</span>
-                  <span className="text-right font-display text-parchment-50">{rupees(fee(e.event))}</span>
-                  <s.icon className={cn('size-4 justify-self-center', s.tone)} aria-label={s.label} />
+                  {byLeader ? (
+                    <span className="text-right text-xs text-parchment-400">Paid by leader</span>
+                  ) : (
+                    <span className="text-right font-display text-parchment-50">{rupees(fee(e.event))}</span>
+                  )}
+                  <span className={cn('inline-flex items-center justify-end gap-1 text-xs whitespace-nowrap', s.tone)}>
+                    <s.icon className="size-3.5" aria-hidden />
+                    {s.label}
+                  </span>
                 </li>
               )
             })}

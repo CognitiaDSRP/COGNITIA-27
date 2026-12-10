@@ -57,7 +57,8 @@ export const schoolShort = (s: string) => s.replace(/^(Lovely )?School of /, '')
  * and a phone number (the backend needs the phone before any registration).
  */
 export const isProfileComplete = (u: CUser) =>
-  !!u.phone_number && !!u.school_name && (SCHOOLS as readonly string[]).includes(u.school_name) &&
+  // any saved school counts: people who signed up with an older list of schools are not sent back
+  !!u.phone_number && !!u.school_name?.trim() &&
   // an older backend doesn't return university_id at all (participants can't set it there)
   (!('university_id' in u) || !!u.university_id?.trim()) && !!u.first_name?.trim() &&
   // a backend without the year column doesn't send the field at all; don't lock people out there

@@ -20,7 +20,8 @@ const schema = z.object({
     .min(3, 'Enter your university ID.')
     .max(40)
     .regex(/^[A-Za-z0-9-]+$/, 'Letters, digits and dashes only.'),
-  school: z.enum(SCHOOLS, { message: 'Pick your school.' }),
+  // one of the listed schools, or the school already saved from an older list
+  school: z.string().trim().min(1, 'Pick your school.'),
   year: z.coerce.number({ message: 'Pick your year.' }).int().min(1, 'Pick your year.').max(5, 'Pick your year.'),
   phone_number: z
     .string()
@@ -35,7 +36,9 @@ const schema = z.object({
  */
 export function CompleteProfile({ onDone, submitLabel = 'Save and continue' }: { onDone?: (u: CUser) => void; submitLabel?: string }) {
   const { user, setUser } = useAuth()
-  const known = (SCHOOLS as readonly string[]).includes(user?.school_name ?? '')
+  const saved = user?.school_name?.trim() ?? ''
+  // a school saved from an older list stays selectable, so editing other details doesn't force a new pick
+  const schools: readonly string[] = saved && !(SCHOOLS as readonly string[]).includes(saved) ? [saved, ...SCHOOLS] : SCHOOLS
   const {
     register,
     handleSubmit,
@@ -46,7 +49,7 @@ export function CompleteProfile({ onDone, submitLabel = 'Save and continue' }: {
     values: {
       full_name: user ? displayName({ first_name: user.first_name, last_name: user.last_name }) : '',
       university_id: user?.university_id ?? '',
-      school: (known ? user!.school_name : '') as z.input<typeof schema>['school'],
+      school: saved,
       year: (user?.year_of_study ?? '') as unknown as number,
       phone_number: user?.phone_number ?? '',
     },
@@ -107,7 +110,7 @@ export function CompleteProfile({ onDone, submitLabel = 'Save and continue' }: {
             <option value="" disabled>
               Select your school
             </option>
-            {SCHOOLS.map((s) => (
+            {schools.map((s) => (
               <option key={s} value={s} className="bg-ink-900 text-parchment-50">
                 {s}
               </option>
