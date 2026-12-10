@@ -20,6 +20,31 @@
         if (c.saveData || ((n.deviceMemory || 8) <= 4 && (n.hardwareConcurrency || 8) <= 4)) document.documentElement.classList.add('lite')
       })()
     </script>
+    <script>
+      // A deployment can retire modules that an open tab still references.
+      ;(function () {
+        function retryAppAssets() {
+          const url = new URL(window.location.href)
+          const attemptedAt = Number(url.searchParams.get('__asset_retry'))
+          const now = Date.now()
+          if (!navigator.onLine || now - attemptedAt < 30000) return false
+          url.searchParams.set('__asset_retry', String(now))
+          window.location.replace(url.href)
+          return true
+        }
+
+        window.addEventListener('vite:preloadError', (event) => {
+          if (retryAppAssets()) event.preventDefault()
+        })
+
+        window.addEventListener('error', (event) => {
+          const script = event.target
+          if (!(script instanceof HTMLScriptElement) || script.type !== 'module' || !script.src) return
+          const source = new URL(script.src)
+          if (source.origin === window.location.origin && source.pathname.startsWith('/assets/')) retryAppAssets()
+        }, true)
+      })()
+    </script>
     <!-- the loading screen waits for the emblem: start fetching it with the page -->
     <link rel="preload" as="image" href="/images/brand/cognitia-emblem.webp" fetchpriority="high" />
     <link rel="preload" as="font" href="/font/Game%20of%20Thrones.ttf" type="font/ttf" crossorigin />
