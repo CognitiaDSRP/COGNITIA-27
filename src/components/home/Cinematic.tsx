@@ -238,7 +238,6 @@ export function Cinematic() {
     return () => window.removeEventListener('resize', on)
   }, [])
   const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
-  const rail = useTransform(scrollYProgress, [0, FILM_END], ['0%', '100%'])
   const hint = useTransform(scrollYProgress, [0, 0.02], [1, 0])
 
   // the loading screen stays up for at least a moment (so it never just flickers), and until the
@@ -493,9 +492,13 @@ export function Cinematic() {
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/60 via-black/20 to-transparent" aria-hidden />
         <Hud />
 
-        {/* scroll prompt + film progress */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[3px] bg-black/60" aria-hidden>
+          <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-blood-400" />
+        </div>
+
+        {/* scroll prompt */}
         {!intro && !finale && (
-          <div className="absolute inset-x-0 bottom-[1.6vh] z-30 flex flex-col items-center gap-3">
+          <div className="absolute inset-x-0 bottom-[1.6vh] z-30 flex flex-col items-center pb-[14px]">
             <motion.div style={{ opacity: hint }} className="flex flex-col items-center gap-2 font-display text-[0.7rem] tracking-[0.4em] text-parchment-50 uppercase">
               <span className="relative grid h-10 w-6 place-items-start justify-center rounded-full border-2 border-parchment-200/80 pt-1.5" aria-hidden>
                 <motion.span animate={{ y: [0, 10, 0], opacity: [1, 0.2, 1] }} transition={{ duration: 1.6, repeat: Infinity }} className="h-2 w-1 rounded-full bg-blood-400" />
@@ -505,9 +508,6 @@ export function Cinematic() {
                 <span className="hidden md:inline">Scroll</span> to begin
               </span>
             </motion.div>
-            <div className="h-[2px] w-[min(70vw,520px)] bg-parchment-500/25" aria-hidden>
-              <motion.div style={{ width: rail }} className="h-full bg-blood-500 shadow-[0_0_10px_rgb(255_43_59/.9)]" />
-            </div>
           </div>
         )}
 
@@ -530,7 +530,7 @@ export function Cinematic() {
         </AnimatePresence>
 
         {/* straight to the events, or skip to the title screen: clear, gold buttons from the moment
-            the film is ready until the title screen (phones: a row above the progress line) */}
+            the film is ready until the title screen (phones: a row above the scroll prompt) */}
         <AnimatePresence>
           {!intro && !finale && (
             <motion.div
