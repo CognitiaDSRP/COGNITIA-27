@@ -6,6 +6,9 @@ import { houseOf } from '../../data/houses'
 import { isTeamEvent, registrationWindow, teamRange, WINDOW_META } from '../../services/account'
 import { fmtDate, fmtTime } from '../../utils/format'
 import { AddToCart } from '../cart/Cart'
+import { loginFor } from '../../utils/login'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import ReadingMorphCard from '../ui/reading-morph-card'
 
 export const eventImage = (e: FestEvent, size: 'card' | 'full' = 'card') => (size === 'card' ? e.poster_sm : e.poster)
@@ -17,6 +20,10 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
   const crest = houseOf(event.fest)?.crestSm
   const download = eventDownload(event)
   const summary = event.short_description || event.description
+  const { user, loading } = useAuth()
+  const nav = useNavigate()
+  // Register needs an account: signed-out visitors go to sign in first, then come back to this event
+  const register = () => (loading ? undefined : user ? onOpen(event, true) : nav(loginFor(event.event_id)))
 
   return (
     <ReadingMorphCard
@@ -42,7 +49,7 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
         )}
         <div className="ml-auto flex items-center gap-2">
           {canRegister && <AddToCart event={event} compact />}
-          <button type="button" onClick={() => onOpen(event, true)} disabled={!canRegister} className="morph-register btn-crimson">
+          <button type="button" onClick={register} disabled={!canRegister} className="morph-register btn-crimson">
             {canRegister ? 'Register' : label}{canRegister && <ArrowRight size={14} aria-hidden />}
           </button>
         </div>

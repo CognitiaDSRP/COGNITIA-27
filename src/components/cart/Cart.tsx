@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, ShoppingBag, Trash2, Users, X } from 'lucide-react'
 import { CART_MAX, useCart } from '../../context/CartContext'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
+import { loginFor } from '../../utils/login'
 import { useEvents, useMyEntries } from '../../hooks/queries'
 import { fee, isTeamEvent, registrationWindow, teamRange, WINDOW_META } from '../../services/account'
 import type { CEvent } from '../../services/catalyst'
@@ -24,9 +26,18 @@ export function cartBlock(e: CEvent, registered: boolean): string | null {
 export function AddToCart({ event, compact, className }: { event: CEvent; compact?: boolean; className?: string }) {
   const cart = useCart()
   const toast = useToast()
+  const { user, loading } = useAuth()
+  const nav = useNavigate()
   const inCart = cart.has(event.event_id)
   const onClick = (ev: React.MouseEvent) => {
     ev.stopPropagation()
+    if (loading) return
+    // the cart is only for signed-in participants: send everyone else to sign in, then back to this event
+    if (!user && !inCart) {
+      toast({ kind: 'info', title: 'Sign in to add events to your cart.' })
+      nav(loginFor(event.event_id))
+      return
+    }
     if (inCart) {
       cart.remove(event.event_id)
       return
