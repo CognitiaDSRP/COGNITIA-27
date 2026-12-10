@@ -19,27 +19,28 @@ import { Modal, Spinner } from '../common/UI'
  * The participant's area, in the form of Pratik's reference:
  *   left:  "Your Cognitia Journey", a glowing road with a banner for each event, in date order
  *   right: the pass header (moonlit art), three info tiles, then Teams and Payments done
- * Crimson hairline cards and Cinzel headings as on the event cards; gold for the pass and its buttons.
+ * Same look as the event and timer cards: wine panels with a crimson hairline, gold display titles,
+ * pink labels and crimson buttons.
  */
 
 export type ProfileTab = 'dashboard' | 'events' | 'stays' | 'payments' | 'account'
 
-/** A compact card: the event card's crimson hairline and fill. */
+/** A compact card: the event card's wine fill and crimson hairline. */
 export function Panel({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={cn('relative scroll-mt-28 overflow-hidden rounded-xl border border-blood-700/45 bg-gradient-to-b from-blood-900/30 via-ink-900/90 to-ink-950/95 shadow-[inset_0_1px_0_rgb(255_107_118/.08)]', className)}>
+    <section id={id} className={cn('relative scroll-mt-28 overflow-hidden rounded-2xl border border-[#66343a] bg-[#231619] shadow-[0_8px_28px_-16px_#000,inset_0_1px_0_rgb(255_163_169/.06)]', className)}>
       {children}
     </section>
   )
 }
 
-/** Card heading with a gold line icon, a Cinzel title and a one-line note, as in the reference. */
+/** Card heading: a pink line icon, a gold display title and a one-line note. */
 export function CardHead({ icon: Icon, title, note, action }: { icon: typeof Users; title: string; note?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-start gap-3 px-4 pt-4 sm:px-5">
-      <Icon className="mt-0.5 size-7 shrink-0 text-gold-300/90" strokeWidth={1.25} aria-hidden />
+      <Icon className="mt-0.5 size-7 shrink-0 text-[#ffa3a9]" strokeWidth={1.25} aria-hidden />
       <div className="min-w-0 flex-1">
-        <h2 className="font-display text-[1.02rem] tracking-[0.06em] text-parchment-50 uppercase">{title}</h2>
+        <h2 className="font-deco text-[1.3rem] leading-tight text-gold-300">{title}</h2>
         {note && <p className="mt-0.5 text-[0.82rem] leading-snug text-parchment-400">{note}</p>}
       </div>
       {action}
@@ -47,11 +48,11 @@ export function CardHead({ icon: Icon, title, note, action }: { icon: typeof Use
   )
 }
 
-const tinyLabel = 'font-display text-[0.58rem] font-semibold tracking-[0.2em] text-parchment-400 uppercase'
-export const textLink = 'inline-flex items-center gap-1 font-display text-[0.62rem] font-semibold tracking-[0.16em] text-gold-300 uppercase transition hover:text-parchment-50'
-/** The reference's gold buttons: solid for the main action, outline for the second. */
-const btnGold = 'btn border border-gold-300/70 bg-gradient-to-b from-gold-300 to-gold-500 !text-ink-950 shadow-[0_8px_22px_-10px_rgb(240_200_115/.8)] hover:from-gold-200 hover:to-gold-400'
-const btnGoldLine = 'btn border border-gold-400/60 bg-ink-950/40 text-gold-200 hover:border-gold-300 hover:bg-gold-400/10 hover:text-gold-100'
+const tinyLabel = 'text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9]/85 uppercase'
+export const textLink = 'inline-flex items-center gap-1 text-[0.68rem] font-bold tracking-[0.14em] text-[#ffa3a9] uppercase transition hover:text-parchment-50'
+/** Buttons as on the event cards: solid crimson for the main action, a crimson outline for the second. */
+const btnGold = 'btn btn-crimson'
+const btnGoldLine = 'btn rounded-full border border-[#8e3942] bg-[#200d10] text-parchment-100 hover:bg-[#48151c]'
 
 export function CopyCode({ code, big }: { code: string; big?: boolean }) {
   const [copied, setCopied] = useState(false)
@@ -65,7 +66,7 @@ export function CopyCode({ code, big }: { code: string; big?: boolean }) {
         setTimeout(() => setCopied(false), 1500)
       }}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md border border-gold-400/50 bg-ink-950/80 font-mono tracking-[0.14em] text-gold-100 transition hover:border-gold-300',
+        'inline-flex items-center gap-1.5 rounded-md border border-[#b54953] bg-[#210c10] font-mono tracking-[0.14em] text-parchment-50 transition hover:bg-blood-800',
         big ? 'px-3 py-1.5 text-base' : 'px-2 py-0.5 text-[0.72rem]',
       )}
       aria-label={`Copy team code ${code}`}
@@ -235,8 +236,8 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
   ]
   const pennantTop = (ROW - PH) / 2
   const points: [number, number][] = stops.map((_, i) => [offsets[i % 4] + PW / 2, i * ROW + pennantTop + PH - 6])
-  const cardCls = 'group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-lg border px-3.5 py-2.5 text-left shadow-[0_14px_30px_-18px_rgb(0_0_0/.9)] backdrop-blur-[2px] transition sm:max-w-[25rem] sm:px-4 sm:py-3'
-  const titleCls = 'line-clamp-2 font-display text-[0.92rem] leading-tight tracking-[0.04em] uppercase sm:text-[1.02rem]'
+  const cardCls = 'group relative z-10 -ml-1.5 min-w-0 flex-1 rounded-xl border px-3.5 py-2.5 text-left shadow-[0_14px_30px_-18px_rgb(0_0_0/.9)] backdrop-blur-[2px] transition sm:max-w-[25rem] sm:px-4 sm:py-3'
+  const titleCls = 'line-clamp-2 font-deco text-[1.05rem] leading-tight sm:text-[1.2rem]'
 
   return (
     <div>
@@ -268,11 +269,11 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
                   <li key={c.name} className="relative flex items-center" style={{ height: ROW }}>
                     {spacer}
                     <Pennant icon={stop.icon} kind={past ? 'past' : 'ceremony'} small={phone} className="relative z-20" />
-                    <Link to="/schedule" className={cn(cardCls, 'border-gold-500/40 bg-gradient-to-r from-[#2a1a0e]/95 via-ink-950/90 to-ink-950/70 hover:border-gold-300/70')}>
-                      <span className={cn(titleCls, 'text-gold-100')}>{c.name}</span>
+                    <Link to="/schedule" className={cn(cardCls, 'border-[#66343a] bg-[#1a0f11]/95 hover:border-[#b54953]')}>
+                      <span className={cn(titleCls, 'text-gold-300')}>{c.name}</span>
                       <span className="mt-0.5 block truncate text-[0.78rem] text-parchment-400">{c.note}</span>
-                      <span className="mt-1.5 flex items-center gap-2 border-t border-gold-500/20 pt-1.5 text-[0.78rem] text-parchment-200">
-                        <CalendarDays className="size-3.5 shrink-0 text-gold-400/80" aria-hidden />
+                      <span className="mt-1.5 flex items-center gap-2 border-t border-[#a33744]/40 pt-1.5 text-[0.78rem] text-parchment-200">
+                        <CalendarDays className="size-3.5 shrink-0 text-[#ffa3a9]/80" aria-hidden />
                         <span className="truncate">{when(c)}</span>
                         <ChevronRight className="ml-auto size-3.5 shrink-0 text-parchment-500 transition group-hover:translate-x-0.5 group-hover:text-gold-300" aria-hidden />
                       </span>
@@ -316,8 +317,8 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
                     onKeyDown={(k) => k.target === k.currentTarget && (k.key === 'Enter' || k.key === ' ') && (k.preventDefault(), onOpen(e.event_id))}
                     className={cn(
                       cardCls,
-                      'cursor-pointer bg-gradient-to-r from-ink-900/95 via-ink-950/90 to-ink-950/70',
-                      hot === e.event_id ? 'border-gold-300/70 shadow-[0_0_0_3px_rgb(240_200_115/.15)]' : 'border-blood-700/50 hover:border-gold-400/50',
+                      'cursor-pointer bg-[#231619]/95',
+                      hot === e.event_id ? 'border-gold-300/70 shadow-[0_0_0_3px_rgb(240_200_115/.15)]' : 'border-[#66343a] hover:border-[#b54953]',
                     )}
                     aria-label={`${e.name}: open team and details`}
                   >
@@ -336,7 +337,7 @@ export function Journey({ entries, loading, hot, onOpen }: { entries: MyEntry[];
                       )}
                     </span>
                     <span className="mt-1.5 flex items-center gap-2 border-t border-blood-700/30 pt-1.5 text-[0.78rem] text-parchment-200">
-                      <CalendarDays className="size-3.5 shrink-0 text-gold-400/80" aria-hidden />
+                      <CalendarDays className="size-3.5 shrink-0 text-[#ffa3a9]/80" aria-hidden />
                       <span className="truncate">{when(e)}</span>
                     </span>
                     <span className={cn('mt-1 flex items-center gap-1.5 text-[0.72rem]', act ? 'text-amber-300' : past ? 'text-parchment-500' : status === 'verified' ? 'text-emerald-300' : 'text-amber-300')}>
@@ -375,17 +376,17 @@ export function PassHeader({ onEdit, onSignOut }: { onEdit: () => void; onSignOu
     .slice(0, 2)
     .toUpperCase()
   return (
-    <article className="relative isolate overflow-hidden rounded-xl border border-gold-500/40 bg-ink-950 shadow-[inset_0_1px_0_rgb(240_200_115/.15),0_30px_60px_-30px_rgb(0_0_0/.9)]">
+    <article className="relative isolate overflow-hidden rounded-2xl border border-[#66343a] bg-[#1a0f11] shadow-[inset_0_1px_0_rgb(255_163_169/.08),0_30px_60px_-30px_rgb(0_0_0/.9)]">
       <img src={IMG.sponsors.backdrop} alt="" className="absolute inset-y-0 right-0 -z-10 h-full w-[78%] object-cover object-[62%_38%] opacity-60 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
       <span className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b0606_30%,rgb(43_3_7/.55)_65%,rgb(11_6_6/.35))]" aria-hidden />
-      <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold-300/70 to-transparent" aria-hidden />
+      <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#b54953] to-transparent" aria-hidden />
       <div className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:gap-5 sm:p-6">
-        <span className="relative grid size-16 shrink-0 place-items-center rounded-xl border border-gold-400/60 bg-ink-950/90 font-display text-2xl text-parchment-50 shadow-[0_0_0_4px_rgb(130_10_22/.25)] sm:size-[4.5rem] sm:text-[1.7rem]">
+        <span className="relative grid size-16 shrink-0 place-items-center rounded-xl border border-[#b54953] bg-[#210c10] font-display text-2xl text-parchment-50 shadow-[0_0_0_4px_rgb(130_10_22/.25)] sm:size-[4.5rem] sm:text-[1.7rem]">
           {initials}
           <span className="absolute -right-1 -bottom-1 size-3.5 rounded-full border-2 border-ink-950 bg-emerald-400" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 font-display text-[0.62rem] font-semibold tracking-[0.26em] text-gold-300 uppercase">
+          <p className="flex items-center gap-1.5 text-[0.66rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">
             <Ticket className="size-3" aria-hidden /> Cognitia ’27 {isAdmin(u) ? 'organiser' : ''} pass
           </p>
           <h2 className="mt-1 truncate font-display text-[1.45rem] leading-tight tracking-[0.04em] text-parchment-50 uppercase sm:text-[1.85rem]">{displayName(u)}</h2>
@@ -424,7 +425,7 @@ export function InfoTiles() {
     <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
       {tiles.map(([Icon, label, value, sub]) => (
         <div key={label} className="flex min-w-0 items-center gap-3 rounded-xl border border-blood-700/45 bg-gradient-to-b from-blood-900/25 to-ink-950/90 px-3 py-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 sm:px-4">
-          <Icon className="size-7 shrink-0 text-gold-300/85 max-sm:size-5" strokeWidth={1.25} aria-hidden />
+          <Icon className="size-7 shrink-0 text-[#ffa3a9] max-sm:size-5" strokeWidth={1.25} aria-hidden />
           <div className="min-w-0">
             <p className={cn(tinyLabel, 'max-sm:text-[0.5rem] max-sm:tracking-[0.14em]')}>{label}</p>
             <p title={value} className={cn('text-parchment-50', value.length > 14 ? 'line-clamp-2 pt-0.5 text-[0.86rem] leading-snug max-sm:text-[0.74rem]' : 'truncate font-display text-[1.05rem] tracking-[0.03em] max-sm:text-[0.9rem]')}>{value}</p>
@@ -470,7 +471,7 @@ export function TeamsCard({ entries, onManage }: { entries: MyEntry[]; onManage:
             const act = nextAction(e)
             return (
               <li key={e.event.event_id}>
-                <button type="button" onClick={() => onManage(e.event.event_id)} className="flex w-full items-center gap-2 rounded-md border border-blood-700/35 bg-ink-950/60 px-2.5 py-1.5 text-left text-[0.8rem] transition hover:border-gold-400/50">
+                <button type="button" onClick={() => onManage(e.event.event_id)} className="flex w-full items-center gap-2 rounded-md border border-blood-700/35 bg-ink-950/60 px-2.5 py-1.5 text-left text-[0.8rem] transition hover:border-[#b54953]">
                   {e.isLeader ? <Crown className="size-3 shrink-0 text-gold-400" aria-label="You lead" /> : <Users className="size-3 shrink-0 text-parchment-400" aria-hidden />}
                   <span className="min-w-0 flex-1 truncate text-parchment-100">
                     {isDefaultTeamName(e.team!.name) ? 'Unnamed team' : e.team!.name}
@@ -518,7 +519,7 @@ export function TeamsCard({ entries, onManage }: { entries: MyEntry[]; onManage:
                     setPicking(false)
                     onManage(e.event.event_id)
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg border border-blood-700/45 bg-ink-950/60 px-3.5 py-3 text-left transition hover:border-gold-400/50"
+                  className="flex w-full items-center gap-3 rounded-lg border border-blood-700/45 bg-ink-950/60 px-3.5 py-3 text-left transition hover:border-[#b54953]"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-[0.9rem] tracking-[0.04em] text-parchment-50 uppercase">{e.event.name}</span>
@@ -767,9 +768,9 @@ export function StaysStrip() {
   const mine = (data ?? []).map((r) => facilities.data?.find((f) => f.id === r.facility_id)).filter((f) => !!f)
   return (
     <Panel id="stays" className="flex items-center gap-3 px-4 py-3 sm:px-5">
-      <BedDouble className="size-6 shrink-0 text-gold-300/85" strokeWidth={1.25} aria-hidden />
+      <BedDouble className="size-6 shrink-0 text-[#ffa3a9]" strokeWidth={1.25} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="font-display text-[0.8rem] tracking-[0.08em] text-parchment-50 uppercase">Stay & meals</p>
+        <p className="font-deco text-[1.15rem] leading-tight text-gold-300">Stay & meals</p>
         <p className="truncate text-[0.8rem] text-parchment-400">{mine.length ? mine.map((f) => `${f!.name} · ${f!.duration_days} day${f!.duration_days === 1 ? '' : 's'}`).join(', ') : 'Coming from outside campus? Book a hostel stay or a meal pass.'}</p>
       </div>
       <Link to="/stay" className={cn(textLink, 'shrink-0')}>
