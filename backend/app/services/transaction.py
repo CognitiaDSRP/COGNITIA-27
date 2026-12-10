@@ -22,6 +22,7 @@ from app.schemas.registration import EventRegistrationCreate
 from app.schemas.team import TeamCreate
 from app.schemas.team_info import TeamInfoCreate
 from app.services.google_payment_mirror import try_mirror_payment
+from app.services.team import sync_team_registrations
 
 
 def _available(event: Event, now: datetime) -> bool:
@@ -125,6 +126,8 @@ def verify_payment(db: Session, transaction: Transaction, status: str, *, review
     transaction.review_reason = review_reason
     db.query(EventRegistration).filter(EventRegistration.user_id == transaction.user_id,
        EventRegistration.event_id.in_(checkout.event_ids)).update({EventRegistration.status: status}, synchronize_session=False)
+    # one payment covers the whole team: members who joined on this entry are confirmed (or rejected) with it
+    sync_team_registrations(db, transaction.user_id, list(checkout.event_ids), status)
     checkout.status = status
     db.commit()
     db.refresh(transaction)
