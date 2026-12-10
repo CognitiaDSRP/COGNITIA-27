@@ -1,4 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
+import { cleanJoinCode } from '../../utils/joinCode'
+import { clearPendingOrder, unpaidOrders } from '../../utils/pendingOrders'
 import { CEREMONIES as SCHEDULE_CEREMONIES } from '../../data/content'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -578,9 +580,9 @@ function JoinForm() {
           id="join-code"
           autoFocus
           className="field !py-2 font-mono tracking-[0.25em] uppercase"
-          maxLength={7}
+          maxLength={16}
           value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onChange={(e) => setCode(cleanJoinCode(e.target.value))}
           placeholder="A7K9M2P"
           autoComplete="off"
           aria-invalid={!!err}
@@ -596,6 +598,62 @@ function JoinForm() {
       )}
       {ok && <p className="mt-2 text-xs text-emerald-300">You joined the team. It now shows on your journey.</p>}
     </form>
+  )
+}
+
+/* ---------- unpaid orders ---------- */
+
+/** Orders that were opened but never paid (the person left before submitting the proof): a reminder
+ *  with the amount, the events and a button back to the payment step. Orders whose events are all
+ *  registered by now are stale and are cleared. */
+export function UnpaidOrders({ entries, loading }: { entries: MyEntry[]; loading: boolean }) {
+  const { user } = useAuth()
+  const [, rerender] = useState(0)
+  if (loading || !user) return null
+  const mine = new Set(entries.map((e) => e.event.event_id))
+  const orders = unpaidOrders(user.id).filter((o) => {
+    if (o.eventIds.length && o.eventIds.every((id) => mine.has(id))) {
+      clearPendingOrder(o.key)
+      return false
+    }
+    return true
+  })
+  if (!orders.length) return null
+  return (
+    <Panel className="border-amber-400/40 px-4 py-3.5 sm:px-5">
+      <p className="flex items-center gap-2 font-display text-[0.8rem] tracking-[0.08em] text-amber-200 uppercase">
+        <Hourglass className="size-4" aria-hidden /> {orders.length === 1 ? 'Payment not finished' : `${orders.length} payments not finished`}
+      </p>
+      <p className="mt-1 text-sm text-parchment-300">You started registering but didn't submit the payment proof, so you aren't registered yet.</p>
+      <ul className="mt-3 grid gap-2">
+        {orders.map((o) => {
+          const to = o.fromCart ? '/cart' : `/events?e=${o.eventIds[0]}`
+          return (
+            <li key={o.key} className="flex items-center gap-3 rounded-lg border border-blood-700/40 bg-ink-950/50 px-3 py-2.5">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-parchment-100">{o.order.events.map((e) => e.name).join(', ')}</span>
+                <span className="font-display text-parchment-50">{rupees(o.order.amount)}</span>
+              </span>
+              <Link to={to} className="btn-crimson inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold">
+                Finish payment <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                className="grid size-8 shrink-0 place-items-center rounded-full text-parchment-400 hover:bg-white/5 hover:text-parchment-100"
+                aria-label="Dismiss this unpaid order"
+                onClick={() => {
+                  if (!window.confirm('Remove this unpaid order? If you already paid, finish it and submit the proof instead.')) return
+                  clearPendingOrder(o.key)
+                  rerender((n) => n + 1)
+                }}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </Panel>
   )
 }
 

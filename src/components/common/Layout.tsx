@@ -52,14 +52,15 @@ const OPEN_BEFORE_ONBOARDING = new Set(['/login', '/signup', '/join', '/unauthor
  */
 function OnboardingGate() {
   const { user, loading } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const nav = useNavigate()
   const toast = useToast()
   const blocked = !loading && !!user && !isAdmin(user) && !isProfileComplete(user) && !OPEN_BEFORE_ONBOARDING.has(pathname)
   useEffect(() => {
     if (!blocked) return
     toast({ kind: 'info', title: 'One more step', body: 'Fill in your details, then the whole site opens up.' })
-    nav(`/join?next=${encodeURIComponent(pathname)}`, { replace: true })
+    // keep the query too (?e=ID opens an event), so after the details step they land back on that event
+    nav(`/join?next=${encodeURIComponent(pathname + search)}`, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocked, pathname])
   return null

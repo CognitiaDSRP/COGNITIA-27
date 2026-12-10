@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { clearPendingOrder, readPending, savePendingOrder, singleKey } from '../../utils/pendingOrders'
+import { cleanJoinCode } from '../../utils/joinCode'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Check, CheckCircle2, Clock, Copy, Crown, Hourglass, Lock, MessageCircle, UserPlus, Users, XCircle } from 'lucide-react'
@@ -121,7 +123,8 @@ export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boole
   } else {
     cta = (
       <button onClick={() => setOpen(true)} className="btn-ornate is-solid w-full">
-        {isTeamEvent(event) ? 'Register · create or join a team' : 'Register now'}
+        {/* an order opened earlier and not paid yet goes straight back to its payment step */}
+        {loadPending(pendingKey(user.id, event.event_id)) ? 'Finish your payment' : isTeamEvent(event) ? 'Register · create or join a team' : 'Register now'}
       </button>
     )
   }
@@ -157,18 +160,11 @@ export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boole
 }
 
 type Pending = { order: CCheckout; mode: 'create' | 'join'; code: string; teamName: string }
-/** one unpaid order per signed-in user and event, kept for this browser tab */
-const pendingKey = (userId: string | undefined, eventId: number) => `cognitia.pending-order.${userId ?? ''}.${eventId}`
-function loadPending(key: string): Pending | null {
-  try {
-    const p = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Pending | null
-    return p?.order?.order_id ? p : null
-  } catch {
-    return null
-  }
-}
-const savePending = (key: string, p: Pending) => sessionStorage.setItem(key, JSON.stringify(p))
-const clearPending = (key: string) => sessionStorage.removeItem(key)
+/** one unpaid order per signed-in user and event, kept in this browser until it is paid or cancelled */
+const pendingKey = singleKey
+const loadPending = (key: string) => readPending<Pending>(key)
+const savePending = (key: string, p: Pending) => savePendingOrder(key, p)
+const clearPending = clearPendingOrder
 
 type Done = { status: 'verified' | 'awaiting_verification'; team?: CTeam; teamError?: string; joined?: boolean }
 type Step = 'team' | 'review' | 'pay' | 'done'
@@ -412,11 +408,11 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
               <input
                 id="join-code"
                 className="field font-mono text-lg tracking-[0.3em] uppercase"
-                maxLength={7}
+                maxLength={16}
                 placeholder="A7K9M2P"
                 autoComplete="off"
                 value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                onChange={(e) => setCode(cleanJoinCode(e.target.value))}
                 aria-invalid={!!teamErr}
                 aria-describedby="team-err"
               />

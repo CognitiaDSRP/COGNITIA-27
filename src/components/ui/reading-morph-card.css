@@ -92,3 +92,7 @@
 @media (prefers-reduced-motion: reduce) {
   .morph-frame, .morph-frame::after, .morph-reveal { transition: none; }
 }
+
+/* an event you're already registered for: a quiet green pill instead of Register */
+.morph-registered { border: 1px solid rgb(52 211 153 / .55); border-radius: 999px; background: rgb(52 211 153 / .12); color: #a7f3d0; }
+.morph-registered:hover { background: rgb(52 211 153 / .2); }

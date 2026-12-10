@@ -12,7 +12,7 @@ import { cn, fmtDateTime } from '../../utils/format'
 import { CompleteProfile } from '../../components/common/CompleteProfile'
 import { ConfirmDialog, EmptyState, ErrorState, Modal, PageHeader } from '../../components/common/UI'
 import { ManageTeam } from '../../components/events/ManageTeam'
-import { InfoTiles, Journey, Maple, PassHeader, PaymentsCard, StaysStrip, TeamsCard } from '../../components/dashboard/Dashboard'
+import { InfoTiles, Journey, Maple, PassHeader, PaymentsCard, StaysStrip, TeamsCard, UnpaidOrders } from '../../components/dashboard/Dashboard'
 
 /*
  * The profile, in the form of Pratik's reference:
@@ -128,6 +128,7 @@ function Profile() {
             }}
           />
           <InfoTiles />
+          {!isError && <UnpaidOrders entries={list} loading={isLoading} />}
         </div>
 
         {/* your journey: every event on the road */}

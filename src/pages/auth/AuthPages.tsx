@@ -117,7 +117,9 @@ function AccessPage({ mode }: { mode: 'login' | 'join' }) {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const toast = useToast()
-  const next = safeNext(params.get('next'))
+  // read once: during the page transition this page stays on screen for a moment after it has
+  // navigated away, and must not re-read the new address (which has no ?next) and redirect again
+  const [next] = useState(() => safeNext(params.get('next')))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

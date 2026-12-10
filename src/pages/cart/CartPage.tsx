@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { cartKey, clearPendingOrder, readPending, savePendingOrder } from '../../utils/pendingOrders'
+import { cleanJoinCode } from '../../utils/joinCode'
 import { PhoneHero } from '../../components/common/Phone'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -36,17 +38,11 @@ import { JoinCode } from '../../components/events/RegisterPanel'
 const CODE = /^[A-HJ-NP-Z2-9]{7}$/
 const choiceOf = (e: CEvent, t: CartTeam): TeamChoice => (!isTeamEvent(e) ? { kind: 'solo' } : t.mode === 'join' ? { kind: 'join', code: t.code } : { kind: 'create', name: t.name })
 
-/** an order opened from the cart but not paid yet, kept for this browser tab */
+/** an order opened from the cart but not paid yet, kept in this browser until paid or cancelled */
 type Pending = { order: CCheckout; lines: { eventId: number; choice: TeamChoice }[] }
-const pendingKey = (uid: string) => `cognitia.cart-order.${uid}`
+const pendingKey = cartKey
 function loadPending(uid: string | undefined): Pending | null {
-  if (!uid) return null
-  try {
-    const p = JSON.parse(sessionStorage.getItem(pendingKey(uid)) ?? 'null') as Pending | null
-    return p?.order?.order_id ? p : null
-  } catch {
-    return null
-  }
+  return uid ? readPending<Pending>(pendingKey(uid)) : null
 }
 
 type Step = 'review' | 'pay' | 'done'
@@ -108,7 +104,7 @@ export default function CartPage() {
       qc.invalidateQueries({ queryKey: ['mine'] })
       if (o) {
         const p: Pending = { order: o, lines: paid.map((l) => ({ eventId: l.event.event_id, choice: l.choice })) }
-        sessionStorage.setItem(pendingKey(user!.id), JSON.stringify(p))
+        savePendingOrder(pendingKey(user!.id), p)
         setPending(p)
         setOrder(o)
         setStep('pay')
@@ -170,7 +166,7 @@ export default function CartPage() {
             order={order}
             onSubmit={async (utr, url) => {
               const r = await submitCartPayment(order, utr, url, pendingLines, user)
-              sessionStorage.removeItem(pendingKey(user.id))
+              clearPendingOrder(pendingKey(user.id))
               cart.removeMany(pendingLines.map((l) => l.event.event_id))
               qc.invalidateQueries({ queryKey: ['mine'] })
               setResults((prev) => [...prev, ...r.map((x) => ({ ...x, pendingPayment: true }))])
@@ -199,7 +195,7 @@ export default function CartPage() {
             className="mt-5 text-xs text-parchment-400 underline underline-offset-4 hover:text-parchment-100"
             onClick={() => {
               if (!window.confirm('Cancel this order? You have not been charged by us; if you already paid, submit the proof instead.')) return
-              sessionStorage.removeItem(pendingKey(user.id))
+              clearPendingOrder(pendingKey(user.id))
               setPending(null)
               setOrder(null)
               setStep('review')
@@ -413,13 +409,13 @@ function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: Car
           <input
             id={id}
             className="field mt-3 font-mono tracking-[0.3em] uppercase"
-            maxLength={7}
+            maxLength={16}
             placeholder="JOIN CODE"
             autoComplete="off"
             aria-label={`Join code for ${event.name}`}
             aria-invalid={!!error}
             value={team.code}
-            onChange={(e) => onChange({ code: e.target.value.toUpperCase() })}
+            onChange={(e) => onChange({ code: cleanJoinCode(e.target.value) })}
           />
           <p className="mt-1.5 text-xs text-parchment-400">{fee(event) > 0 ? "No charge for you: your leader's payment covers the whole team." : 'Enter the code your leader shared.'}</p>
         </>

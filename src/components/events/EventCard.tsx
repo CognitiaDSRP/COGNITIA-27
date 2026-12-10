@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, CalendarDays, Clock, Download, MapPin, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Clock, Download, MapPin, Users } from 'lucide-react'
 import { categoryMeta } from '../../config/categories'
 import { eventDownload, type FestEvent } from '../../data/events'
 import { houseOf } from '../../data/houses'
@@ -9,6 +9,7 @@ import { AddToCart } from '../cart/Cart'
 import { loginFor } from '../../utils/login'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
+import { useMyEntries } from '../../hooks/queries'
 import ReadingMorphCard from '../ui/reading-morph-card'
 
 export const eventImage = (e: FestEvent, size: 'card' | 'full' = 'card') => (size === 'card' ? e.poster_sm : e.poster)
@@ -24,6 +25,9 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
   const nav = useNavigate()
   // Register needs an account: signed-out visitors go to sign in first, then come back to this event
   const register = () => (loading ? undefined : user ? onOpen(event, true) : nav(loginFor(event.event_id)))
+  // already in: the card says so (and opens the event's details) instead of offering the cart again
+  const { data: mine } = useMyEntries()
+  const registered = !!mine?.some((m) => m.event.event_id === event.event_id)
 
   return (
     <ReadingMorphCard
@@ -48,12 +52,20 @@ export function EventCard({ event, onOpen }: { event: FestEvent; onOpen: (e: Fes
           </a>
         )}
         <div className="ml-auto flex items-center gap-2">
-          {canRegister && <AddToCart event={event} compact />}
-          <button type="button" onClick={register} disabled={!canRegister} className="morph-register btn-crimson">
-            {canRegister ? 'Register' : label}{canRegister && <ArrowRight size={14} aria-hidden />}
-          </button>
+          {registered ? (
+            <button type="button" onClick={() => onOpen(event)} className="morph-register morph-registered" aria-label={`Registered for ${event.name}. Open the details`}>
+              <Check size={15} aria-hidden />Registered
+            </button>
+          ) : (
+            <>
+              {canRegister && <AddToCart event={event} compact />}
+              <button type="button" onClick={register} disabled={!canRegister} className="morph-register btn-crimson">
+                {canRegister ? 'Register' : label}{canRegister && <ArrowRight size={14} aria-hidden />}
+              </button>
+            </>
+          )}
         </div>
-        {window === 'closing-soon' && <span className="basis-full text-right text-xs text-gold-200">{label}</span>}
+        {window === 'closing-soon' && !registered && <span className="basis-full text-right text-xs text-gold-200">{label}</span>}
       </>}
     />
   )
