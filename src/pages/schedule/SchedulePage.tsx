@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { LiquidReveal } from '../../components/ui/LiquidReveal'
 import { PhoneHero } from '../../components/common/Phone'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
@@ -9,6 +10,14 @@ import { useEvents } from '../../hooks/queries'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { cn, fmtDate, fmtTime } from '../../utils/format'
 import { EmptyState, ErrorState } from '../../components/common/UI'
+
+/** Portrait pair for the liquid reveal, both facing right (background cut out; the small set on phones). */
+const SMALL = typeof window !== 'undefined' && window.innerWidth < 768
+const POSTER = {
+  front: SMALL ? '/images/schedule/portrait-dany-sm.webp' : '/images/schedule/portrait-dany.webp',
+  back: SMALL ? '/images/schedule/portrait-jon-sm.webp' : '/images/schedule/portrait-jon.webp',
+  alt: 'Two portraits; move over or touch to reveal the second',
+}
 
 interface Slot {
   id: string
@@ -101,54 +110,66 @@ export default function SchedulePage() {
         </div>
       </header>
 
-      <div className="container-x grid grid-cols-[minmax(0,1fr)] gap-8 pb-16 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
-        {/* days: a sticky column on desktop, a row of chips on phones */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-blood-700/35 bg-ink-900/50 p-5">
-            <p className="mb-2.5 text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">Day</p>
-            <div role="tablist" aria-label="Fest day" className="-mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col">
+
+      <div className="container-x pb-16 lg:grid lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+        {/* the two portraits: a column on the left on desktop (it stays in view), above the schedule on phones.
+            Move over (or touch) one to wash in the other */}
+        <aside aria-label="Portraits" className="mb-8 flex flex-col items-center lg:sticky lg:top-24 lg:mb-0 lg:self-start">
+          <div className="aspect-[2/3] w-[min(100%,17rem)] lg:w-[min(100%,calc((100dvh-8rem)*0.6667))]">
+            <LiquidReveal front={POSTER.front} back={POSTER.back} alt={POSTER.alt} />
+          </div>
+          <p className="mt-1 text-center text-xs text-parchment-500">Move over the portrait, or touch it</p>
+        </aside>
+
+        <div className="min-w-0">
+        {/* days: one bar across the top, stuck under the navigation while the day scrolls */}
+        <div className="sticky top-[3.75rem] z-20 -mx-4 mb-6 bg-gradient-to-b from-ink-950 via-ink-950/95 to-ink-950/0 px-4 pt-2 pb-4 sm:-mx-6 sm:px-6 md:top-[4.5rem] lg:mx-0 lg:px-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#66343a] bg-[#231619] p-2 shadow-[0_8px_28px_-16px_#000,inset_0_1px_0_rgb(255_163_169/.06)]">
+            <div role="tablist" aria-label="Fest day" className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {days.map((d, i) => (
                 <button
                   key={d}
                   role="tab"
                   aria-selected={d === day}
                   onClick={() => pick(d)}
-                  className={cn('flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition', d === day ? 'bg-blood-800 font-semibold text-parchment-50' : 'text-parchment-200 hover:bg-blood-900/50')}
+                  className={cn(
+                    'flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl border px-3.5 py-2 text-left text-sm transition',
+                    d === day ? 'border-blood-400 bg-blood-700 font-semibold text-parchment-50 shadow-[inset_0_1px_0_#ffffff26]' : 'border-transparent text-parchment-200 hover:border-[#8e3942] hover:bg-[#48151c]/60',
+                  )}
                 >
-                  <span className={cn('font-display lg:w-9 text-xs tracking-[0.15em]', d === day ? 'text-parchment-200' : 'text-gold-400')}>{ROMAN[i] ?? i + 1}</span>
-                  <span className="flex-1">
+                  <span className={cn('font-deco text-base leading-none', d === day ? 'text-gold-200' : 'text-gold-300')}>{ROMAN[i] ?? i + 1}</span>
+                  <span>
                     {fmtDate(`${d}T12:00:00+05:30`, { weekday: 'short', day: 'numeric', month: 'short' })}
                     {d === today && <span className="ml-1.5 text-[0.65rem] tracking-[0.15em] uppercase">· today</span>}
                   </span>
-                  <span className={cn('text-xs tabular-nums', d === day ? 'text-parchment-200' : 'text-parchment-500')}>{count(d)}</span>
+                  <span className={cn('rounded-full px-1.5 text-xs tabular-nums', d === day ? 'bg-black/25 text-parchment-100' : 'text-parchment-500')}>{count(d)}</span>
                 </button>
               ))}
             </div>
             {(live.length > 0 || next) && (
-              <div className="mt-5 hidden border-t border-blood-700/35 pt-4 text-sm lg:block">
+              <div className="hidden min-w-0 items-center gap-3 border-l border-[#a33744]/40 pr-3 pl-4 text-sm md:flex">
                 {live.length > 0 ? (
                   <>
-                    <p className="flex items-center gap-2 text-[0.62rem] font-semibold tracking-[0.24em] text-[#ff8a7a] uppercase">
+                    <span className="flex shrink-0 items-center gap-1.5 text-[0.62rem] font-bold tracking-[0.16em] text-[#ff8a7a] uppercase">
                       <span className="size-2 animate-pulse rounded-full bg-[#ff4a3d]" /> Live now
-                    </p>
-                    <p className="mt-1 text-parchment-50">{live[0].title}</p>
+                    </span>
+                    <span className="truncate text-parchment-50">{live[0].title}</span>
                   </>
                 ) : (
                   next && (
                     <>
-                      <p className="text-[0.62rem] font-semibold tracking-[0.24em] text-gold-400 uppercase">First up</p>
-                      <p className="mt-1 text-parchment-50">{next.title}</p>
-                      <p className="text-xs text-parchment-400">
+                      <span className="shrink-0 text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">First up</span>
+                      <span className="max-w-[22rem] truncate text-parchment-50">{next.title}</span>
+                      <span className="shrink-0 text-xs text-parchment-400">
                         {fmtDate(next.start, { day: 'numeric', month: 'short' })} · {fmtTime(next.start)}
-                      </p>
+                      </span>
                     </>
                   )
                 )}
               </div>
             )}
           </div>
-          <p className="mt-3 hidden px-1 text-xs leading-relaxed text-parchment-500 lg:block">All times are Indian Standard Time. Open an event for its rules and registration.</p>
-        </aside>
+        </div>
 
         <div className="min-w-0">
           {isError ? (
@@ -251,6 +272,7 @@ export default function SchedulePage() {
               )}
             </>
           )}
+        </div>
         </div>
       </div>
     </>
