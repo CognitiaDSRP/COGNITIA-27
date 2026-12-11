@@ -465,7 +465,7 @@ export function Cinematic() {
   const loadPct = Math.min(100, firstPassPct * 0.9 + (assets ? 10 : 0))
 
   return (
-    <div ref={wrap} className="relative h-[720vh] bg-ink-950">
+    <div ref={wrap} className="relative h-[900vh] bg-ink-950">
       <section ref={stage} aria-label="The Legend of Cognitia" data-loaded={loaded} data-finale={finale} className="sticky top-0 h-dvh overflow-clip bg-ink-950 select-none">
         {/* the film: it never moves; at the end the logo comes to it */}
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
