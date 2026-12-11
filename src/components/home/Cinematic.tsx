@@ -8,7 +8,6 @@ import { cn, fmtDate, fmtOrdinalDay } from '../../utils/format'
 import { lockPageScroll } from '../../utils/scrollLock'
 import { IMG } from '../../config/images'
 import { BrandLogo } from '../common/Logo'
-import { Embers } from '../common/Ornaments'
 import { CartButton } from '../cart/Cart'
 import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './EmblemIntro'
 
@@ -27,9 +26,10 @@ import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './Embl
  *
  * Frames 0-420 are the throne rising on the fire tornado; 421-660 are the trophy clip (graded to
  * match the film and cross-faded out of frame 420): the
- * trophy crashes onto the battlements. Once scrolling reaches the trophy clip, the clip plays itself
- * through to the end at its real speed. While it plays, the Cognitia logo strikes in on the right
- * (sword bash) and two small buttons (Events, Register) appear; the film then holds on its last frame.
+ * trophy crashes onto the battlements. The whole film, trophy clip included, follows the scroll frame
+ * by frame at one even pace. As the dragons land (TITLE_FRAME) the Cognitia logo strikes in on the
+ * right (sword bash) and two small buttons (Events, Register) appear; the film then holds on its last
+ * frame. Scrolling back above TITLE_FRAME takes the title away again.
  *
  * The trophy clip (files 421-660) comes from a re-rendered source without the explosion on the
  * right, so the dragons land on a quiet battlement; its frames were AI-upscaled and graded to match
@@ -37,8 +37,13 @@ import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './Embl
  * Nothing sits below the film; the rest of the site is reached through the navigation.
  */
 
-/** Bump when frame files change, so browsers and CDNs that cached the old ones fetch the new. */
-const FILM_VERSION = 4
+/**
+ * Cache keys for the frame files, per range: bump only the range whose files changed, so browsers
+ * and the CDN keep serving every unchanged frame from cache instead of fetching the whole film again.
+ * Frames 0-420 (the throne) are unchanged since version 3; 421-660 (the trophy clip) are new in 5.
+ */
+const FILM_VERSION = { throne: 3, clip: 5 }
+const CLIP_FIRST = 421
 
 const FILM = {
   /** frames in the film */
@@ -50,25 +55,16 @@ const FILM = {
   posterLast: '/video/poster-last.webp',
 }
 /** Share of the page's scroll used by the film; the rest belongs to the title screen. */
-const FILM_END = 0.86
-/** First frame of the trophy clip: from here the film plays itself to the end. */
-const CLIP_START = 421
-/**
- * Where the scroll meets the clip. The throne (frames 0-424) takes most of the film's scroll; the
- * trophy clip plays by itself, so it only needs a short stretch (used when scrolling back up).
- */
-const CLIP_SCROLL = 0.9
-const CLIP_FRAME = CLIP_START + 4
+const FILM_END = 0.9
 /**
  * Frame of the trophy clip at which the Cognitia title starts (the sword strikes IMPACT_AT later,
- * about 1.5 s, as the dissolve reveals the dragons), so the title arrives while the film still plays.
+ * about 1.5 s, as the dissolve reveals the dragons), so the title arrives while the film still moves.
  */
 const TITLE_FRAME = 492
 
-/** Film frame for a share (0-1) of the film's scroll. */
+/** Film frame for a share (0-1) of the film's scroll: one even pace through every frame. */
 function frameAt(share: number) {
-  const final = FILM.count - 1
-  return share <= CLIP_SCROLL ? (share / CLIP_SCROLL) * CLIP_FRAME : CLIP_FRAME + ((share - CLIP_SCROLL) / (1 - CLIP_SCROLL)) * (final - CLIP_FRAME)
+  return share * (FILM.count - 1)
 }
 
 const NAV = [
@@ -80,7 +76,7 @@ const NAV = [
 ] as const
 
 function frameUrl(base: string, i: number) {
-  return `${base}${String(i).padStart(3, '0')}.webp?v=${FILM_VERSION}`
+  return `${base}${String(i).padStart(3, '0')}.webp?v=${i < CLIP_FIRST ? FILM_VERSION.throne : FILM_VERSION.clip}`
 }
 
 /**
@@ -259,8 +255,8 @@ export function Cinematic() {
 
   const intro = minIntro || !firstPass || !assets
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    // the finale itself starts from the draw loop, once the last frame is really on screen
-    if (p < FILM_END - 0.04 && finale) setFinale(false)
+    // the finale itself starts from the draw loop; scrolling back above its frame takes it away
+    if (frameAt(Math.min(1, p / FILM_END)) < TITLE_FRAME - 8 && finale) setFinale(false)
   })
 
   /** set by Skip: the playhead jumps straight to the last frame */
@@ -332,51 +328,21 @@ export function Cinematic() {
     let last = performance.now()
     /** when the exact last frame first went on screen (0 = not showing) */
     let lastFrameSince = 0
-    /** playing the trophy clip by itself, at the film's real 24 fps */
-    let auto = false
-    /** set once the scroll has been before the clip, so the clip plays itself once per pass */
-    let armed = false
-    const endOfPage = () => {
-      const el = wrap.current
-      if (el) window.scrollTo({ top: el.offsetTop + el.offsetHeight - window.innerHeight, behavior: 'instant' })
-    }
     const tick = (now: number) => {
       const dt = Math.min(50, now - last) / 16.67 // in 60 Hz frames, so 120 Hz screens move the same
       last = now
       const final = FILM.count - 1
-      let target = frameAt(Math.min(1, scrollYProgress.get() / FILM_END))
+      const target = frameAt(Math.min(1, scrollYProgress.get() / FILM_END))
       if (jump.current) {
         jump.current = false
-        auto = false
         current = final
         speed = 0
       }
-      // scrolling forward into the trophy clip: from here the clip plays through by itself, and the
-      // page is taken to its end so scrolling and picture agree when it finishes
-      if (target < CLIP_START) {
-        armed = true
-        // scrolling back up out of the clip hands the film back to the scroll
-        auto = false
-      }
-      if (armed && !auto && target >= CLIP_START + 2 && current >= CLIP_START - 30 && current < final - 1) {
-        auto = true
-        armed = false
-        endOfPage()
-      }
-      if (auto) target = final
       if (Math.abs(target - current) > 0.05) dir = target > current ? 1 : -1
       // Settled motion: glide toward the scroll position, but never faster than about 1.6x the
       // film's real speed, so a hard flick of the wheel never makes the picture lurch up or down.
       const goal = Math.abs(target - current) < 0.02 ? Math.round(target) : target
-      if (auto) {
-        // real-time playback: one film frame every 1/24 s, shown crisp (no cross-blend)
-        current = Math.min(final, current + 0.4 * dt)
-        speed = 0.4
-        if (current >= final) {
-          auto = false
-          speed = 0
-        }
-      } else {
+      {
         let step = (goal - current) * (1 - Math.pow(1 - 0.14, dt))
         // The speed limit grows with how far the scroll is ahead: gentle scrolling plays at about
         // the film's real speed, a fast flick lets the film race to catch up (up to ~5x), so
@@ -421,11 +387,10 @@ export function Cinematic() {
           drawnVersion = e.version
         }
       }
-      // The title: while the trophy clip plays itself, it starts at TITLE_FRAME, so the sword strikes
-      // as the dragons are revealed and the film is still moving. Otherwise (Skip, or scrolling back
-      // down to the end) it starts once the final frame's own image has been on screen briefly.
+      // The title starts at TITLE_FRAME, so the sword strikes as the dragons are revealed and the
+      // film is still moving under the scroll. After Skip it starts once the final frame is on screen.
       const atEnd = scrollYProgress.get() >= FILM_END - 0.001
-      if (auto && atEnd && current >= TITLE_FRAME) startFinale.current()
+      if (current >= TITLE_FRAME && target >= TITLE_FRAME) startFinale.current()
       const onLast = current >= final - 0.001 && e.bitmaps.has(final) && atEnd
       if (!onLast) lastFrameSince = 0
       else if (!lastFrameSince) lastFrameSince = now
@@ -465,7 +430,7 @@ export function Cinematic() {
   const loadPct = Math.min(100, firstPassPct * 0.9 + (assets ? 10 : 0))
 
   return (
-    <div ref={wrap} className="relative h-[900vh] bg-ink-950">
+    <div ref={wrap} className="relative h-[1180vh] bg-ink-950">
       <section ref={stage} aria-label="The Legend of Cognitia" data-loaded={loaded} data-finale={finale} className="sticky top-0 h-dvh overflow-clip bg-ink-950 select-none">
         {/* the film: it never moves; at the end the logo comes to it */}
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
@@ -486,7 +451,6 @@ export function Cinematic() {
           )}
           aria-hidden
         />
-        {finale && <Embers density={30} />}
 
         {/* keeps the top bar readable over bright frames */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-black/60 via-black/20 to-transparent" aria-hidden />
