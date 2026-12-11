@@ -40,9 +40,9 @@ import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './Embl
 /**
  * Cache keys for the frame files, per range: bump only the range whose files changed, so browsers
  * and the CDN keep serving every unchanged frame from cache instead of fetching the whole film again.
- * Frames 0-420 (the throne) are unchanged since version 3; 421-660 (the trophy clip) are new in 5.
+ * Frames 0-420 (the throne) are unchanged since version 3; 421-660 (the trophy clip) are new in 6.
  */
-const FILM_VERSION = { throne: 3, clip: 5 }
+const FILM_VERSION = { throne: 3, clip: 6 }
 const CLIP_FIRST = 421
 
 const FILM = {
