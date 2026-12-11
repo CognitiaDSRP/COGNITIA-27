@@ -108,7 +108,7 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
 
   return (
     <div>
-      <div className="rounded-xl border border-blood-700/45 bg-ink-950/60 p-5">
+      <div className="rounded-xl border border-[#66343a] bg-[#1a0f11] p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="chapter-label">Amount to pay</p>
@@ -122,7 +122,7 @@ export function PayStep({ order, onSubmit }: { order: CCheckout; onSubmit: (utr:
         </div>
         <p className="mt-4 text-sm text-parchment-300">Pay this exact amount to the UPI ID from any UPI app (GPay, PhonePe, Paytm, BHIM):</p>
         <div className="mt-2 flex items-center gap-2">
-          <code className="flex-1 truncate rounded-md border border-blood-700/55 bg-ink-900 px-3 py-2 font-mono text-parchment-50">{PAYMENT.upiId}</code>
+          <code className="flex-1 truncate rounded-md border border-[#8e3942] bg-[#0b0506] px-3 py-2 font-mono text-parchment-50">{PAYMENT.upiId}</code>
           <button
             type="button"
             className="btn btn-ghost px-3"

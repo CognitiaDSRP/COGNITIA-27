@@ -34,7 +34,7 @@ function AuthShell({ title, subtitle, children, footer, step }: { title: string;
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,6,6,.55)_0%,rgba(11,6,6,0)_22%,rgba(11,6,6,0)_45%,rgba(11,6,6,.85)_72%,rgba(11,6,6,.97)_100%)]" aria-hidden />
         <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-ink-950/70 to-transparent" aria-hidden />
         <div className="absolute bottom-16 left-14 max-w-md">
-          <p className="text-[0.7rem] font-semibold tracking-[0.36em] text-gold-300 uppercase">Cognitia · LPU · 2027</p>
+          <p className="text-[0.7rem] font-bold tracking-[0.2em] text-[#ffa3a9] uppercase">Cognitia · LPU · 2027</p>
           <p className="mt-3 font-display text-6xl leading-[0.95] tracking-[0.04em] text-parchment-50 uppercase drop-shadow-[0_4px_20px_rgba(0,0,0,.9)]">Enter the realm</p>
           <p className="mt-4 font-serif text-xl text-parchment-100 italic drop-shadow-[0_2px_10px_rgba(0,0,0,.9)]">One account. Every event, team and stay at the fest.</p>
         </div>
@@ -45,7 +45,7 @@ function AuthShell({ title, subtitle, children, footer, step }: { title: string;
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,6,6,.45)_0%,rgba(11,6,6,0)_20%,rgba(11,6,6,.1)_55%,#0b0606_100%)]" />
       </div>
       <div className="flex items-center justify-center px-5 pt-28 pb-16 max-md:items-start max-md:px-4 max-md:pt-[30vh]">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className={cn(step === 2 ? 'w-full max-w-xl' : 'w-full max-w-md', 'ph-card')}>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className={cn(step === 2 ? 'w-full max-w-xl' : 'w-full max-w-md', 'ph-card md:rounded-2xl md:border md:border-[#66343a] md:bg-[#231619] md:p-8 md:shadow-[0_8px_28px_-16px_#000,inset_0_1px_0_rgb(255_163_169/.06)]')}>
           <div className="mb-8 max-md:hidden lg:hidden">
             <Logo size="md" />
           </div>
@@ -53,12 +53,12 @@ function AuthShell({ title, subtitle, children, footer, step }: { title: string;
             <Logo size="sm" />
           </div>
           {step && <SignupSteps step={step} />}
-          <h1 className="page-title text-3xl max-md:hidden">{title}</h1>
+          <h1 className="page-title text-3xl text-gold-300 max-md:hidden">{title}</h1>
           <h1 className="page-title ph-title text-center md:hidden">{title}</h1>
           <SealRule className="mt-3 md:hidden" />
           {subtitle && <p className="mt-2 text-parchment-300 max-md:text-center">{subtitle}</p>}
           <div className="mt-8">{children}</div>
-          {footer && <div className="mt-8 border-t border-blood-700/45 pt-6 text-center text-parchment-300">{footer}</div>}
+          {footer && <div className="mt-8 border-t border-[#a33744]/40 pt-6 text-center text-parchment-300">{footer}</div>}
         </motion.div>
       </div>
     </section>

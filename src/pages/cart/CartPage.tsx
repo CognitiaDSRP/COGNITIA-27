@@ -47,14 +47,9 @@ function loadPending(uid: string | undefined): Pending | null {
 
 type Step = 'review' | 'pay' | 'done'
 
-/** Panel in the site's carved style: wine-dark, gold hairline on top, gold corners. */
+/** Panel as on the profile and event cards: wine fill, crimson hairline, rounded. */
 function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn('relative overflow-hidden rounded-2xl border border-blood-700/40 bg-[linear-gradient(160deg,rgba(60,14,18,.55),rgba(14,8,8,.92)_55%)] p-5 shadow-[0_30px_60px_-40px_rgba(0,0,0,.9)] sm:p-6', className)}>
-      <span className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold-300/60 to-transparent" aria-hidden />
-      {children}
-    </section>
-  )
+  return <section className={cn('relative overflow-hidden rounded-2xl border border-[#66343a] bg-[#231619] p-5 shadow-[0_8px_28px_-16px_#000,inset_0_1px_0_rgb(255_163_169/.06)] sm:p-6', className)}>{children}</section>
 }
 
 /**
@@ -128,7 +123,7 @@ export default function CartPage() {
 
   const header = (
     <header className="mb-8">
-      <p className="font-display text-[0.7rem] tracking-[0.35em] text-gold-400 uppercase max-md:hidden">Registration</p>
+      <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase max-md:hidden">Registration</p>
       <h1 className="mt-2 max-md:hidden page-title">
         {step === 'done' ? 'All set' : step === 'pay' ? 'One payment' : 'Your cart'}
       </h1>
@@ -177,15 +172,15 @@ export default function CartPage() {
           />
         </Panel>
         <Panel className="h-fit">
-          <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-400 uppercase">This payment covers</p>
-          <ul className="mt-3 divide-y divide-blood-700/30">
+          <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">This payment covers</p>
+          <ul className="mt-3 divide-y divide-[#a33744]/30">
             {pendingLines.map((l) => (
               <li key={l.event.event_id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="min-w-0">
                   <span className="block truncate text-parchment-50">{l.event.name}</span>
                   <span className="text-xs text-parchment-400">{l.choice.kind === 'join' ? `Joining ${l.choice.code.toUpperCase()}` : l.choice.kind === 'create' ? (l.choice.name.trim() ? `Team: ${l.choice.name.trim()}` : 'New team') : 'Solo'}</span>
                 </span>
-                <span className="font-display text-gold-100">{rupees(fee(l.event))}</span>
+                <span className="font-display text-parchment-50">{rupees(fee(l.event))}</span>
               </li>
             ))}
           </ul>
@@ -209,8 +204,8 @@ export default function CartPage() {
   } else if (!all.length) {
     body = (
       <Panel className="py-14 text-center">
-        <ShoppingBag className="mx-auto size-12 text-gold-400/60" aria-hidden />
-        <p className="mt-4 font-display text-xl text-parchment-50">Your cart is empty</p>
+        <ShoppingBag className="mx-auto size-12 text-[#ffa3a9]/70" aria-hidden />
+        <p className="mt-4 font-deco text-2xl text-gold-300">Your cart is empty</p>
         <p className="mx-auto mt-2 max-w-sm text-parchment-400">Pick events on the Events page with the bag button, then register for all of them here with one payment.</p>
         <Link to="/events" className="btn-ornate is-solid mt-7">
           Browse events <ArrowRight className="size-4" aria-hidden />
@@ -220,8 +215,8 @@ export default function CartPage() {
   } else if (!user) {
     body = (
       <Panel className="py-12 text-center">
-        <Lock className="mx-auto size-10 text-gold-300" aria-hidden />
-        <p className="mt-4 font-display text-xl text-parchment-50">Sign in to check out</p>
+        <Lock className="mx-auto size-10 text-[#ffa3a9]" aria-hidden />
+        <p className="mt-4 font-deco text-2xl text-gold-300">Sign in to check out</p>
         <p className="mx-auto mt-2 max-w-sm text-parchment-400">Your cart is kept. Sign in with Google and you come straight back here.</p>
         <Link to="/login?next=%2Fcart" className="btn-ornate is-solid mt-7">
           Sign in
@@ -256,14 +251,14 @@ export default function CartPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap sm:gap-3">
                         <div className="min-w-0">
-                          <p className="font-display text-[1.1rem] leading-tight tracking-[0.03em] wrap-anywhere text-parchment-50 uppercase">{e.name}</p>
+                          <p className="font-deco text-[1.35rem] leading-tight wrap-anywhere text-gold-300">{e.name}</p>
                           <p className="mt-1 text-sm text-parchment-400">
                             {e.start_time ? fmtDateTime(e.start_time) : 'Date to be announced'} · {e.venue}
                           </p>
                           <p className="mt-1 text-xs text-parchment-300">{isTeamEvent(e) ? `Teams of ${teamRange(e)}` : 'Solo'}</p>
                         </div>
                         <div className="ml-auto flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
-                          <span className={cn('font-display text-xl', fee(e) && !(isTeamEvent(e) && item.team.mode === 'join') ? 'text-gold-100' : 'text-emerald-300')}>{isTeamEvent(e) && item.team.mode === 'join' && fee(e) ? 'Covered' : rupees(fee(e))}</span>
+                          <span className={cn('font-display text-xl', fee(e) && !(isTeamEvent(e) && item.team.mode === 'join') ? 'text-parchment-50' : 'text-emerald-300')}>{isTeamEvent(e) && item.team.mode === 'join' && fee(e) ? 'Covered' : rupees(fee(e))}</span>
                           <button type="button" onClick={() => cart.remove(e.event_id)} className="grid size-11 place-items-center text-parchment-400 hover:text-blood-300 sm:size-auto" aria-label={`Remove ${e.name} from the cart`}>
                             <Trash2 className="size-4" />
                           </button>
@@ -305,7 +300,7 @@ export default function CartPage() {
         <div className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
           <Panel>
             <div className="flex items-center justify-between">
-              <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-400 uppercase">Participant</p>
+              <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">Participant</p>
               <Link to="/profile?tab=account" className="text-xs text-parchment-400 underline-offset-4 hover:text-parchment-100 hover:underline">
                 Edit details
               </Link>
@@ -320,7 +315,7 @@ export default function CartPage() {
             </dl>
           </Panel>
           <Panel>
-            <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-400 uppercase">Summary</p>
+            <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">Summary</p>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-parchment-300">
@@ -334,7 +329,7 @@ export default function CartPage() {
                   <dd className="text-emerald-300">No charge</dd>
                 </div>
               )}
-              <div className="flex items-baseline justify-between border-t border-blood-700/35 pt-3">
+              <div className="flex items-baseline justify-between border-t border-[#a33744]/40 pt-3">
                 <dt className="text-parchment-200">To pay</dt>
                 <dd className="font-display text-3xl text-parchment-50">{rupees(total)}</dd>
               </div>
@@ -382,7 +377,7 @@ export default function CartPage() {
 function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: CartTeam; error?: string; onChange: (t: Partial<CartTeam>) => void }) {
   const id = `team-${event.event_id}`
   return (
-    <div className="mt-4 border-t border-blood-700/30 pt-4">
+    <div className="mt-4 border-t border-[#a33744]/40 pt-4">
       <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={`Team for ${event.name}`}>
         {(
           [
@@ -396,7 +391,7 @@ function TeamPicker({ event, team, error, onChange }: { event: CEvent; team: Car
             role="radio"
             aria-checked={team.mode === m}
             onClick={() => onChange({ mode: m })}
-            className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition sm:min-h-0 sm:px-3 [&>svg]:shrink-0', team.mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-white/10 bg-ink-950/60 text-parchment-300 hover:border-blood-500/40')}
+            className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-2 py-2 text-left text-sm transition sm:min-h-0 sm:px-3 [&>svg]:shrink-0', team.mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-[#66343a] bg-[#1a0f11] text-parchment-300 hover:border-[#b54953]')}
           >
             <Icon className="size-4" aria-hidden /> {t}
           </button>
@@ -440,7 +435,7 @@ function DoneView({ results, onProfile }: { results: (LineResult & { pendingPaym
               <div className="flex items-start gap-4">
                 <Icon className={cn('mt-0.5 size-6 shrink-0', !r.ok ? 'text-blood-300' : r.pendingPayment ? 'text-amber-300' : 'text-emerald-300')} aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-lg tracking-[0.03em] text-parchment-50 uppercase">{r.event.name}</p>
+                  <p className="font-deco text-xl leading-tight text-gold-300">{r.event.name}</p>
                   <p className="text-sm text-parchment-300">{!r.ok ? 'Not registered' : r.pendingPayment ? 'Payment submitted, confirmed once verified' : 'Registered'}</p>
                   {r.error && <p className="mt-2 rounded-lg border border-amber-400/40 bg-amber-900/20 p-2.5 text-sm text-amber-200">{r.error}</p>}
                   {r.team && (
@@ -465,7 +460,7 @@ function DoneView({ results, onProfile }: { results: (LineResult & { pendingPaym
       </div>
       <Panel className="h-fit text-center">
         <CheckCircle2 className="mx-auto size-12 text-emerald-300" aria-hidden />
-        <p className="mt-3 font-display text-xl text-parchment-50">{anyPaid ? 'Payment submitted' : "You're registered"}</p>
+        <p className="mt-3 font-deco text-2xl text-gold-300">{anyPaid ? 'Payment submitted' : "You're registered"}</p>
         <p className="mt-2 text-sm text-parchment-300">{anyPaid ? 'The team checks your payment, usually within a day. Your profile shows each event as it is confirmed.' : 'Everything is on your profile.'}</p>
         <button className="btn-ornate is-solid mt-6 w-full" onClick={onProfile}>
           View my events

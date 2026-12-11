@@ -187,12 +187,12 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
             initial={{ y: 30, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 30, opacity: 0 }}
-            className={cn('panel relative flex max-h-[min(92dvh,calc(100dvh-1rem))] w-full flex-col overflow-hidden rounded-b-none sm:rounded-xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
+            className={cn('relative flex max-h-[min(92dvh,calc(100dvh-1rem))] w-full flex-col overflow-hidden rounded-t-2xl border border-[#66343a] bg-[#231619] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9),inset_0_1px_0_rgb(255_163_169/.08)] sm:rounded-2xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
           >
             <div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-2 sm:px-8 sm:pt-7">
-              <h2 className="text-lg leading-snug font-normal tracking-[0.05em] uppercase">{title}</h2>
-              <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded text-parchment-400 hover:text-parchment-50" aria-label="Close dialog">
-                <X className="size-5" />
+              <h2 className="font-deco text-[1.45rem] leading-tight text-gold-300">{title}</h2>
+              <button onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full border border-[#b54953] bg-[#210c10] text-parchment-100 hover:bg-blood-800" aria-label="Close dialog">
+                <X className="size-4" />
               </button>
             </div>
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-8">

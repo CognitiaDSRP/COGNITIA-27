@@ -136,13 +136,13 @@ export function CartDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-blood-700/45 bg-[linear-gradient(180deg,#1a0b0c,#0d0707)] shadow-[-30px_0_80px_-20px_rgba(0,0,0,.9)]"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col border-l border-[#66343a] bg-[#231619] shadow-[-30px_0_80px_-20px_rgba(0,0,0,.9)]"
           >
-            <div className="h-px bg-gradient-to-r from-transparent via-gold-300/70 to-transparent" aria-hidden />
+            <div className="h-px bg-gradient-to-r from-transparent via-[#b54953] to-transparent" aria-hidden />
             <header className="flex shrink-0 items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3 sm:px-6 sm:pt-6 sm:pb-4">
               <div>
-                <p className="font-display text-[0.62rem] tracking-[0.3em] text-gold-400 uppercase">Your cart</p>
-                <h2 className="font-display text-2xl tracking-[0.04em] text-parchment-50 uppercase">
+                <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">Your cart</p>
+                <h2 className="font-deco text-[1.7rem] leading-tight text-gold-300">
                   {lines.length} event{lines.length === 1 ? '' : 's'}
                 </h2>
               </div>
@@ -155,8 +155,8 @@ export function CartDrawer() {
               {lines.length === 0 ? (
                 <div className="grid h-full place-items-center pb-16 text-center">
                   <div>
-                    <ShoppingBag className="mx-auto size-10 text-gold-400/60" aria-hidden />
-                    <p className="mt-4 font-display text-lg text-parchment-100">Your cart is empty</p>
+                    <ShoppingBag className="mx-auto size-10 text-[#ffa3a9]/70" aria-hidden />
+                    <p className="mt-4 font-deco text-xl text-gold-300">Your cart is empty</p>
                     <p className="mt-1 text-sm text-parchment-400">Add events from the Events page and register for all of them in one go, with one payment.</p>
                     <Link to="/events" onClick={() => setOpen(false)} className="btn-ornate is-solid mt-6 !px-5 !py-2.5 text-[0.7rem]">
                       Browse events <ArrowRight className="size-3.5" aria-hidden />
@@ -169,10 +169,10 @@ export function CartDrawer() {
                     {lines.map((e) => {
                       const block = cartBlock(e, registered.has(e.event_id))
                       return (
-                        <motion.li key={e.event_id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className={cn('flex gap-3 rounded-xl border bg-ink-950/60 p-3', block ? 'border-white/10 opacity-70' : 'border-blood-700/40')}>
+                        <motion.li key={e.event_id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} className={cn('flex gap-3 rounded-xl border bg-[#1a0f11] p-3', block ? 'border-white/10 opacity-70' : 'border-[#66343a]')}>
                           <img src={eventImage(e)} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-display text-[0.95rem] tracking-[0.03em] text-parchment-50 uppercase">{e.name}</p>
+                            <p className="truncate font-deco text-[1.15rem] leading-tight text-gold-300">{e.name}</p>
                             <p className="truncate text-xs text-parchment-400">{e.start_time ? fmtDateTime(e.start_time) : 'Date to be announced'}</p>
                             <p className="mt-1 flex items-center gap-2 text-xs text-parchment-300">
                               {isTeamEvent(e) && (
@@ -184,7 +184,7 @@ export function CartDrawer() {
                             </p>
                           </div>
                           <div className="flex flex-col items-end justify-between">
-                            <span className={cn('font-display', fee(e) ? 'text-gold-100' : 'text-emerald-300')}>{rupees(fee(e))}</span>
+                            <span className={cn('font-display', fee(e) ? 'text-parchment-50' : 'text-emerald-300')}>{rupees(fee(e))}</span>
                             <button onClick={() => cart.remove(e.event_id)} className="grid size-11 place-items-center text-parchment-400 hover:text-blood-300" aria-label={`Remove ${e.name}`}>
                               <Trash2 className="size-4" />
                             </button>

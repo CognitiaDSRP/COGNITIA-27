@@ -42,7 +42,7 @@ export function JoinCode({ code }: { code: string | null }) {
         setCopied(true)
         setTimeout(() => setCopied(false), 1600)
       }}
-      className="group inline-flex items-center gap-3 rounded-lg border border-blood-500/60 bg-ink-950 px-4 py-2 font-mono text-2xl tracking-[0.3em] text-parchment-50 hover:border-blood-400"
+      className="group inline-flex items-center gap-3 rounded-lg border border-[#b54953] bg-[#210c10] px-4 py-2 font-mono text-2xl tracking-[0.3em] text-parchment-50 hover:border-blood-400"
       aria-label={`Copy join code ${code}`}
     >
       {code}
@@ -130,12 +130,12 @@ export function RegisterPanel({ event, inline }: { event: CEvent; inline?: boole
   }
 
   return (
-    <aside className={cn(inline ? 'rounded-xl border border-blood-700/40 bg-ink-950/60 p-4 sm:p-5' : 'frame bg-ink-900/90 p-4 sm:p-6 lg:sticky lg:top-28')} aria-label="Registration">
+    <aside className={cn(inline ? 'rounded-2xl border border-[#66343a] bg-[#1a0f11] p-4 sm:p-5' : 'rounded-2xl border border-[#66343a] bg-[#231619] p-4 sm:p-6 lg:sticky lg:top-28')} aria-label="Registration">
       <WindowChip window={w} className="mb-4" />
-      <p className="chapter-label">Entry</p>
+      <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">Entry</p>
       <p className="mt-1 font-display text-3xl text-parchment-50">{rupees(price)}</p>
       {price > 0 && <p className="text-sm text-parchment-400">{isTeamEvent(event) ? 'per team · paid once by the leader · UPI' : 'per participant · UPI'}</p>}
-      <dl className="my-6 space-y-2.5 border-y border-blood-700/45 py-5 text-sm">
+      <dl className="my-6 space-y-2.5 border-y border-[#a33744]/40 py-5 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-parchment-400">Format</dt>
           <dd className="text-right text-parchment-100">{isTeamEvent(event) ? `Teams of ${teamRange(event)}` : 'Solo'}</dd>
@@ -173,7 +173,7 @@ type Step = 'team' | 'review' | 'pay' | 'done'
 function Track({ steps, at }: { steps: { id: Step; label: string }[]; at: Step }) {
   const i = steps.findIndex((s) => s.id === at)
   return (
-    <ol className="mb-6 flex items-center gap-2 border-b border-blood-700/35 pb-5" aria-label="Registration steps">
+    <ol className="mb-6 flex items-center gap-2 border-b border-[#a33744]/40 pb-5" aria-label="Registration steps">
       {steps.map((s, k) => (
         <li key={s.id} className="flex flex-1 items-center gap-2" aria-current={k === i ? 'step' : undefined}>
           <span
@@ -312,9 +312,9 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
         </p>
         {done.teamError && <p className="mt-4 rounded-lg border border-amber-400/40 bg-amber-900/20 p-3 text-left text-sm text-amber-200">{done.teamError}</p>}
         {done.team && (
-          <div className="mt-6 rounded-xl border border-blood-700/45 bg-ink-950/60 p-5">
+          <div className="mt-6 rounded-xl border border-[#66343a] bg-[#1a0f11] p-5">
             <p className="text-sm text-parchment-400">{leader ? 'Your team' : 'You joined'}</p>
-            <p className="font-display text-xl text-parchment-50">{isDefaultTeamName(done.team.name) ? 'Unnamed team' : done.team.name}</p>
+            <p className="font-deco text-2xl leading-tight text-gold-300">{isDefaultTeamName(done.team.name) ? 'Unnamed team' : done.team.name}</p>
             <p className="mt-1 text-sm text-parchment-400">
               {done.team.members_count} of {done.team.max_team_size} members{done.team.members_count < done.team.min_team_size ? ` · needs ${done.team.min_team_size} to compete` : ''}
             </p>
@@ -385,10 +385,10 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
                   setMode(m)
                   setTeamErr(null)
                 }}
-                className={cn('flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition', mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-blood-700/40 bg-ink-950/60 text-parchment-300 hover:border-blood-500/50')}
+                className={cn('flex flex-col items-start gap-1 rounded-xl border p-4 text-left transition', mode === m ? 'border-blood-500/70 bg-blood-900/50 text-parchment-50' : 'border-[#66343a] bg-[#1a0f11] text-parchment-300 hover:border-blood-500/50')}
               >
                 <Icon className="size-5" aria-hidden />
-                <span className="font-display text-sm tracking-[0.06em] uppercase">{t}</span>
+                <span className="font-deco text-[1.1rem] leading-tight text-gold-300">{t}</span>
                 <span className="text-xs opacity-80">{s}</span>
               </button>
             ))}
@@ -445,9 +445,9 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
         }}
       >
         {/* one plain summary: the event, then you */}
-        <div className="rounded-xl border border-blood-700/45 bg-ink-950/60">
+        <div className="rounded-xl border border-[#66343a] bg-[#1a0f11]">
           <div className="p-4">
-            <p className="font-display text-lg leading-tight tracking-[0.04em] text-parchment-50 uppercase">{event.name}</p>
+            <p className="font-deco text-[1.45rem] leading-tight text-gold-300">{event.name}</p>
             <p className="mt-1 text-sm text-parchment-400">
               {event.start_time ? fmtDateTime(event.start_time) : 'Date to be announced'} · {event.venue}
             </p>
@@ -455,9 +455,9 @@ function RegisterDialog({ open, onClose, event }: { open: boolean; onClose: () =
               {!team ? 'Solo entry' : mode === 'join' ? `Joining team ${code.toUpperCase()}` : `New team${teamName.trim() ? `: ${teamName.trim()}` : ''}`} · {joining ? (price > 0 ? 'Covered by your leader' : 'Free') : price > 0 ? `${rupees(price)} by UPI${team ? ' for the team' : ''}` : 'Free'}
             </p>
           </div>
-          <div className="border-t border-blood-700/35 p-4">
+          <div className="border-t border-[#a33744]/40 p-4">
             <div className="flex items-center justify-between">
-              <p className="font-display text-[0.62rem] font-semibold tracking-[0.22em] text-parchment-400 uppercase">You</p>
+              <p className="text-[0.62rem] font-bold tracking-[0.16em] text-[#ffa3a9] uppercase">You</p>
               <Link to="/profile?tab=account" onClick={close} className="text-xs text-parchment-400 underline-offset-4 hover:text-parchment-100 hover:underline">
                 Edit details
               </Link>
