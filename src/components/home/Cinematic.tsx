@@ -31,13 +31,14 @@ import { EmblemIntro, preloadEmblem, ShockwaveLayer, useShockwave } from './Embl
  * through to the end at its real speed. While it plays, the Cognitia logo strikes in on the right
  * (sword bash) and two small buttons (Events, Register) appear; the film then holds on its last frame.
  *
- * The explosion on the right of the trophy clip has been painted out of every frame it was in
- * (files 515-633), so the clip plays whole with the dragons landing on a quiet battlement.
+ * The trophy clip (files 421-660) comes from a re-rendered source without the explosion on the
+ * right, so the dragons land on a quiet battlement; its frames were AI-upscaled and graded to match
+ * the rest of the film, with the generator's watermark removed.
  * Nothing sits below the film; the rest of the site is reached through the navigation.
  */
 
 /** Bump when frame files change, so browsers and CDNs that cached the old ones fetch the new. */
-const FILM_VERSION = 3
+const FILM_VERSION = 4
 
 const FILM = {
   /** frames in the film */
