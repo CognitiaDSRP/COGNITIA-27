@@ -79,3 +79,7 @@ public/
   film/         landing film frames (sd, hd, qhd)
   images/       brand, gallery and sponsor images
 ```
+
+## Backend
+
+The FastAPI backend, database migrations, deployment scripts, and setup notes are in the backend directory, compose.yaml, and context_backend.md. See backend/MIGRATIONS.md for migration notes and backend/ADMIN_OPERATIONS.md for admin operations.

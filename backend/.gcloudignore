@@ -1,0 +1,20 @@
+# Files gcloud must NOT upload to Cloud Build (secrets live in Secret Manager)
+.gcloudignore
+.git/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+secrets/
+client_secret*.json
+*token*.json
+service_account*.json
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+tests/
+*.log

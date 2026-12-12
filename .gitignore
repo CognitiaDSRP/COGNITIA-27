@@ -33,3 +33,30 @@ reference-images/
 
 # dev-only payment screenshots (see vite.config.ts)
 .proof-uploads/
+
+# Backend credentials
+backend/service_account.json
+backend/client_secret.json
+backend/client_secret_local.json
+backend/google_oauth_token.json
+/backend/secrets/*
+!/backend/secrets/.gitkeep
+!/backend/secrets/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.pyright/
+*.tmp
+*.bak
+.test-venv/
+.test-venv314/
+!.env.local.example
