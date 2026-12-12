@@ -20,6 +20,7 @@ dist-ssr
 .idea
 .claude/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj
@@ -60,3 +61,10 @@ htmlcov/
 .test-venv/
 .test-venv314/
 !.env.local.example
+
+# Backend-only development files from Bravo
+prateekgore/
+dependenciesandinstructions/
+dependenciesandinstructions.zip
+/mockup/
+/compose.override.yaml
