@@ -68,3 +68,6 @@ dependenciesandinstructions/
 dependenciesandinstructions.zip
 /mockup/
 /compose.override.yaml
+
+**/postman/
+**/.postman/
