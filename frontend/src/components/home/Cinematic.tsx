@@ -237,6 +237,13 @@ export function Cinematic() {
   }, [])
   const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
   const hint = useTransform(scrollYProgress, [0, 0.02], [1, 0])
+  const settleTimer = useRef<number | null>(null)
+  const previousProgress = useRef(0)
+  const scrollDirection = useRef(1)
+
+  useEffect(() => () => {
+    if (settleTimer.current !== null) window.clearTimeout(settleTimer.current)
+  }, [])
 
   // the loading screen stays up for at least a moment (so it never just flickers), and until the
   // first pass of frames, the logo and the fonts are ready
@@ -257,6 +264,43 @@ export function Cinematic() {
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     // the finale itself starts from the draw loop; scrolling back above its frame takes it away
     if (frameAt(Math.min(1, p / FILM_END)) < TITLE_FRAME - 8 && finale) setFinale(false)
+
+    const delta = p - previousProgress.current
+    if (Math.abs(delta) > 0.00005) scrollDirection.current = delta > 0 ? 1 : -1
+    previousProgress.current = p
+
+    if (settleTimer.current !== null) window.clearTimeout(settleTimer.current)
+    if (!firstPass || reduce) return
+
+    // If scrolling pauses between frames, move to the next frame that is already decoded.
+    // This keeps the page playhead and the canvas in sync instead of holding on a stale frame.
+    settleTimer.current = window.setTimeout(() => {
+      const e = engine.current
+      const el = wrap.current
+      if (!e || !el) return
+
+      const target = frameAt(Math.min(1, p / FILM_END))
+      // Use wider-spaced settle points so the auto-scroll doesn't react to every decoded frame.
+      // The film still renders all decoded frames; only the scroll targets are thinned out.
+      const ready = [...e.bitmaps.keys()].filter((frame) => frame % 16 === 0 || frame === FILM.count - 1)
+      const forward = scrollDirection.current > 0
+      const directional = ready.filter((frame) => forward ? frame >= target : frame <= target)
+      // Never fall back to a frame behind the current scroll direction. If no ready target is
+      // ahead yet, leave the playhead where it is and let the next scroll update try again.
+      if (!directional.length) return
+      const candidate = forward ? Math.min(...directional) : Math.max(...directional)
+
+      // A nearby decoded frame is a useful settle point. Farther frames belong to active
+      // scrubbing and should not pull the user's page position across a large section.
+      if (Math.abs(candidate - target) < 0.35 || Math.abs(candidate - target) > 18) return
+
+      const frameProgress = (candidate / (FILM.count - 1)) * FILM_END
+      const maxScroll = Math.max(0, el.offsetHeight - window.innerHeight)
+      window.scrollTo({
+        top: el.offsetTop + maxScroll * frameProgress,
+        behavior: 'instant',
+      })
+    }, 140)
   })
 
   /** set by Skip: the playhead jumps straight to the last frame */
