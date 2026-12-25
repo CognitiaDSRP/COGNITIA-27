@@ -7,7 +7,6 @@ React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, React Router, TanSta
 ## Run it
 
 ```bash
-cd frontend
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
@@ -19,7 +18,7 @@ In development the site calls `/api/...`, which Vite forwards to the backend at 
 
 ## Configuration
 
-Copy `frontend/.env.example` to `frontend/.env.local` and fill it in:
+Copy `.env.example` to `.env.local` and fill it in:
 
 | Variable | Purpose |
 |---|---|
@@ -44,12 +43,12 @@ Copy `frontend/.env.example` to `frontend/.env.local` and fill it in:
 
 ## Content
 
-- Fest facts (dates, contacts, payment details): `frontend/src/config/fest.ts`. Items marked **TO CONFIRM** must be filled in before launch.
-- Schedule, announcements, sponsors, team, FAQs: `frontend/src/data/content.ts`
-- Houses and venues: `frontend/src/data/realm.ts`
-- Gallery: `frontend/src/data/gallery.ts`
-- Image paths: `frontend/src/config/images.ts`
-- Events: `frontend/src/data/events.json` (names, descriptions, posters, brochures, dates and times, team sizes, fees, status). The events, schedule and cart pages read it directly and never call the backend; `event_id` is the matching row in the backend, created by `backend/scripts/seed_events.py` from a copy of the same file. Posters are in `frontend/public/images/events`, brochures in `frontend/public/rulebooks`.
+- Fest facts (dates, contacts, payment details): `src/config/fest.ts`. Items marked **TO CONFIRM** must be filled in before launch.
+- Schedule, announcements, sponsors, team, FAQs: `src/data/content.ts`
+- Houses and venues: `src/data/realm.ts`
+- Gallery: `src/data/gallery.ts`
+- Image paths: `src/config/images.ts`
+- Events: `src/data/events.json` (names, descriptions, posters, brochures, dates and times, team sizes, fees, status). The events, schedule and cart pages read it directly and never call the backend; `event_id` is the matching row in the backend, created by `backend/scripts/seed_events.py` from a copy of the same file. Posters are in `public/images/events`, brochures in `public/rulebooks`.
 
 ## Backend calls
 
@@ -57,30 +56,26 @@ Browsing (events, schedule, sponsors, gallery) makes no backend calls. A signed-
 
 ## Deploying
 
-Set the hosting project's root/base directory to `frontend`. `npm run build` there outputs a static site in `frontend/dist/`. Client-side routes fall back to `index.html` through the config files in `frontend/`. Cloudflare Pages uses its default single-page app routing. `frontend/public/_headers` provides cache rules for Netlify and Cloudflare, and `frontend/vercel.json` provides the Vercel cache rules.
+`npm run build` outputs a static site in `dist/`. Client-side routes fall back to `index.html` through `vercel.json` on Vercel, `netlify.toml` on Netlify, and `wrangler.jsonc` on Cloudflare Workers. Cloudflare Pages uses its default single-page app routing. `public/_headers` provides cache rules for Netlify and Cloudflare, and `vercel.json` provides the Vercel cache rules.
 
 Before going live:
 
 1. Set the environment variables above.
 2. Add the site's origin to the backend's `CORS_ORIGINS` and to the Google OAuth client's authorised JavaScript origins.
-3. Replace `cognitia.example` in `frontend/public/robots.txt` and `frontend/public/sitemap.xml` with the real domain.
+3. Replace `cognitia.example` in `public/robots.txt` and `public/sitemap.xml` with the real domain.
 4. Fill in every **TO CONFIRM** item.
 
 ## Structure
 
 ```
-frontend/src/
+src/
   components/   shared UI, cart, events, home film, gallery globe
   pages/        one folder per route group
   config/       fest facts, categories, image paths
   context/      auth, cart, toasts
   data/         static content
   services/     backend client, account and payment flows, screenshot upload
-frontend/public/
+public/
   film/         landing film frames (sd, hd, qhd)
   images/       brand, gallery and sponsor images
 ```
-
-## Backend
-
-The FastAPI backend, database migrations, deployment scripts, and setup notes are in the backend directory, compose.yaml, and context_backend.md. See [docker.md](docker.md) for Docker commands, backend/MIGRATIONS.md for migration notes, and backend/ADMIN_OPERATIONS.md for admin operations.
