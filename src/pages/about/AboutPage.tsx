@@ -35,9 +35,7 @@ export default function AboutPage() {
   // the houses, days and numbers all come from src/data/events.json
   const houses = [...new Set(all.map((e) => e.fest))].map((name) => ({ name, events: all.filter((e) => e.fest === name) }))
   const days = [...new Set(all.flatMap((e) => dayOf(e) ?? []))].sort().map((d) => ({ d, events: all.filter((e) => dayOf(e) === d) }))
-  const first = all.find((e) => e.start_time)
-  const last = [...all].reverse().find((e) => e.start_time)
-  const range = first?.start_time && last?.start_time ? `${ist(first.start_time, { day: 'numeric' })}–${ist(last.start_time, { day: 'numeric', month: 'long' })}` : 'February'
+  const range = `${ist(FEST.startDate, { day: 'numeric' })}–${ist(FEST.endDate, { day: 'numeric', month: 'long' })}`
   const team = all[0] ? teamRange(all[0]) : ''
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024)
   useEffect(() => {
