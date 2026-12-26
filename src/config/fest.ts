@@ -13,8 +13,8 @@ export const FEST = {
   shortInstitution: 'LPU',
   description:
     'Cognitia is the inter-school techfest of Lovely Professional University, organised by DSRP. Four houses, twenty events and three days of building, breaking and reimagining with technology.',
-  startDate: '2027-02-25T09:00:00+05:30',
-  endDate: '2027-02-27T21:00:00+05:30',
+  startDate: '2027-03-24T09:00:00+05:30',
+  endDate: '2027-03-26T21:00:00+05:30',
   // TO CONFIRM: general registration deadline
   registrationDeadline: '2027-02-15T23:59:00+05:30',
   venue: 'Lovely Professional University, Phagwara, Punjab',
