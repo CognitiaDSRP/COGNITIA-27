@@ -2,17 +2,12 @@
  * Client for the Cognitia27 backend (FastAPI). Shapes mirror the
  * backend's app/schemas/*.py.
  *
- * Calls go to `${API_URL}/...`. In development API_URL is "/api", which Vite forwards to the
- * local backend (vite.config.ts). Production uses VITE_API_URL when configured, falling back
- * to the Railway backend; keep this site's origin in the backend's CORS_ORIGINS.
+ * Calls go directly to the AWS backend; keep this site's origin in the backend's CORS_ORIGINS.
  *
  * Auth: Google ID token -> POST /auth/google -> Catalyst JWT, sent as `Authorization: Bearer`.
  */
 
-export const API_URL = (import.meta.env.DEV
-  ? '/api'
-  : (import.meta.env.VITE_API_URL as string | undefined) || 'https://reasonable-rejoicing-production-1e5f403a.up.railway.app'
-).replace(/\/$/, '')
+export const API_URL = 'http://3.111.41.62:8000'
 
 export class ApiError extends Error {
   status: number
