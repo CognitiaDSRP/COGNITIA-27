@@ -7,7 +7,10 @@ import { API_URL } from '../../services/catalyst'
  * The Google OAuth Web client ID must be the one the backend verifies tokens against, so it is
  * read from the backend (GET /auth/config). VITE_GOOGLE_CLIENT_ID can override it.
  */
-const ENV_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? ''
+const DEFAULT_CLIENT_ID = '821200957004-7j0k7goh8c6n3g21lsqsmp2lvv93kk43.apps.googleusercontent.com'
+const ENV_CLIENT_ID = ((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || DEFAULT_CLIENT_ID)
+  .trim()
+  .replace(/^['"]|['"]$/g, '')
 let clientIdPromise: Promise<string> | null = null
 function getClientId(): Promise<string> {
   if (ENV_CLIENT_ID) return Promise.resolve(ENV_CLIENT_ID)
