@@ -10,7 +10,7 @@
  */
 
 const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/$/, '')
-export const API_URL = configuredApiUrl || '/api'
+export const API_URL = configuredApiUrl || 'https://api.cognitia.co.in'
 
 export class ApiError extends Error {
   status: number
